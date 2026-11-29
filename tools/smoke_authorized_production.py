@@ -2,10 +2,12 @@
 from datetime import datetime, timezone
 import hashlib
 import json
+import ssl
 from pathlib import Path
 import sys
 import urllib.error
 import urllib.request
+import certifi
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
@@ -15,6 +17,7 @@ from sqlalchemy.orm import Session
 from apply_reviewed_chad_timing import guards
 
 ORIGIN = 'https://rotaanaesthesiacmc-production-a630.up.railway.app'
+TLS = ssl.create_default_context(cafile=certifi.where())
 
 
 def main():
@@ -36,7 +39,7 @@ def main():
         req = urllib.request.Request(ORIGIN+path,headers=headers,
             data=None if data is None else json.dumps(data).encode())
         try:
-            with urllib.request.urlopen(req,timeout=240) as response:
+            with urllib.request.urlopen(req,timeout=240,context=TLS) as response:
                 return response.status,response.read(),response.headers
         except urllib.error.HTTPError as exc:
             return exc.code,exc.read(),exc.headers
