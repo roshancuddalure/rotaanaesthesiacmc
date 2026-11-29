@@ -1,0 +1,206 @@
+{
+  "auditor": "/root/keyboard_operational_audit",
+  "audit_date": "2026-11-29",
+  "basis": "Read-only independent review of the current 100-item tracker, frozen current source, test runners and terminal receipts. No application, domain or shared-tracker edits during this audit.",
+  "scope_preserved": 100,
+  "tracker_at_audit": {
+    "verified_complete_items": 5,
+    "status_counts": {
+      "existing_supported": 26,
+      "new_implemented": 22,
+      "partial": 44,
+      "unverified": 3,
+      "verified": 5
+    },
+    "full100_complete": false
+  },
+  "source_checks": {
+    "freeze_manifest": "docs/allocation-progress/frontend-third30-source-freeze.json",
+    "all_nine_frozen_source_hashes_match_at_audit": true,
+    "shell_helper_and_test_match_terminal_receipt_hashes": true,
+    "backend_worktree_changes": [],
+    "calendar_status_calculation_identical_to_HEAD": true,
+    "head_at_audit": "cb25f7d737d6fe37ae992a7b25b263c2e00ea77f",
+    "historical_empty_overview_copy": {
+      "source": "frontend/src/main.ts: renderOverview",
+      "finding": "No analysed months available and explicit warning that historical zero values do not establish absence of scheduled duties in the selected month. Nonempty history describes the displayed analysis period.",
+      "evidence_level": "Current source inspection; the new calendar browser lane does not explicitly assert the historical-empty Overview branch. Do not claim a new rendered empty-state certificate from that lane."
+    },
+    "calendar_status_key": {
+      "source": "frontend/src/rota-calendar-key.ts and main.ts calendar rendering",
+      "finding": "Five existing day-status classes receive written labels and a visible key. Every rendered day also receives written and accessible status. Assigned-day text explicitly retains usual safety review. Existing day-status calculation is unchanged.",
+      "limit": "Status key for Rota Template only; not an exhaustive duty-type colour inventory for every rota surface."
+    },
+    "fairness_edge_copy": {
+      "finding": "Unknown policies are explicit; inconsistent or missing measurements withhold summary claims and plotted ranges; Equal-count gap above two cannot display the selected-target-met message. Exact reported table values remain available.",
+      "limit": "The browser lane imports the real fairness component into a temporary host in the actual app page. It does not exercise an actual Generate-to-Review server response workflow. No allocation algorithm or policy changed."
+    }
+  },
+  "terminal_evidence_reviewed": [
+    {
+      "path": "docs/allocation-progress/shell-overlay-operational.json",
+      "status": "passed",
+      "coverage": "Six actual shell cases: Chromium, Firefox and WebKit at 390 light and 1440 dark. Profile at both widths; drawer and More sheet at 390. Tab/reverse-Tab containment, Escape dismissal, opener focus, inert restoration, month retention, zero operational writes and zero page errors. Six separately labelled isolated DOM edge cases cover focusability and initially empty/asynchronous dialogs.",
+      "limits": "Viewport emulation, not physical mobile browsers. Native data editors and every operational legacy dialog are not comprehensively certified.",
+      "failure_retained": "docs/allocation-progress/shell-overlay-operational-drawer-focus-failure.json",
+      "failure_resolution": "Captured drawer focus before inert mutation; the exact formerly failing Escape-to-opener scenario passes all three engines."
+    },
+    {
+      "path": "docs/allocation-progress/rota-table-context-verification.json",
+      "status": "passed",
+      "coverage": "Twelve isolated table cases and 228 checks. Actual date/member header markup, installed orientation helper, production CSS, long synthetic names; three engines, 390/1440, light/dark.",
+      "limits": "Fixture tables, not actual API-backed Rota Review or Publish page workflows. No claim that all wide calendars or tables have verified sticky identity."
+    },
+    {
+      "path": "docs/allocation-progress/deferred-analysis-chart-verification.json",
+      "status": "passed",
+      "coverage": "Eighteen isolated actual-module checks: viewport and keyboard hydration, immediate exact data table, synchronous before-print hydration, dynamic replacement, unavailable-value and hostile-label handling, no-IntersectionObserver fallback. Seven alternating baseline/candidate stress measurements.",
+      "measurement": "Synthetic 1500 entries: initial elements 16522 to 7524; decorative columns 1500 to zero while retaining all 1500 exact rows. Median synchronous construction 78.8ms baseline versus 39.7ms candidate on this host.",
+      "limits": "Chromium isolated stress test; no universal application speedup, network bundle reduction or actual populated-route performance certificate. Lazy branch applies above 40 entries."
+    },
+    {
+      "path": "docs/allocation-progress/frontend-third30-calendar-fairness.json",
+      "status": "passed",
+      "coverage": "Four actual synthetic-FastAPI Rota Template screen/theme cases, 390/1440 light/dark, plus explicitly component-injected fairness edge states; 36 recorded checks. Calendar status labels/key, horizontal page bounds and zero operational writes.",
+      "limits": "Component-injected fairness cases are not server proposal integration; historical-empty Overview branch is not checked here. An earlier wrong-working-directory runner failure remains in Debug/frontend-third30-calendar-fairness.log."
+    },
+    {
+      "path": "Debug/frontend-third30-final-unit.log",
+      "status": "passed",
+      "coverage": "173 Node tests; zero failed/cancelled/skipped."
+    },
+    {
+      "path": "Debug/frontend-third30-release-build.log",
+      "status": "passed",
+      "coverage": "TypeScript and Vite complete; 23.04-second Vite build. Existing over-500kB chunk and mixed static/dynamic import warnings remain."
+    },
+    {
+      "path": "docs/allocation-progress/rota-context-integrated-verification.json",
+      "status": "passed",
+      "coverage": "Twelve actual API-backed Rota Review/Template/Publish screen/theme cases with no API response mocks, no source changes during run. Actual populated Review person-context horizontally scrolls at phone width; rendered states, axe, page bounds and JavaScript checks pass.",
+      "limits": [
+        "Populated person-context horizontal scrolling verified in actual Rota Review at phone widths; date reports were empty in this synthetic fixture and rely on separate populated-date fixture proof.",
+        "Rota Template and Publish/Export have no applicable first-column date/person table in this fixture; their rendered state, axe, overflow and JavaScript checks passed."
+      ]
+    }
+  ],
+  "recommended_tracker_changes": [
+    {
+      "id": 18,
+      "from": "partial",
+      "to": "verified",
+      "verified_complete": true,
+      "reason": "Actual mobile drawer opens with keyboard, contains Tab/reverse-Tab, closes with Escape and returns focus while restoring background interactivity in all three engines at 390px. State explicitly that this is emulator coverage and does not certify every navigation route or physical device."
+    },
+    {
+      "id": 35,
+      "from": "unverified",
+      "to": "verified",
+      "verified_complete": true,
+      "reason": "Sticky date/person context implementation is directly verified by 228 three-engine fixture checks and twelve real API-backed integrated screen/theme cases. Actual populated Review person-context remains visible during horizontal phone scrolling. Integrated date tables are empty in this fixture, so populated-date correctness relies explicitly on the separate actual-header fixture. This does not certify every calendar or all table interactions."
+    },
+    {
+      "id": 55,
+      "from": "unverified",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "A Rota Template day-status colour key and per-day written statuses now exist and pass real-screen checks. The requested complete duty-colour legend inventory remains broader."
+    },
+    {
+      "id": 90,
+      "from": "partial",
+      "to": "verified",
+      "verified_complete": true,
+      "reason": "The specific requested rendering/lazy-chart enhancement is implemented and directly measured: charts above 40 entries defer decorative bars, retain exact accessible rows and hydrate for viewport, keyboard or printing. Eighteen actual-module browser checks and seven paired stress repeats pass. Main installs the helper and integrated app screens pass. Certification is limited to this implemented mechanism; it is not an all-route speed or physical-device performance claim."
+    },
+    {
+      "id": 83,
+      "from": "partial",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "Add the six actual shell and six isolated edge cases as new evidence; keep the native-editor and remaining operational-dialog lifecycle gap explicit."
+    },
+    {
+      "id": 69,
+      "from": "partial",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "Add inconsistent measurements, unknown policy and contradictory target-status source/component checks; obtain actual proposal workflow data-variant coverage."
+    },
+    {
+      "id": 88,
+      "from": "partial",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "Empty historical copy is materially clearer, but source inspection alone must not be described as rendered empty-state verification."
+    },
+    {
+      "id": 99,
+      "from": "partial",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "Record the narrowly defined seven-repeat stress comparison separately from prior whole-route comparisons. No general speedup claim."
+    },
+    {
+      "id": 100,
+      "from": "partial",
+      "to": "partial",
+      "verified_complete": false,
+      "reason": "Previous cb25f7d production release was checked. This new candidate's deployment and live regression checks were not yet complete at this audit; full100 remains incomplete."
+    }
+  ],
+  "smallest_next_implementation_packages": [
+    {
+      "items": [
+        35,
+        34,
+        81
+      ],
+      "action": "Exercise actual Review and Publish date/person tables using the existing synthetic API; horizontally scroll and use keyboard arrows, verify sticky identity and unchanged actions. Correct only discovered integration gaps."
+    },
+    {
+      "items": [
+        90,
+        70,
+        99
+      ],
+      "action": "Provide a deterministic populated analytics fixture with more than 40 entries and run actual-route viewport, keyboard and print hydration in three engines; compare matching baseline/candidate data on the same host."
+    },
+    {
+      "items": [
+        88,
+        69
+      ],
+      "action": "Add an explicit historical-empty Overview test: preserve working-month context, show the historical-data warning, avoid implying zero saved assignments, and provide the correct Review destination."
+    },
+    {
+      "items": [
+        55,
+        54,
+        53
+      ],
+      "action": "Inventory colour-bearing rota surfaces, distinguish day status from duty identity, and add text/legend only where absent. Test known classes and an unknown-state fallback without changing eligibility or safety calculations."
+    },
+    {
+      "items": [
+        83,
+        81,
+        50
+      ],
+      "action": "Select the remaining high-use unit, leave-day, review-slot and native member editors for keyboard lifecycle checks including dirty-draft cancellation; do not extrapolate shell coverage to all dialogs."
+    },
+    {
+      "items": [
+        97
+      ],
+      "action": "Repair deterministic screenshot readiness before baseline capture; retain an approved baseline and compare a genuinely later candidate. Never regenerate a baseline automatically to hide a difference."
+    }
+  ],
+  "non_code_or_external_remaining_requirements": [
+    "Item92's preimplementation mockup sequencing cannot be retroactively satisfied; retain the deviation explicitly.",
+    "Physical mobile browser, on-screen keyboard, safe-area and native browser zoom evidence remains unavailable; desktop engine emulation is not equivalent.",
+    "A current passed set of focused tests does not complete the many all-screen styling, workflow, permission, state and accessibility requirements."
+  ],
+  "conclusion": "Meaningful tested progress; recommend three additional explicitly scoped verified items18/35/90, bringing the tracker count to8/100 if adopted, and item55 partial. Full100 completion is not demonstrated. No domain-rule, backend or shared-tracker changes were made by this audit.",
+  "recommended_verified_total_if_adopted": 8
+}

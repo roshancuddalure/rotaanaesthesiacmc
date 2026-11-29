@@ -1,0 +1,157 @@
+{
+  "scope": "Actual chart module; isolated fixture, no API or data writes. Synthetic 1500-entry stress case; no universal performance claim.",
+  "checks": [
+    "Offscreen large chart has no decorative bar DOM",
+    "All exact data rows immediately available",
+    "Keyboard focus hydrates chart",
+    "Consumed payload removed",
+    "Dynamic replacement starts deferred",
+    "Before-print synchronously hydrates offscreen visual chart",
+    "Replacement remains deferred offscreen",
+    "Near-viewport observation hydrates chart",
+    "Baseline constructs all visual columns synchronously",
+    "Candidate defers all visual columns",
+    "Candidate retains all exact data rows",
+    "Hydrated hostile label round-trips as exact literal text",
+    "Hydrated label cannot inject an image element",
+    "Hydrated label cannot execute an event handler",
+    "Invalid weekend remains unplottable after JSON hydration",
+    "Invalid weekend cannot become a fabricated zero visual segment",
+    "No-IntersectionObserver fallback renders immediately",
+    "No JavaScript errors"
+  ],
+  "measurements": [
+    {
+      "repeat": 0,
+      "variant": "baseline",
+      "milliseconds": 92.20000000298023,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 0,
+      "variant": "candidate",
+      "milliseconds": 39.20000000298023,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 1,
+      "variant": "candidate",
+      "milliseconds": 38.599999994039536,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 1,
+      "variant": "baseline",
+      "milliseconds": 84,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 2,
+      "variant": "baseline",
+      "milliseconds": 74,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 2,
+      "variant": "candidate",
+      "milliseconds": 38.3999999910593,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 3,
+      "variant": "candidate",
+      "milliseconds": 39.70000000298023,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 3,
+      "variant": "baseline",
+      "milliseconds": 72,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 4,
+      "variant": "baseline",
+      "milliseconds": 78.79999999701977,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 4,
+      "variant": "candidate",
+      "milliseconds": 40.400000005960464,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 5,
+      "variant": "candidate",
+      "milliseconds": 44.400000005960464,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 5,
+      "variant": "baseline",
+      "milliseconds": 78.29999999701977,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 6,
+      "variant": "baseline",
+      "milliseconds": 82.6000000089407,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    {
+      "repeat": 6,
+      "variant": "candidate",
+      "milliseconds": 43.099999994039536,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "baseline": {
+      "medianMilliseconds": 78.79999999701977,
+      "minimumMilliseconds": 72,
+      "maximumMilliseconds": 92.20000000298023,
+      "elements": 16522,
+      "columns": 1500,
+      "dataRows": 1500
+    },
+    "candidate": {
+      "medianMilliseconds": 39.70000000298023,
+      "minimumMilliseconds": 38.3999999910593,
+      "maximumMilliseconds": 44.400000005960464,
+      "elements": 7524,
+      "columns": 0,
+      "dataRows": 1500
+    }
+  },
+  "status": "passed"
+}

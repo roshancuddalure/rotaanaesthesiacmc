@@ -1,0 +1,29 @@
+/* Restrict freezing to semantically identified rota date/person columns. */
+.rota-context-table > :is(thead, tbody) > tr > :first-child:not([colspan]) {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  inline-size: clamp(96px, 32vw, 176px);
+  min-inline-size: 96px;
+  max-inline-size: 176px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  box-shadow: 1px 0 0 var(--color-border);
+}
+.rota-context-table > thead > tr > :first-child:not([colspan]) {
+  z-index: 3;
+  background: var(--color-surface-muted);
+}
+.rota-context-table > tbody > tr:nth-child(even) > :first-child:not([colspan]) {
+  background: var(--color-table-zebra);
+}
+.rota-context-table > tbody > tr:hover > :first-child:not([colspan]) {
+  background: var(--color-table-hover);
+}
+@media print {
+  .rota-context-table > :is(thead, tbody) > tr > :first-child:not([colspan]) {
+    position: static;
+    box-shadow: none;
+  }
+}

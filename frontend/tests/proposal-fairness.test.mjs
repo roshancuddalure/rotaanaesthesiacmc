@@ -54,3 +54,35 @@ test('missing or invalid fairness measurements are never shown as zero',()=>{
  const missingMembers=value(); missingMembers.after[0].members=NaN;
  assert.doesNotMatch(proposalFairnessReview(missingMembers),/left:100%;width:1100%/);
 });
+
+
+test('unknown policies are not labelled equal-count or certified within target',()=>{
+ const html=proposalFairnessReview({...value(),allocation_mode:'future_policy',status:'within_target'});
+ assert.match(html,/Allocation policy not reported/);
+ assert.match(html,/Check the saved Admin setting/);
+ assert.doesNotMatch(html,/Equal-count allocation|Server reports the selected count target met/);
+});
+
+test('inconsistent or negative counts retain source values without a summary success claim',()=>{
+ for(const row of [
+  {members:4,minimum:1,maximum:12,gap:1},
+  {members:-1,minimum:1,maximum:2,gap:1},
+  {members:4,minimum:-1,maximum:2,gap:3},
+  {members:0,minimum:0,maximum:0,gap:0},
+ ]) {
+  const data={...value(),status:'within_target',after:[{call_level:'4TH_CALL',...row}]};
+  const html=proposalFairnessReview(data);
+  assert.match(html,/measurements are missing or inconsistent/);
+  assert.match(html,/Largest raw count gap<\/dt><dd>Not reported/);
+  assert.doesNotMatch(html,/Server reports the selected count target met/);
+  assert.doesNotMatch(html,/<i style=/);
+ }
+});
+
+test('equal-count target badge cannot contradict a reported raw gap above two',()=>{
+ const html=proposalFairnessReview({...value(),status:'within_target'});
+ assert.doesNotMatch(html,/Server reports the selected count target met/);
+ assert.match(html,/Raw gap\">11</);
+ const valid=proposalFairnessReview({...value(),status:'within_target',after:[{call_level:'4TH_CALL',members:4,minimum:10,maximum:12,gap:2}]});
+ assert.match(valid,/Server reports the selected count target met in this draft/);
+});

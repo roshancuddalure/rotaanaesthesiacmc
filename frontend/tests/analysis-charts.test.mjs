@@ -23,3 +23,17 @@ test('invalid breakdowns do not manufacture negative weekdays or infinite geomet
   assert.match(html, /Some values cannot be plotted/);
   assert.match(renderAnalysisBars([], 'Empty'), /No chart data available/);
 });
+
+
+test('large visual charts defer only decorative bars, with exact data and inert escaped payload', () => {
+  const entries = Array.from({ length: 41 }, (_, i) => ({ label: i === 0 ? '</script><img src=x>' : `Person ${i}`, total: i, weekend: 0 }));
+  const html = renderAnalysisBars(entries, 'Large chart');
+  assert.match(html, /data-deferred-analysis-chart="pending"/);
+  assert.doesNotMatch(html, /class="bar-col"/);
+  assert.equal((html.match(/<tr>/g) || []).length, 42);
+  assert.match(html, /data-label="Total">40</);
+  assert.doesNotMatch(html, /<img src=x>/);
+  const payload = html.match(/data-analysis-chart-payload>([\s\S]*?)<\/script>/)[1];
+  assert.equal(JSON.parse(payload).entries[0].label, '</script><img src=x>');
+  assert.doesNotMatch(renderAnalysisBars(entries.slice(0, 40), 'Small chart'), /data-deferred-analysis-chart/);
+});

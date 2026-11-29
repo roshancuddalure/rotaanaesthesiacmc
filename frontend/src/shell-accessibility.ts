@@ -1,5 +1,24 @@
 const focusable = 'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
 
+// Layout boxes alone do not prove a control can receive keyboard focus: hidden
+// controls and descendants of a disabled fieldset can still have boxes.
+const usableControls = (root: HTMLElement) => [...root.querySelectorAll<HTMLElement>(focusable)]
+  .filter((el) => el.tabIndex >= 0 && !el.matches(':disabled')
+    && !el.closest('[hidden], [inert]') && el.getClientRects().length > 0
+    && getComputedStyle(el).visibility === 'visible');
+
+const focusOverlay = (overlay: HTMLElement) => {
+  const first = usableControls(overlay)[0];
+  if (first) { first.focus({ preventScroll: true }); return; }
+  const dialog = overlay.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
+  if (dialog) {
+    // A read-only/loading overlay may contain no buttons. Keep its heading and
+    // content reachable without inventing an action or releasing the modal trap.
+    if (!dialog.hasAttribute('tabindex')) dialog.tabIndex = -1;
+    dialog.focus({ preventScroll: true });
+  }
+};
+
 /** Focus management for the legacy shell overlays; native dialogs keep their own lifecycle. */
 export function installShellOverlayAccessibility() {
   let previous: HTMLElement[] = [];
@@ -37,8 +56,7 @@ export function installShellOverlayAccessibility() {
         opener.focus({ preventScroll: true });
         return;
       }
-      const target = [...last.querySelectorAll<HTMLElement>(focusable)].find((el) => el.getClientRects().length);
-      target?.focus({ preventScroll: true });
+      focusOverlay(last);
     } else if (!last && removedTop) {
       const opener = openers.get(removedTop);
       const activeFocus = document.activeElement;
@@ -64,11 +82,12 @@ export function installShellOverlayAccessibility() {
     const stack = overlays();
     const top = stack[stack.length - 1];
     if (!top) return;
-    const items = [...top.querySelectorAll<HTMLElement>(focusable)].filter((el) => el.getClientRects().length && !el.closest('[hidden], [inert]'));
+    const items = usableControls(top);
     const first = items[0];
     const last = items[items.length - 1];
-    if (!first || !last) return;
-    if (event.shiftKey && (document.activeElement === first || !top.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
-    else if (!event.shiftKey && (document.activeElement === last || !top.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+    if (!first || !last) { event.preventDefault(); focusOverlay(top); return; }
+    const focusInSequence = items.some((item) => item === document.activeElement);
+    if (event.shiftKey && (document.activeElement === first || !focusInSequence)) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && (document.activeElement === last || !focusInSequence)) { event.preventDefault(); first.focus(); }
   });
 }

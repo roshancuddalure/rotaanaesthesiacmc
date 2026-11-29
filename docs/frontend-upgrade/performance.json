@@ -20,5 +20,14 @@
     "main_css_bytes": 4.812,
     "main_css_gzip_bytes": 6.059
   },
-  "runtime_comparison": "Not completed: copiedDB navigation gate failed waiting for board-hero; no runtime performance pass claimed."
+  "runtime_comparison": {
+    "evidence": "docs/frontend-upgrade/crossbrowser-final-performance.json",
+    "candidate": "Final production build frozen before serving, candidate_input frontend/dist; exact hashes in evidence",
+    "baseline": "cc077917e6ac7fd64c9cd73097893dfcb92eb13d production build",
+    "protocol": "Same machine, Chromium, real isolated FastAPI/RAM fixture, three alternating paired repeats. Overview and members navigation wait for meaningful content, no skeleton/aria-busy and fonts ready. Includes 120ms settling delay in both builds.",
+    "overview_load_ms": {"baseline": {"n": 3, "min": 1369, "median": 1506, "max": 1849}, "candidate": {"n": 3, "min": 1304, "median": 1321, "max": 1850}},
+    "members_navigation_ms": {"baseline": {"n": 3, "min": 397, "median": 446, "max": 547}, "candidate": {"n": 3, "min": 482, "median": 487, "max": 522}},
+    "interpretation": "Overview median lower in this local sample; members navigation median higher. Small n=3, overlapping ranges, cold-start effects and concurrent host load prevent a general speed-improvement or SLA claim.",
+    "unrelated_visual_findings": "First cross-engine gate had two Firefox immediate-frame differences. Fresh persisted-baseline recheck encountered a checklist-pending baseline mismatch and Firefox screenshot timeout. These remain visible, not converted into a passing visual-regression certificate."
+  }
 }

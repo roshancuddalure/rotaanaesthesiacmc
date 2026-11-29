@@ -1,9 +1,12 @@
+import { refreshRotaTableContext } from './rota-table-context';
+
 /** Context labels only: never navigate away from or close an unsaved editor. */
 export function installWorkspaceOrientation(doc: Document = document): () => void {
   const win = doc.defaultView;
   if (!win) return () => {};
   let frame = 0;
   const refresh = () => {
+    refreshRotaTableContext(doc);
     const section = doc.querySelector('#section-title')?.textContent?.trim();
     doc.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(dialog => {
       const header = dialog.querySelector('header');

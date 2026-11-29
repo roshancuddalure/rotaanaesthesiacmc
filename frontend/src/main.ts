@@ -1,6 +1,7 @@
 import { installInterfaceExperience } from "./interface-experience";
 import { installWorkspaceOrientation } from "./workspace-orientation";
 import { installMobileFilterPanels } from "./mobile-filter-panel";
+import { rotaCalendarKey, rotaCalendarStatusLabel } from "./rota-calendar-key";
 import { installListPagination } from "./list-pagination";
 import { dutyImpacts, otImpact } from "./leave-impact-view";
 import { createMappingReferenceDetails } from "./mapping-reference-details";
@@ -15,7 +16,7 @@ import { announceToast } from './ui-feedback';
 import { formatAuditTimestamp } from './audit-time';
 import { bindUnitBoardFilters, refreshUnitBoardFilters } from './unit-board-filters';
 import { resetUnitMemberLists, unitMemberList, filterUnitMemberLists, activateUnitMemberList } from './unit-member-lists';
-import { renderAnalysisBars } from './analysis-charts';
+import { renderAnalysisBars, installDeferredAnalysisCharts } from './analysis-charts';
 import { installManualScrollRestoration, routeFromHash, guideSectionFromHash, writeRoute, restoreViewScroll } from './navigation-history';
 import { installShellOverlayAccessibility } from './shell-accessibility';
 import { installFrontendRuntime, markFrontendReady, safeLocalStorage, isValidWorkingMonth, frontendBuildIdentity } from './frontend-runtime';
@@ -245,6 +246,7 @@ let sidebarOpen = false;
 function toggleSidebar(force?: boolean) {
   const sidebar = document.querySelector<HTMLElement>(".sidebar");
   const overlay = document.querySelector<HTMLElement>(".sidebar-overlay");
+  const focusWasInSidebar = sidebar?.contains(document.activeElement);
   const wasOpen = sidebarOpen;
   const mobile = window.innerWidth <= 768;
   sidebarOpen = mobile && (force !== undefined ? force : !sidebarOpen);
@@ -265,7 +267,7 @@ function toggleSidebar(force?: boolean) {
     sidebar?.removeAttribute('aria-label');
   }
   if (sidebarOpen && !wasOpen) sidebar?.querySelector<HTMLElement>('button, a[href]')?.focus();
-  else if (mobile && !sidebarOpen && sidebar?.contains(document.activeElement)) document.getElementById('sidebar-toggle')?.focus();
+  else if (mobile && !sidebarOpen && focusWasInSidebar) document.getElementById('sidebar-toggle')?.focus();
 }
 
 function closeSidebarOnMobile() {
@@ -1434,6 +1436,7 @@ renderShell();
 installInterfaceExperience(document);
 installWorkspaceOrientation(document);
 installMobileFilterPanels(document);
+installDeferredAnalysisCharts(document);
 
 let connectionStatus: ReturnType<typeof bindConnectionStatus> | null = null;
 let viewRoot = document.querySelector<HTMLDivElement>("#view-root");
@@ -1576,9 +1579,9 @@ async function renderOverview() {
     ${overviewMonthPanel()}
     <section class="board-hero">
       <div>
-        <span class="board-kicker">${escapeHtml(periodLabel || "Current duty analysis")}</span>
+        <span class="board-kicker">${escapeHtml(periodLabel || "No analysed months available")}</span>
         <h3>Duty workload at a glance</h3>
-        <p>Review the main 24hr duty load, weekend burden, and people who may need balancing attention.</p>
+        <p>${analysis.months.length ? "Review the main 24hr duty load, weekend burden, and people who may need balancing attention. These figures cover the analysis period shown above." : "No historical duty analysis is available. The zero values below do not confirm that the selected month has no scheduled duties. Open Review to inspect its saved rota."}</p>
       </div>
       <div class="board-hero-actions">
         <button class="icon-button" data-view-shortcut="analysis">Open Duty Analysis</button>
@@ -6521,10 +6524,13 @@ function renderRotaTemplateCalendarDays(template: RotaTemplateMonth): string {
     const summary = slots.length
       ? `${assignedSlots}/${slots.length} assigned${assignedNames.length ? `. ${assignedNames.slice(0, 2).map(escapeHtml).join(", ")}` : openSlots ? ". Open duties" : ". Complete"}`
       : "No generated slots";
+    const dayClass = rotaCalendarSafetyClass(slots, safetyBySlot);
+    const dayStatus = rotaCalendarStatusLabel(dayClass);
     return `
-      <button class="leave-day-card rota-day-card ${rotaCalendarSafetyClass(slots, safetyBySlot)}" type="button" data-rota-day="${day}" aria-label="${slots.length} rota slot${slots.length === 1 ? "" : "s"} on ${day}, ${assignedSlots} assigned">
+      <button class="leave-day-card rota-day-card ${dayClass}" type="button" data-rota-day="${day}" aria-label="${slots.length} rota slot${slots.length === 1 ? "" : "s"} on ${day}, ${assignedSlots} assigned. ${dayStatus}">
         <span>${formatIsoDay(day)}</span>
         <strong>${slots.length ? `${assignedSlots}/${slots.length}` : "0"}</strong>
+        <small class="rota-day-state">${dayStatus}</small>
         ${dutyLines || `<small>${summary}</small>`}
         ${slots.length > 3 ? `<small class="rota-day-more">+${slots.length - 3} more</small>` : ""}
       </button>
@@ -6882,6 +6888,7 @@ function renderRotaTemplateOverview(
     <section class="panel rota-calendar-panel">
       <h3>Rota Calendar</h3>
       <p class="panel-note">Click a day to review generated slots, current assignments, safety notes, suggested members, and manual assignment controls.</p>
+      ${rotaCalendarKey()}
       ${template.slots.length
         ? `<div class="leave-calendar-grid rota-calendar-grid">${renderRotaTemplateCalendarDays(template)}</div>`
         : `<p class="empty-state">No generated slots yet. Generate the template after locking the monthly unit scope.</p>`}

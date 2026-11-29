@@ -1,0 +1,245 @@
+FRONTEND100 ACCEPTANCE AUDIT
+2026-11-29T11:34:14.005452+00:00
+
+The approved100-item scope is preserved. Full goal completion: NOT PROVEN.
+Verified requirements: 5/100. This is a conservative requirement-level count, not a code change count.
+
+CURRENT TERMINAL EVIDENCE
+169 Node tests pass; pagination browser checks pass.
+144 frozen-build primary-screen cases pass;32 final integrated delta cases pass;6 final mobile-filter screen/theme cases and10 interactions pass.
+12 injected analysis-recovery assertions pass at desktop/mobile widths.
+Elective Excel:8 focused tests and actual Excel/PDF visual check previously verified.
+Fresh production DB snapshot:52 tables/8639 application rows, restored row/hash comparison passes; manifest and archive checksums independently rechecked.
+Canonical export input-selection AST unchanged; unrelated backend app source unchanged.
+Three-engine42-case combined gate reached findings: zero functional rendering issues, two Firefox immediate screenshot differences. Corrected stable-capture rerun remains pending; no combined pass is claimed.
+
+IMPORTANT LIMITS
+These are synthetic API-backed browser checks; they do not perform or certify every institute workflow.
+Physical mobile browsers are unavailable. Desktop WebKit is not physical iOS.
+The preimplementation mockup sequencing requirement92 remains unmet and cannot be retroactively claimed.
+Optimization90, full operational keyboard/dialog/state review and reproducible historical visual-regression coverage remain open.
+The old pagination failure and copied-DB/earlier matrix failures remain historical evidence; corrected receipts are identified separately.
+
+ALL100 REQUIREMENTS
+001. Shared design tokens | new_implemented | verified=False
+     Shared tokens added; exhaustive removal of older duplicate literals is not demonstrated.
+002. Coordinated violet teal blue gold palette | new_implemented | verified=False
+     Violet/teal/blue/gold palette exists and component samples render; operational screen coverage remains incomplete.
+003. Consistent semantic status colours | partial | verified=False
+     Semantic sample states pass; consistency across every operational screen is not certified.
+004. Typography hierarchy | new_implemented | verified=False
+     Responsive headings and supporting text styles added; all operational screens not yet reviewed.
+005. Consistent spacing | new_implemented | verified=False
+     Shared toolbar/form/panel spacing added; complete per-screen spacing audit missing.
+006. Card borders corners shadows | new_implemented | verified=False
+     Shared card treatment added and component-tested.
+007. Button hierarchy | new_implemented | verified=False
+     Button variants styled and exercised in reference; operational action hierarchy requires full review.
+008. Consistent labelled icons | partial | verified=False
+     Eight shared self-contained SVG icons pass accessibility/name/focus/escaping tests; actual screen accessibility scans also pass. A complete unfamiliar-action label and legacy icon-family inventory remains unverified.
+009. Readable light theme | partial | verified=False
+     Light reference checks pass; dense operational rota readability needs completed real-screen matrix.
+010. Dark theme parity | partial | verified=False
+     Dark reference checks pass; full application parity not proven.
+011. Workflow navigation organisation | existing_supported | verified=False
+     Workflow navigation already present; refreshed styling does not prove complete information architecture review.
+012. Clear active section | new_implemented | verified=False
+     Active navigation styling refreshed and eighteen primary sections render in the actual API-backed matrix; exhaustive active-state assertions for nested/role-specific paths remain absent.
+013. Visible working month | existing_supported | verified=False
+     Working-month header and workflow label exist; all applicable screens not independently verified.
+014. Consistent month switching | existing_supported | verified=False
+     Existing guarded month switching retained; no new comprehensive month-switch UI audit.
+015. Page titles and descriptions | existing_supported | verified=False
+     Section headings and descriptions exist with upgraded typography; all pages not verified.
+016. Nested breadcrumbs | new_implemented | verified=False
+     Context breadcrumbs verified on isolated editor fixture, not every nested production editor.
+017. Desktop sidebar grouping | new_implemented | verified=False
+     Desktop sidebar grouping/spacing refreshed; full navigation review pending.
+018. Mobile navigation drawer | partial | verified=False
+     Mobile drawer styling/accessibility code exists; opening, dismissal and focus paths not freshly certified throughout.
+019. Browser Back and history | partial | verified=False
+     Actual app Browser Back from Leave to Members passed in the frozen matrix, final delta and mobile integration; existing route tests also pass. Nested editor/history paths are not exhaustively rerun.
+020. Navigation versus page actions | partial | verified=False
+     Existing navigation and action styles retained; every screen action/navigation distinction not audited.
+021. Desktop page alignment | new_implemented | verified=False
+     Desktop shell widths, panel alignment and padding refreshed.
+022. Wide rota and analytics layouts | partial | verified=False
+     Wide-screen layouts available; dense rota and all comparison workspaces not fully inspected.
+023. Consistent action headers | new_implemented | verified=False
+     Page headers/toolbars share spacing and action layout; per-workflow ordering remains unverified.
+024. Visible table controls while scrolling | existing_supported | verified=False
+     Existing sticky positioning retained; useful table controls across every long table not verified.
+025. Search filter sorting pagination alignment | new_implemented | verified=False
+     Shared toolbars refreshed. Final pagination browser gate passes defaults, boundaries, independent lists, search, draft state, printing and unit postings after fixing hidden pager CSS; all sorting/filter combinations remain unverified.
+026. Comfortable and compact table density | verified | verified=True
+     New comfortable/compact density is keyboard operable, persistent and draft-safe in focused tests. This does not certify unrelated table workflows.
+027. Record and supporting-detail split layouts | existing_supported | verified=False
+     Existing member editor rail/content layout remains; new split-review layouts not independently demonstrated.
+028. Contextual information beside tasks | partial | verified=False
+     Contextual member details exist; all suitable desktop tasks not assessed.
+029. Viewport-safe dialogs and menus | partial | verified=False
+     Sample dialog viewport checks pass; every operational menu/dialog boundary not tested.
+030. Resizable desktop layouts | partial | verified=False
+     Component width variants pass; application-wide resize interactions remain under test.
+031. Narrow-phone screen audit | verified | verified=True
+     All eighteen primary navigation screens audited at 390px in light/dark within the 144-case frozen-build matrix, with final affected-screen delta and three new mobile-filter screens verified. This is a primary-screen layout audit using synthetic data, not a physical-device or all-dialog/workflow certificate.
+032. Deliberate vertical mobile layouts | new_implemented | verified=False
+     Narrow toolbar/forms/cards reflow strengthened; all vertical arrangements not reviewed.
+033. Suitable record tables as mobile cards | existing_supported | verified=False
+     Existing mobile member/leave card layouts retained, not newly certified across records.
+034. Controlled rota calendar scrolling | existing_supported | verified=False
+     Calendar/table scrolling remains existing behavior; complete context/usability review pending.
+035. Sticky rota person or date context | unverified | verified=False
+     No fresh evidence proves person/date identifiers remain visible during all horizontal rota scrolling.
+036. Comfortable touch targets | new_implemented | verified=False
+     44/46px navigation/toolbar targets added; entire control inventory and physical-touch checks remain.
+037. Mobile filter panels | verified | verified=True
+     Existing Members disclosure retained; unit-posting controls, mapping-type filters and review filters now use native mobile disclosures below 768px. Two focused browser tests verify keyboard use, draft/value/control identity, original listeners, focus, rerendering and desktop unwrap. Six actual API-backed screen/theme cases verify the integrated panels with no axe findings or overflow.
+038. Full-screen complex mobile dialogs | partial | verified=False
+     Mobile dialog bounds/footer wrapping improved; not every complex operational dialog has a deliberate fullscreen layout.
+039. Keyboard-safe mobile fields and controls | partial | verified=False
+     Scroll margins and dynamic viewport bounds exist; real mobile on-screen keyboard occlusion remains untested.
+040. Device safe areas and orientation | partial | verified=False
+     Safe-area insets and responsive layout present; physical-device portrait/landscape checks not performed.
+041. Consistent form controls | new_implemented | verified=False
+     Shared field/select/control styling added; comprehensive operational form inventory remains.
+042. Persistent field labels | existing_supported | verified=False
+     Visible labels exist in inspected forms; no exhaustive all-field audit.
+043. Adjacent field validation | existing_supported | verified=False
+     Existing per-field validation associations retained; all error paths not exercised.
+044. Plain-language settings explanations | partial | verified=False
+     Allocation policy explanation improved; full difficult-settings copy review incomplete.
+045. Required optional disabled readonly fields | partial | verified=False
+     Native required indicators verified in fixture; optional/read-only/disabled treatment across all forms incomplete.
+046. Grouped lengthy settings forms | existing_supported | verified=False
+     Existing grouped forms retained; no complete long-settings redesign verified.
+047. Visible unsaved and saving states | existing_supported | verified=False
+     Existing busy/dirty protection retained; density fixture confirms no draft mutation only.
+048. Precise save confirmation | existing_supported | verified=False
+     Existing accessible save feedback remains; all actual save result paths not rerun.
+049. Explanations for disabled actions | partial | verified=False
+     Some existing prerequisite messages and disabled examples present; every disabled operation explanation not audited.
+050. Preserved form contents and draft protection | partial | verified=False
+     New mobile panels preserve actual DOM controls, drafts, selection and listeners; density and pagination draft-preservation checks pass. All operational editors/import drafts and cancellation paths are not comprehensively certified.
+051. Rota header month scope coverage status | partial | verified=False
+     Rota page header styling refreshed; comprehensive month/scope/coverage workflow-header redesign not proven.
+052. Readable rota dates units duties people | partial | verified=False
+     Group/slot typography and borders improved; dense real rota hierarchy not fully reviewed.
+053. Consistent call-level labels | existing_supported | verified=False
+     Call-level text labels exist; consistent readability everywhere remains unverified.
+054. Labelled stable duty colours | existing_supported | verified=False
+     Existing duty colours/labels retained; full stable colour mapping audit not completed.
+055. Rota duty-colour legend | unverified | verified=False
+     No complete inventory proves every duty-coloured surface has an explanatory legend.
+056. Visible unassigned duties | existing_supported | verified=False
+     Existing unassigned labels retained; fresh rendered all-workflow checks incomplete.
+057. Distinct excluded slots | existing_supported | verified=False
+     Existing excluded-slot presentation retained; exhaustive state distinction not freshly verified.
+058. Ordinary Extra manual assignment identity | existing_supported | verified=False
+     Existing ordinary/Extra/manual labels retained where data supports them; complete rendering audit pending.
+059. Readable assignment details | partial | verified=False
+     Detail-panel shared styling improved; actual slot details and narrow layouts not fully exercised.
+060. Distinct Preview Review Apply Undo controls | partial | verified=False
+     Existing review/Apply/Undo safeguards retained, but new actual operational browser regression not complete.
+061. Concise fairness overview | new_implemented | verified=False
+     New proposal fairness summary cards; saved-rota overview remains separate existing UI.
+062. Call-level minimum maximum gap together | new_implemented | verified=False
+     Returned minimum/maximum/gap shown together in chart and exact table; actual populated-screen verification incomplete.
+063. Plain-language policy explanations | new_implemented | verified=False
+     Plain-language policy explanations added using existing returned mode; no allocation algorithm changed.
+064. Saved versus unsaved policy selection | partial | verified=False
+     Proposal marked unsaved; separate saved versus unsaved admin selection states need real-settings check.
+065. Saved versus proposed statistics | new_implemented | verified=False
+     Proposal explicitly marked not saved; no fictitious saved comparison inferred.
+066. Comparable before-after distribution charts | partial | verified=False
+     Existing Balance before/after views retained. New proposal-only ranges are not a new before/after distribution chart.
+067. Existing hours24h weekend burden | existing_supported | verified=False
+     Existing supported burden measures retained; no new exhaustive hours/night/weekend display audit.
+068. Population size and comparison filters | partial | verified=False
+     Population counts added to proposal chart; all analytics filter/scope labels not yet audited.
+069. Explicit warning missing unavailable data | new_implemented | verified=False
+     Missing/non-finite measurement labels and warning notes added; operational data variants still need browser exercise.
+070. Chart table alternatives and legends | partial | verified=False
+     Updated shared bars and proposal ranges have written/table alternatives; every remaining chart not inventoried.
+071. Member identity posting call presentation | partial | verified=False
+     Member visual styles improved; identity/posting/call readability on populated actual screens not fully verified.
+072. Clear searchable resettable filters | existing_supported | verified=False
+     Existing labelled filters and clear controls retained; not all workspaces freshly exercised.
+073. Scannable member profile sections | existing_supported | verified=False
+     Existing profile sections retained and restyled; complete profile scenario coverage pending.
+074. Readable effective dated postings | existing_supported | verified=False
+     Dated posting fields remain; comprehensive effective-period display redesign not demonstrated.
+075. Labelled leave request states | existing_supported | verified=False
+     Existing status text and semantic badges retained; all leave request states not freshly rendered.
+076. Clear full and half-day leave | existing_supported | verified=False
+     Existing leave session presentation retained; all half-day display cases not freshly browser-tested.
+077. Mobile leave calendar selected-day details | partial | verified=False
+     Leave group styling improved; full mobile calendar selection details and focus flow remain unverified.
+078. Import accepted problems action summary | existing_supported | verified=False
+     Existing import summaries retained; no new complete import UX verification.
+079. Readable history audit dates and events | existing_supported | verified=False
+     Existing timestamp/event helpers retained; all history views not newly audited.
+080. Consistent unit reference recycle-bin layouts | partial | verified=False
+     Shared card/table styling applies; settings/reference/recycle operational states not all tested.
+081. Full keyboard access | partial | verified=False
+     Focused density, breadcrumb, scrolling and native mobile-filter keyboard checks pass; actual Browser Back works. Every upgraded operational control and nested workflow has not been certified.
+082. Visible keyboard focus | new_implemented | verified=False
+     Focus-visible styling added; full screen/control coverage pending.
+083. Dialog focus entry containment return | partial | verified=False
+     Reference dialog checks and existing focus helpers available; every operational modal focus lifecycle not rerun.
+084. Announced validation and status | partial | verified=False
+     Status/alert announcements present; no screen-reader or exhaustive operational announcement test.
+085. Theme text control chart contrast | partial | verified=False
+     Reference and 144 frozen-build/32 final-delta/6 integrated-mobile cases report no axe violations in inspected states. Full contrast inventory of all dialog/error/chart/data states remains incomplete.
+086. Text enlargement and browser zoom | unverified | verified=False
+     Responsive rules exist, but 200%/400% zoom and enlarged-text action retention have not been demonstrated.
+087. Reduced motion | new_implemented | verified=False
+     Reduced-motion override added; complete animation inventory and operational preference checks pending.
+088. Distinct loading empty error states | partial | verified=False
+     Eighteen primary screens now render without loading/unavailable failures in the synthetic API matrix. Injected analysis503 recovery passes twelve assertions at desktop/mobile widths; exhaustive error/empty/loading coverage across all modules remains open.
+089. Connection retry data freshness signals | partial | verified=False
+     Injected analysis503 recovery retains month/context and supports recovery at desktop/mobile widths (12 assertions). Existing connection/freshness signals retained; broader offline/retry/state recovery remains unverified.
+090. Efficient rendering and lazy heavy charts | partial | verified=False
+     New presentation observers batch DOM work with requestAnimationFrame and retain nodes. No measured rendering reduction or new lazy-heavy-chart loading implementation has been demonstrated.
+091. Before-upgrade baseline screenshots | verified | verified=True
+     Pre-upgrade desktop/mobile screenshots and SHA256 references recorded.
+092. Representative screen mockups | partial | verified=False
+     Component reference and operational screenshots provide design examples. Representative operational screen mockups were not produced before broad implementation; that sequencing requirement cannot be satisfied retroactively without explicitly revising the plan.
+093. Reusable responsive themed component reference | verified | verified=True
+     Reusable component reference verified at 360/390/768/1440 light and dark: 64 focused assertions; excludes operational workflow certification.
+094. Phone tablet laptop desktop workflow tests | partial | verified=False
+     144 frozen-build screen/theme/width cases,32 final integrated delta cases and6 final mobile-filter cases pass against a real synthetic FastAPI backend. These verify navigation/rendering and selected controls; complete create/edit/import/generate/review/apply workflows on all four widths are not certified.
+095. Supported browser and available mobile browser tests | partial | verified=False
+     Three engines (Chromium156,Firefox157,WebKit27.2) rendered42 desktop/mobile-emulated cases without loading, overflow or JavaScript failures. The terminal combined gate reports findings because two Firefox immediate screenshot pairs differ; independent pixel rerun terminated with a Firefox screenshot timeout; strict visual gate remains incomplete. No physical mobile browser/device was available; desktop WebKit is not actual iOS.
+096. Automated accessibility and keyboard checks | partial | verified=False
+     Reference64 assertions, orientation36 assertions,169 Node tests, pagination browser checks, twelve error-recovery checks and actual-screen axe scans pass. Focused keyboard checks pass; a complete keyboard review of all operational workflows remains incomplete.
+097. Critical screen visual regression coverage | partial | verified=False
+     Critical-screen screenshots and an initialized candidate pixel baseline exist. Combined42-case gate has two Firefox immediate-repeat differences; independent pixel rerun terminated with a Firefox screenshot timeout. Repeated capture against the same candidate is not a historical regression comparison; a retained reproducible baseline and meaningful future-candidate comparison remain unproven.
+098. Unchanged API permission review contracts | partial | verified=False
+     169 Node tests pass. Canonical elective-export input statements are AST-identical to the baseline and unrelated backend app files remain unchanged; new mobile integration blocks operational API writes. This does not prove every UI permission, payload and review safeguard path.
+099. Baseline versus upgraded performance comparison | partial | verified=False
+     Three matched baseline/final-built-candidate load and Members-navigation repetitions are complete. Median load:1506.4ms baseline vs1321.1ms candidate; median navigation:446.0ms vs486.5ms. Ranges overlap under concurrent unthrottled local execution; no universal speedup or SLA follows. Combined browser gate has screenshot findings, and independent corrected rerun terminated with a Firefox screenshot timeout.
+100. Desktop mobile demo test report rollback package | partial | verified=False
+     Baseline rollback archive, rollback instructions and exact release source manifest exist; current build, desktop/mobile screenshots and this acceptance report are available. Full100 acceptance is incomplete and production deployment and nine read-only live checks passed; exhaustive demo workflows remain incomplete.
+
+ADDITIONAL ELECTIVE EXPORT REQUIREMENT
+Date -> Unit -> Call heading -> Names only is verified by8 tests and an actual Excel-rendered synthetic workbook. Canonical eligibility, leave/rest, scope and timing selection are retained.
+
+RELEASE
+See release-manifest.json and ROLLBACK.txt. Production deployment is verified; this report does not declare all100 items complete.
+
+FINAL-BUILD PERFORMANCE SCOPE
+Three repetitions per build; local unthrottled execution under concurrent work.
+Baseline load median1506.4ms (range1369.0-1849.3); candidate1321.1ms (1304.4-1849.9).
+Baseline Members navigation median446.0ms (397.0-547.1); candidate486.5ms (481.5-522.3).
+The samples overlap; no universal speedup or regression conclusion is justified.
+
+POSTDEPLOYMENT FINAL RECEIPT 2026-11-29T11:40:20.301994+00:00
+Commit cb25f7d737d6fe37ae992a7b25b263c2e00ea77f deployed SUCCESS.
+Nine live checks passed, including30 November date sheets plus one detail sheet.
+Full-column before/after operational guards match; no allocation writes.
+Independent pixel rerun terminated with Firefox screenshot timeout, with15 exact matches and one checklist-loading baseline mismatch recorded before termination. No baseline overwritten or masked.
+100-item acceptance remains incomplete. Status counts: {'new_implemented': 22, 'partial': 44, 'existing_supported': 26, 'verified': 5, 'unverified': 3}; fully verified items: 5.
+Remaining: exhaustive workflow/keyboard/state audits, physical mobile/native zoom, deterministic historical visual comparisons, measured rendering optimization, and unresolved requested design deliverables.
+
+Live authenticated desktop1440/phone390 shell checks PASS: no overflow or JavaScript errors. Shell only: completed analytics loading and full workflows not certified. Initial screenshot zero/no-data cards must not be interpreted as zero saved duties. Private screenshots retained in ignored Debug folder.

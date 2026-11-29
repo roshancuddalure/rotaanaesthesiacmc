@@ -266,3 +266,13 @@ html[data-table-density="comfortable"] :where(.table-panel, .table-scroll) :wher
   .nav button.active, .mobile-bottom-nav button.active { border: 2px solid Highlight; }
   .brand-mark { border: 1px solid CanvasText; }
 }
+
+.rota-calendar-key { margin-block: 12px; color: var(--color-text-secondary); font-size: var(--text-sm); }
+.rota-calendar-key p { margin-block: 0 8px; }
+.rota-calendar-key ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; }
+.rota-calendar-key li { display: inline-flex; align-items: center; gap: 7px; }
+.rota-calendar-key__swatch { flex: 0 0 16px; inline-size: 16px; block-size: 16px; border: 2px solid var(--color-border); border-radius: 4px; }
+.rota-day-card .rota-day-state { font-weight: 650; }
+@media (forced-colors: active) {
+  .rota-calendar-key__swatch { border-color: CanvasText; }
+}

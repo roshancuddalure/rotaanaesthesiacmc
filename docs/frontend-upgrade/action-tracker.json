@@ -200,13 +200,14 @@
     {
       "id": 18,
       "action": "Mobile navigation drawer",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/shell-accessibility.ts"
+        "frontend/src/shell-accessibility.ts",
+        "docs/allocation-progress/shell-overlay-operational.json"
       ],
-      "audit_note": "Mobile drawer styling/accessibility code exists; opening, dismissal and focus paths not freshly certified throughout.",
-      "verified_complete": false
+      "audit_note": "Mobile navigation drawer is tested against the actual shell across Chromium/Firefox/WebKit at390light, alongside desktop1440dark checks. Tab/ShiftTab/Escape, opener focus, background inert state and working month retention pass. Escape focus bug fixed; physical touch remains outside this proof.",
+      "verified_complete": true
     },
     {
       "id": 19,
@@ -396,12 +397,13 @@
     {
       "id": 35,
       "action": "Sticky rota person or date context",
-      "status": "unverified",
+      "status": "verified",
       "evidence": [
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/allocation-progress/rota-context-integrated-verification.json"
       ],
-      "audit_note": "No fresh evidence proves person/date identifiers remain visible during all horizontal rota scrolling.",
-      "verified_complete": false
+      "audit_note": "Date/person context frozen in semantically identified rota tables.228 checks across three engines, two widths and both themes;12 actual rota cases plus4 navigation/density/month interactions pass with unchanged source hashes. Actual populated phone person scrolling is proved; populated-date proof is isolated because API date reports were empty.",
+      "verified_complete": true
     },
     {
       "id": 36,
@@ -625,11 +627,12 @@
     {
       "id": 55,
       "action": "Rota duty-colour legend",
-      "status": "unverified",
+      "status": "partial",
       "evidence": [
-        "frontend/src/main.ts"
+        "frontend/src/main.ts",
+        "docs/allocation-progress/frontend-third30-calendar-fairness.json"
       ],
-      "audit_note": "No complete inventory proves every duty-coloured surface has an explanatory legend.",
+      "audit_note": "Rota calendar now has a five-state status colour key and a written status on each day, including accessible names. Four actual calendar/theme/width cases pass. Colours describe assignment/review status, not duty eligibility; full colour inventory of other duty surfaces remains open.",
       "verified_complete": false
     },
     {
@@ -692,9 +695,10 @@
       "evidence": [
         "frontend/src/proposal-fairness.ts",
         "frontend/tests/proposal-fairness.test.mjs",
-        "Debug/ui-upgrade-node-tests.log"
+        "Debug/ui-upgrade-node-tests.log",
+        "docs/allocation-progress/proposal-fairness-presentation-verification.json"
       ],
-      "audit_note": "New proposal fairness summary cards; saved-rota overview remains separate existing UI.",
+      "audit_note": "Concise proposed fairness cards are implemented and exercised in24 presentation cases. This is proposal component proof; complete saved-rota analytics workflow review remains separate.",
       "verified_complete": false
     },
     {
@@ -704,9 +708,10 @@
       "evidence": [
         "frontend/src/proposal-fairness.ts",
         "frontend/tests/proposal-fairness.test.mjs",
-        "Debug/ui-upgrade-node-tests.log"
+        "Debug/ui-upgrade-node-tests.log",
+        "docs/allocation-progress/proposal-fairness-presentation-verification.json"
       ],
-      "audit_note": "Returned minimum/maximum/gap shown together in chart and exact table; actual populated-screen verification incomplete.",
+      "audit_note": "Minimum/maximum/raw gap and population appear together;24 policy/data-state presentation cases and240 checks confirm plotted positions match exact tables, with no axe/JS findings. Actual response variants supplied to the real renderer; all operational proposal-generation paths are not certified.",
       "verified_complete": false
     },
     {
@@ -716,9 +721,10 @@
       "evidence": [
         "frontend/src/proposal-fairness.ts",
         "frontend/src/main.ts",
-        "Debug/ui-upgrade-node-tests.log"
+        "Debug/ui-upgrade-node-tests.log",
+        "docs/allocation-progress/proposal-fairness-presentation-verification.json"
       ],
-      "audit_note": "Plain-language policy explanations added using existing returned mode; no allocation algorithm changed.",
+      "audit_note": "Availability/equal explanations and explicit unknown-policy wording are exercised in24 cases. Unknown modes are never labelled Equal counts. Saved Admin form copy across all settings remains separate.",
       "verified_complete": false
     },
     {
@@ -779,13 +785,14 @@
     {
       "id": 69,
       "action": "Explicit warning missing unavailable data",
-      "status": "new_implemented",
+      "status": "partial",
       "evidence": [
         "frontend/src/proposal-fairness.ts",
         "frontend/src/analysis-charts.ts",
-        "Debug/ui-upgrade-node-tests.log"
+        "Debug/ui-upgrade-node-tests.log",
+        "docs/allocation-progress/proposal-fairness-presentation-verification.json"
       ],
-      "audit_note": "Missing/non-finite measurement labels and warning notes added; operational data variants still need browser exercise.",
+      "audit_note": "Missing/inconsistent fairness measurements suppress unverified summary/range claims; raw-gap success cannot contradict equal-count gaps above2. Invalid chart breakdowns remain unavailable after deferred JSON conversion. Eight fairness unit tests and dedicated browser states pass.",
       "verified_complete": false
     },
     {
@@ -945,9 +952,10 @@
       "evidence": [
         "frontend/src/unit-modal-accessibility.ts",
         "frontend/src/shell-accessibility.ts",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/shell-overlay-operational.json"
       ],
-      "audit_note": "Reference dialog checks and existing focus helpers available; every operational modal focus lifecycle not rerun.",
+      "audit_note": "Six actual shell cases and six isolated edge cases pass across three browser engines. Empty/loading overlays, disabled/hidden controls, asynchronous controls, Escape, focus containment/return and background isolation are verified. Every native editor dialog still requires exhaustive review.",
       "verified_complete": false
     },
     {
@@ -1007,7 +1015,8 @@
         "frontend/src/ui.ts",
         "docs/allocation-progress/interface-error-recovery.json",
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
-        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "frontend/src/main.ts: overview now distinguishes empty historical analysis from selected-month saved duties; TypeScript/Vite build PASS; copy-only clarification, not full workflow certification"
       ],
       "audit_note": "Eighteen primary screens now render without loading/unavailable failures in the synthetic API matrix. Injected analysis503 recovery passes twelve assertions at desktop/mobile widths; exhaustive error/empty/loading coverage across all modules remains open.",
       "verified_complete": false
@@ -1027,15 +1036,16 @@
     {
       "id": 90,
       "action": "Efficient rendering and lazy heavy charts",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-experience.ts",
         "frontend/src/workspace-orientation.ts",
         "frontend/src/analysis-charts.ts",
-        "frontend/src/mobile-filter-panel.ts"
+        "frontend/src/mobile-filter-panel.ts",
+        "docs/allocation-progress/deferred-analysis-chart-verification.json"
       ],
-      "audit_note": "New presentation observers batch DOM work with requestAnimationFrame and retain nodes. No measured rendering reduction or new lazy-heavy-chart loading implementation has been demonstrated.",
-      "verified_complete": false
+      "audit_note": "Large visual bar charts (>40 entries) defer decorative DOM until near viewport, keyboard focus or printing. Exact table rows are immediate.18 browser checks and3 chart tests pass, including no-observer fallback, hostile labels and invalid numbers. Seven paired1500-entry measurements show lower initial construction time/elements; this is not whole-app performance certification.",
+      "verified_complete": true
     },
     {
       "id": 91,
@@ -1097,7 +1107,7 @@
         "frontend/tests/interface-upgrade-matrix.browser.mjs",
         "docs/frontend-upgrade/crossbrowser-final-performance.json"
       ],
-      "audit_note": "Chromium viewport and integrated mobile tests pass. Three-engine cross-browser gate remains pending terminal evidence at this audit. No physical mobile device/browser was available; desktop WebKit and touch emulation must not be described as actual iOS testing.",
+      "audit_note": "Three desktop browser engines completed 42 functional/reflow cases without overflow, stuck loading or JavaScript errors. Combined gate has two Firefox screenshot differences; independent pixel rerun terminated on Firefox screenshot timeout. No physical mobile device certification.",
       "verified_complete": false
     },
     {
@@ -1129,7 +1139,7 @@
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
         "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
       ],
-      "audit_note": "Screenshots and pending cross-browser candidate-repeatability checks provide useful visual evidence. Same-build repeatability does not establish an owner-approved historical pixel-regression baseline across critical screens.",
+      "audit_note": "Visual regression remains partial: 15 exact matches, one checklist-loading baseline mismatch, followed by Firefox screenshot timeout. No baseline was overwritten or masked; strict gate did not pass.",
       "verified_complete": false
     },
     {
@@ -1156,7 +1166,7 @@
         "Debug/ui-upgrade-build.log",
         "docs/frontend-upgrade/crossbrowser-final-performance.json"
       ],
-      "audit_note": "Final built candidate has three matched baseline/candidate load and Members-navigation samples recorded. Final cross-browser/performance gate is still running; timing variability and frozen-build identity must be checked before declaring the comparison complete.",
+      "audit_note": "Three paired repetitions completed: overview medians 1506.4ms baseline and 1321.1ms candidate; Members navigation 446.0ms and 486.5ms. Small overlapping samples under concurrent load do not establish a general speed improvement.",
       "verified_complete": false
     },
     {
@@ -1174,7 +1184,7 @@
         "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
         "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
       ],
-      "audit_note": "Baseline rollback archive, rollback instructions and exact release source manifest exist; current build, desktop/mobile screenshots and this acceptance report are available. Full100 acceptance is incomplete and production release/demo validation remains pending.",
+      "audit_note": "Previous UI release is deployed and verified. Third30 candidate build and173 units pass; fresh production full backup restored52tables8641rows and hashes match. New incremental release pending commit/deployment; full100 acceptance remains incomplete.",
       "verified_complete": false
     }
   ],
@@ -1196,7 +1206,7 @@
   ],
   "completion_rule": "Only verified evidence earns completion; existing code alone is not UI/behaviour verification.",
   "audit": {
-    "at": "2026-11-29T11:34:14.005452+00:00",
+    "at": "2026-11-29T11:35:37.000058+00:00",
     "basis": "Current source, terminal receipts and explicit scope comparison of all100 requirements; no inferred all-items completion",
     "status_counts": {
       "new_implemented": 22,
@@ -1255,7 +1265,68 @@
     },
     "crossbrowser_performance": {
       "path": "docs/frontend-upgrade/crossbrowser-final-performance.json",
-      "status": "running; no terminal pass claimed"
+      "status": "findings",
+      "cases": 42,
+      "engines": [
+        "Chromium156",
+        "Firefox157",
+        "WebKit27.2"
+      ],
+      "functional_rendering_findings": 0,
+      "pixel_findings": [
+        {
+          "browser": "firefox",
+          "width": 390,
+          "scheme": "dark",
+          "view": "rota-template",
+          "pixel_repeat_equal": false,
+          "visual_baseline_equal": true
+        },
+        {
+          "browser": "firefox",
+          "width": 1440,
+          "scheme": "dark",
+          "view": "rota-template",
+          "pixel_repeat_equal": false,
+          "visual_baseline_equal": true
+        }
+      ],
+      "corrected_stable_capture_rerun": "running; terminal evidence not yet inspected",
+      "performance_summary": {
+        "baseline": {
+          "load_ms": {
+            "n": 3,
+            "min": 1368.9598000000115,
+            "median": 1506.4281000000046,
+            "max": 1849.3125999999902
+          },
+          "members_navigation_ms": {
+            "n": 3,
+            "min": 397.0368000000017,
+            "median": 445.97209999999905,
+            "max": 547.0959000000003
+          }
+        },
+        "candidate": {
+          "load_ms": {
+            "n": 3,
+            "min": 1304.3820000000123,
+            "median": 1321.0812999999907,
+            "max": 1849.928899999999
+          },
+          "members_navigation_ms": {
+            "n": 3,
+            "min": 481.51029999999446,
+            "median": 486.5472000000009,
+            "max": 522.2862000000023
+          }
+        }
+      },
+      "limitations": [
+        "Desktop Firefox/WebKit/Chromium automation and touch viewport emulation do not prove physical iOS/Android behaviour.",
+        "Pixel checks establish frozen candidate repeatability, not owner-approved aesthetics.",
+        "Performance compares local unthrottled static builds under concurrent workload; no universal SLA."
+      ]
     },
     "domain_guard": {
       "path": "docs/frontend-upgrade/domain-guard.json",
@@ -1731,7 +1802,7 @@
     {
       "id": 95,
       "action": "Supported browser and available mobile browser tests",
-      "gap": "Chromium viewport and integrated mobile tests pass. Three-engine cross-browser gate remains pending terminal evidence at this audit. No physical mobile device/browser was available; desktop WebKit and touch emulation must not be described as actual iOS testing."
+      "gap": "Three engines (Chromium156,Firefox157,WebKit27.2) rendered42 desktop/mobile-emulated cases without loading, overflow or JavaScript failures. The terminal combined gate reports findings because two Firefox immediate screenshot pairs differ; corrected stable-capture rerun is pending. No physical mobile browser/device was available; desktop WebKit is not actual iOS."
     },
     {
       "id": 96,
@@ -1741,7 +1812,7 @@
     {
       "id": 97,
       "action": "Critical screen visual regression coverage",
-      "gap": "Screenshots and pending cross-browser candidate-repeatability checks provide useful visual evidence. Same-build repeatability does not establish an owner-approved historical pixel-regression baseline across critical screens."
+      "gap": "Critical-screen screenshots and an initialized candidate pixel baseline exist. Combined42-case gate has two Firefox immediate-repeat differences; corrected capture rerun is pending. Repeated capture against the same candidate is not a historical regression comparison; a retained reproducible baseline and meaningful future-candidate comparison remain unproven."
     },
     {
       "id": 98,
@@ -1751,7 +1822,7 @@
     {
       "id": 99,
       "action": "Baseline versus upgraded performance comparison",
-      "gap": "Final built candidate has three matched baseline/candidate load and Members-navigation samples recorded. Final cross-browser/performance gate is still running; timing variability and frozen-build identity must be checked before declaring the comparison complete."
+      "gap": "Three matched baseline/final-built-candidate load and Members-navigation repetitions are complete. Median load:1506.4ms baseline vs1321.1ms candidate; median navigation:446.0ms vs486.5ms. Ranges overlap under concurrent unthrottled local execution; no universal speedup or SLA follows. Combined browser gate has screenshot findings, and final corrected rerun remains pending."
     },
     {
       "id": 100,
@@ -1807,5 +1878,26 @@
       },
       "full100_complete": false
     }
-  ]
+  ],
+  "full100_complete": false,
+  "latest_release_commit": "cb25f7d737d6fe37ae992a7b25b263c2e00ea77f",
+  "latest_audit": {
+    "at": "2026-11-29T11:40:20.301994+00:00",
+    "status_counts": {
+      "new_implemented": 22,
+      "partial": 44,
+      "existing_supported": 26,
+      "verified": 5,
+      "unverified": 3
+    },
+    "verified_complete_items": 5,
+    "full100_complete": false,
+    "production_receipt": "docs/allocation-progress/ui-extension-production-verification.json"
+  },
+  "next_priority_work": [
+    "35 sticky date/person context during horizontal rota scrolling",
+    "18/83 mobile drawer/dialog operational focus lifecycle tests",
+    "90 measured lazy heavy-chart mounting with print/accessibility parity"
+  ],
+  "latest_third30_audit_at": "2026-11-29T12:13:28.250398+00:00"
 }

@@ -14,20 +14,28 @@ const number = (value: unknown) => typeof value === "number" && Number.isFinite(
 export function proposalFairnessReview(value?: ProposalFairness) {
   if (!value) return "";
   const availability = value.allocation_mode === "availability";
+  const knownPolicy = availability || value.allocation_mode === "equal_counts";
   const review = value.status === "review_needed";
-  const finiteRows = value.after.filter(row => [row.members, row.minimum, row.maximum, row.gap].every(Number.isFinite));
+  const validRow = (row: FairnessRow) => [row.members, row.minimum, row.maximum, row.gap].every(Number.isFinite)
+    && Number.isInteger(row.members) && row.members > 0 && row.minimum >= 0 && row.maximum >= row.minimum
+    && row.gap >= 0 && Math.abs(row.maximum - row.minimum - row.gap) < 0.001;
+  const finiteRows = value.after.filter(validRow);
+  const completeMeasurements = value.after.length > 0 && finiteRows.length === value.after.length;
+  const targetClaim = knownPolicy && completeMeasurements && value.status === "within_target"
+    && (availability || finiteRows.every(row => row.gap <= 2));
   const largestGap = finiteRows.length && finiteRows.length === value.after.length ? Math.max(...finiteRows.map(row => row.gap)) : undefined;
   const people = finiteRows.length === value.after.length ? finiteRows.reduce((sum, row) => sum + row.members, 0) : undefined;
   const scale = Math.max(1, ...value.after.filter(row => Number.isFinite(row.maximum) && row.maximum >= 0).map(row => row.maximum));
   const ranges = value.after.map(row => {
-    const valid = Number.isFinite(row.minimum) && Number.isFinite(row.maximum) && row.minimum >= 0 && row.maximum >= row.minimum;
+    const valid = validRow(row);
     return `<li><span>${escape(row.call_level.replace(/_/g, " "))}</span><span class="fairness-range-track" aria-hidden="true">${valid ? `<i style="left:${row.minimum / scale * 100}%;width:${(row.maximum - row.minimum) / scale * 100}%"></i>` : ""}</span><strong>${valid ? `${number(row.minimum)}–${number(row.maximum)}` : "Not reported"}</strong><small>${number(row.members)} people · gap ${number(row.gap)}</small></li>`;
   }).join("");
   return `<section data-proposal-fairness aria-label="Call-level fairness review">
     <p class="fairness-state-label">Proposed plan · not saved</p>
-    <h3>${availability ? "Availability-based allocation" : "Equal-count allocation"}</h3>
-    <p ${review ? 'role="alert"' : ''}><strong>${review ? "Further balance review needed" : value.status === "within_target" ? "Selected count target met in this draft" : "Review the reported counts"}.</strong>
-    ${availability ? "Targets reflect available posted days; raw duty counts can differ by more than two. Choose Equal counts in Admin settings if you want similar raw counts." : "The raw count target is a gap of at most two within each call level, subject to eligibility, leave, rest and staffing safety."}</p>
+    <h3>${availability ? "Availability-based allocation" : knownPolicy ? "Equal-count allocation" : "Allocation policy not reported"}</h3>
+    <p ${review ? 'role="alert"' : ''}><strong>${review ? "Further balance review needed" : targetClaim ? "Server reports the selected count target met in this draft" : "Review the reported counts"}.</strong>
+    ${availability ? "Targets reflect available posted days; raw duty counts can differ by more than two. Choose Equal counts in Admin settings if you want similar raw counts." : knownPolicy ? "The raw count target is a gap of at most two within each call level, subject to eligibility, leave, rest and staffing safety." : "The response does not identify a supported allocation policy. Check the saved Admin setting before interpreting this proposal."}</p>
+    ${value.after.length && !completeMeasurements ? '<p role="alert">Some measurements are missing or inconsistent. Summary totals and plotted ranges are withheld where they cannot be verified; the table retains the reported values for review.</p>' : ""}
     <dl class="fairness-summary-cards"><div><dt>Call levels reported</dt><dd>${number(value.after.length)}</dd></div><div><dt>People in reported levels</dt><dd>${number(people)}</dd></div><div><dt>Largest raw count gap</dt><dd>${number(largestGap)}</dd></div></dl>
     <figure class="fairness-range-chart"><figcaption>Proposed minimum–maximum duties by call level</figcaption><ul>${ranges}</ul><p class="muted-text">Ranges show the returned minimum and maximum, not every person's distribution. The table contains the exact values.</p></figure>
     <div class="table-scroll" role="region" tabindex="0" aria-label="Proposed counts within each call level"><table>
