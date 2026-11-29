@@ -7472,3 +7472,6 @@ button.rr-tile[aria-pressed="true"] { border-color: var(--color-info-text); box-
 }
 
 .paginator-controls { flex-wrap: wrap; }
+
+/* A collection hidden by responsive CSS must not leave its pager visible. */
+.list-paginator[hidden] { display: none; }

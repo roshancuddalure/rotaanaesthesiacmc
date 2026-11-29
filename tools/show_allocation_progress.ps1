@@ -1,6 +1,12 @@
-param([switch]$NoOpen, [string]$State = 'docs/allocation-progress/final30-goal-state.json')
+param([switch]$NoOpen, [string]$State = '')
 $ErrorActionPreference = 'Stop'
 $allocationRoot = Split-Path -Parent $PSScriptRoot
+$allocationActive = Join-Path $allocationRoot 'docs/allocation-progress/active-goal-progress.json'
+if (-not $State) {
+    if (Test-Path -LiteralPath $allocationActive) {
+        $State = [string](Get-Content -LiteralPath $allocationActive -Raw | ConvertFrom-Json).state
+    } else { $State = 'docs/allocation-progress/final30-goal-state.json' }
+}
 $allocationState = [IO.Path]::GetFullPath((Join-Path $allocationRoot $State))
 $allocationHealthPath = [IO.Path]::ChangeExtension($allocationState, '.health.json')
 if (Test-Path -LiteralPath $allocationHealthPath) {

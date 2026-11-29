@@ -1,0 +1,1811 @@
+{
+  "scope": "All100approved frontend items plus elective Excel formatting; no allocation/domain policy changes",
+  "baseline_commit": "cc077917e6ac7fd64c9cd73097893dfcb92eb13d",
+  "items": [
+    {
+      "id": 1,
+      "action": "Shared design tokens",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Shared tokens added; exhaustive removal of older duplicate literals is not demonstrated.",
+      "verified_complete": false
+    },
+    {
+      "id": 2,
+      "action": "Coordinated violet teal blue gold palette",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Violet/teal/blue/gold palette exists and component samples render; operational screen coverage remains incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 3,
+      "action": "Consistent semantic status colours",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/styles.css",
+        "frontend/src/ui.ts",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Semantic sample states pass; consistency across every operational screen is not certified.",
+      "verified_complete": false
+    },
+    {
+      "id": 4,
+      "action": "Typography hierarchy",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Responsive headings and supporting text styles added; all operational screens not yet reviewed.",
+      "verified_complete": false
+    },
+    {
+      "id": 5,
+      "action": "Consistent spacing",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Shared toolbar/form/panel spacing added; complete per-screen spacing audit missing.",
+      "verified_complete": false
+    },
+    {
+      "id": 6,
+      "action": "Card borders corners shadows",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Shared card treatment added and component-tested.",
+      "verified_complete": false
+    },
+    {
+      "id": 7,
+      "action": "Button hierarchy",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/component-reference.ts",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Button variants styled and exercised in reference; operational action hierarchy requires full review.",
+      "verified_complete": false
+    },
+    {
+      "id": 8,
+      "action": "Consistent labelled icons",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/decorative-icons.ts",
+        "frontend/src/component-reference.ts",
+        "frontend/tests/decorative-icons.test.mjs",
+        "Debug/ui-extension-final-node-tests.log",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ],
+      "audit_note": "Eight shared self-contained SVG icons pass accessibility/name/focus/escaping tests; actual screen accessibility scans also pass. A complete unfamiliar-action label and legacy icon-family inventory remains unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 9,
+      "action": "Readable light theme",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Light reference checks pass; dense operational rota readability needs completed real-screen matrix.",
+      "verified_complete": false
+    },
+    {
+      "id": 10,
+      "action": "Dark theme parity",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Dark reference checks pass; full application parity not proven.",
+      "verified_complete": false
+    },
+    {
+      "id": 11,
+      "action": "Workflow navigation organisation",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Workflow navigation already present; refreshed styling does not prove complete information architecture review.",
+      "verified_complete": false
+    },
+    {
+      "id": 12,
+      "action": "Clear active section",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/main.ts",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ],
+      "audit_note": "Active navigation styling refreshed and eighteen primary sections render in the actual API-backed matrix; exhaustive active-state assertions for nested/role-specific paths remain absent.",
+      "verified_complete": false
+    },
+    {
+      "id": 13,
+      "action": "Visible working month",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Working-month header and workflow label exist; all applicable screens not independently verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 14,
+      "action": "Consistent month switching",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/navigation-history.ts",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Existing guarded month switching retained; no new comprehensive month-switch UI audit.",
+      "verified_complete": false
+    },
+    {
+      "id": 15,
+      "action": "Page titles and descriptions",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Section headings and descriptions exist with upgraded typography; all pages not verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 16,
+      "action": "Nested breadcrumbs",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/workspace-orientation.ts",
+        "docs/allocation-progress/workspace-orientation-verification.json"
+      ],
+      "audit_note": "Context breadcrumbs verified on isolated editor fixture, not every nested production editor.",
+      "verified_complete": false
+    },
+    {
+      "id": 17,
+      "action": "Desktop sidebar grouping",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Desktop sidebar grouping/spacing refreshed; full navigation review pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 18,
+      "action": "Mobile navigation drawer",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/shell-accessibility.ts"
+      ],
+      "audit_note": "Mobile drawer styling/accessibility code exists; opening, dismissal and focus paths not freshly certified throughout.",
+      "verified_complete": false
+    },
+    {
+      "id": 19,
+      "action": "Browser Back and history",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/navigation-history.ts",
+        "Debug/ui-upgrade-node-tests.log",
+        "Debug/ui-upgrade-navigation.log",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "Debug/ui-extension-final-node-tests.log"
+      ],
+      "audit_note": "Actual app Browser Back from Leave to Members passed in the frozen matrix, final delta and mobile integration; existing route tests also pass. Nested editor/history paths are not exhaustively rerun.",
+      "verified_complete": false
+    },
+    {
+      "id": 20,
+      "action": "Navigation versus page actions",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Existing navigation and action styles retained; every screen action/navigation distinction not audited.",
+      "verified_complete": false
+    },
+    {
+      "id": 21,
+      "action": "Desktop page alignment",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Desktop shell widths, panel alignment and padding refreshed.",
+      "verified_complete": false
+    },
+    {
+      "id": 22,
+      "action": "Wide rota and analytics layouts",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Wide-screen layouts available; dense rota and all comparison workspaces not fully inspected.",
+      "verified_complete": false
+    },
+    {
+      "id": 23,
+      "action": "Consistent action headers",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Page headers/toolbars share spacing and action layout; per-workflow ordering remains unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 24,
+      "action": "Visible table controls while scrolling",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Existing sticky positioning retained; useful table controls across every long table not verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 25,
+      "action": "Search filter sorting pagination alignment",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/list-pagination.ts",
+        "Debug/ui-extension-pagination-verified.log",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ],
+      "audit_note": "Shared toolbars refreshed. Final pagination browser gate passes defaults, boundaries, independent lists, search, draft state, printing and unit postings after fixing hidden pager CSS; all sorting/filter combinations remain unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 26,
+      "action": "Comfortable and compact table density",
+      "status": "verified",
+      "evidence": [
+        "frontend/src/interface-experience.ts",
+        "frontend/tests/interface-experience.test.mjs",
+        "Debug/ui-upgrade-node-tests.log",
+        "docs/allocation-progress/workspace-orientation-verification.json"
+      ],
+      "audit_note": "New comfortable/compact density is keyboard operable, persistent and draft-safe in focused tests. This does not certify unrelated table workflows.",
+      "verified_complete": true
+    },
+    {
+      "id": 27,
+      "action": "Record and supporting-detail split layouts",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Existing member editor rail/content layout remains; new split-review layouts not independently demonstrated.",
+      "verified_complete": false
+    },
+    {
+      "id": 28,
+      "action": "Contextual information beside tasks",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Contextual member details exist; all suitable desktop tasks not assessed.",
+      "verified_complete": false
+    },
+    {
+      "id": 29,
+      "action": "Viewport-safe dialogs and menus",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/workspace-orientation-verification.json"
+      ],
+      "audit_note": "Sample dialog viewport checks pass; every operational menu/dialog boundary not tested.",
+      "verified_complete": false
+    },
+    {
+      "id": 30,
+      "action": "Resizable desktop layouts",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Component width variants pass; application-wide resize interactions remain under test.",
+      "verified_complete": false
+    },
+    {
+      "id": 31,
+      "action": "Narrow-phone screen audit",
+      "status": "verified",
+      "evidence": [
+        "frontend/tests/interface-upgrade-matrix.browser.mjs",
+        "docs/allocation-progress/frontend-upgrade-matrix.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "All eighteen primary navigation screens audited at 390px in light/dark within the 144-case frozen-build matrix, with final affected-screen delta and three new mobile-filter screens verified. This is a primary-screen layout audit using synthetic data, not a physical-device or all-dialog/workflow certificate.",
+      "verified_complete": true
+    },
+    {
+      "id": 32,
+      "action": "Deliberate vertical mobile layouts",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Narrow toolbar/forms/cards reflow strengthened; all vertical arrangements not reviewed.",
+      "verified_complete": false
+    },
+    {
+      "id": 33,
+      "action": "Suitable record tables as mobile cards",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/styles.css",
+        "frontend/src/member-presentation.ts"
+      ],
+      "audit_note": "Existing mobile member/leave card layouts retained, not newly certified across records.",
+      "verified_complete": false
+    },
+    {
+      "id": 34,
+      "action": "Controlled rota calendar scrolling",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/styles.css",
+        "frontend/src/ot-calendar.css"
+      ],
+      "audit_note": "Calendar/table scrolling remains existing behavior; complete context/usability review pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 35,
+      "action": "Sticky rota person or date context",
+      "status": "unverified",
+      "evidence": [
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "No fresh evidence proves person/date identifiers remain visible during all horizontal rota scrolling.",
+      "verified_complete": false
+    },
+    {
+      "id": 36,
+      "action": "Comfortable touch targets",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "44/46px navigation/toolbar targets added; entire control inventory and physical-touch checks remain.",
+      "verified_complete": false
+    },
+    {
+      "id": 37,
+      "action": "Mobile filter panels",
+      "status": "verified",
+      "evidence": [
+        "frontend/src/member-leave-filters.ts",
+        "frontend/src/member-workspace.ts",
+        "frontend/src/mobile-filter-panel.ts",
+        "frontend/src/mobile-filter-panel.css",
+        "frontend/tests/mobile-filter-panel.test.mjs",
+        "frontend/tests/mobile-filter-integration.browser.mjs",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "Existing Members disclosure retained; unit-posting controls, mapping-type filters and review filters now use native mobile disclosures below 768px. Two focused browser tests verify keyboard use, draft/value/control identity, original listeners, focus, rerendering and desktop unwrap. Six actual API-backed screen/theme cases verify the integrated panels with no axe findings or overflow.",
+      "verified_complete": true
+    },
+    {
+      "id": 38,
+      "action": "Full-screen complex mobile dialogs",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Mobile dialog bounds/footer wrapping improved; not every complex operational dialog has a deliberate fullscreen layout.",
+      "verified_complete": false
+    },
+    {
+      "id": 39,
+      "action": "Keyboard-safe mobile fields and controls",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Scroll margins and dynamic viewport bounds exist; real mobile on-screen keyboard occlusion remains untested.",
+      "verified_complete": false
+    },
+    {
+      "id": 40,
+      "action": "Device safe areas and orientation",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Safe-area insets and responsive layout present; physical-device portrait/landscape checks not performed.",
+      "verified_complete": false
+    },
+    {
+      "id": 41,
+      "action": "Consistent form controls",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Shared field/select/control styling added; comprehensive operational form inventory remains.",
+      "verified_complete": false
+    },
+    {
+      "id": 42,
+      "action": "Persistent field labels",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/component-reference.ts"
+      ],
+      "audit_note": "Visible labels exist in inspected forms; no exhaustive all-field audit.",
+      "verified_complete": false
+    },
+    {
+      "id": 43,
+      "action": "Adjacent field validation",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/form-validation.ts",
+        "frontend/src/member-workspace.ts"
+      ],
+      "audit_note": "Existing per-field validation associations retained; all error paths not exercised.",
+      "verified_complete": false
+    },
+    {
+      "id": 44,
+      "action": "Plain-language settings explanations",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/proposal-fairness.ts"
+      ],
+      "audit_note": "Allocation policy explanation improved; full difficult-settings copy review incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 45,
+      "action": "Required optional disabled readonly fields",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-experience.ts",
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Native required indicators verified in fixture; optional/read-only/disabled treatment across all forms incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 46,
+      "action": "Grouped lengthy settings forms",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/rota-rules.ts"
+      ],
+      "audit_note": "Existing grouped forms retained; no complete long-settings redesign verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 47,
+      "action": "Visible unsaved and saving states",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/workspace-load-state.ts",
+        "frontend/src/member-workspace.ts",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Existing busy/dirty protection retained; density fixture confirms no draft mutation only.",
+      "verified_complete": false
+    },
+    {
+      "id": 48,
+      "action": "Precise save confirmation",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/ui-feedback.ts",
+        "frontend/src/workspace-load-state.ts"
+      ],
+      "audit_note": "Existing accessible save feedback remains; all actual save result paths not rerun.",
+      "verified_complete": false
+    },
+    {
+      "id": 49,
+      "action": "Explanations for disabled actions",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/balance-duties.ts",
+        "frontend/src/component-reference.ts"
+      ],
+      "audit_note": "Some existing prerequisite messages and disabled examples present; every disabled operation explanation not audited.",
+      "verified_complete": false
+    },
+    {
+      "id": 50,
+      "action": "Preserved form contents and draft protection",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/workspace-load-state.ts",
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "Debug/ui-upgrade-node-tests.log",
+        "frontend/tests/mobile-filter-panel.test.mjs",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "Debug/ui-extension-pagination-verified.log",
+        "Debug/ui-extension-final-node-tests.log"
+      ],
+      "audit_note": "New mobile panels preserve actual DOM controls, drafts, selection and listeners; density and pagination draft-preservation checks pass. All operational editors/import drafts and cancellation paths are not comprehensively certified.",
+      "verified_complete": false
+    },
+    {
+      "id": 51,
+      "action": "Rota header month scope coverage status",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Rota page header styling refreshed; comprehensive month/scope/coverage workflow-header redesign not proven.",
+      "verified_complete": false
+    },
+    {
+      "id": 52,
+      "action": "Readable rota dates units duties people",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Group/slot typography and borders improved; dense real rota hierarchy not fully reviewed.",
+      "verified_complete": false
+    },
+    {
+      "id": 53,
+      "action": "Consistent call-level labels",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/unit-member-lists.ts",
+        "frontend/src/proposal-fairness.ts"
+      ],
+      "audit_note": "Call-level text labels exist; consistent readability everywhere remains unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 54,
+      "action": "Labelled stable duty colours",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/styles.css",
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Existing duty colours/labels retained; full stable colour mapping audit not completed.",
+      "verified_complete": false
+    },
+    {
+      "id": 55,
+      "action": "Rota duty-colour legend",
+      "status": "unverified",
+      "evidence": [
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "No complete inventory proves every duty-coloured surface has an explanatory legend.",
+      "verified_complete": false
+    },
+    {
+      "id": 56,
+      "action": "Visible unassigned duties",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Existing unassigned labels retained; fresh rendered all-workflow checks incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 57,
+      "action": "Distinct excluded slots",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Existing excluded-slot presentation retained; exhaustive state distinction not freshly verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 58,
+      "action": "Ordinary Extra manual assignment identity",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/extra-duty.ts"
+      ],
+      "audit_note": "Existing ordinary/Extra/manual labels retained where data supports them; complete rendering audit pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 59,
+      "action": "Readable assignment details",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Detail-panel shared styling improved; actual slot details and narrow layouts not fully exercised.",
+      "verified_complete": false
+    },
+    {
+      "id": 60,
+      "action": "Distinct Preview Review Apply Undo controls",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/balance-duties.ts",
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Existing review/Apply/Undo safeguards retained, but new actual operational browser regression not complete.",
+      "verified_complete": false
+    },
+    {
+      "id": 61,
+      "action": "Concise fairness overview",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/tests/proposal-fairness.test.mjs",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "New proposal fairness summary cards; saved-rota overview remains separate existing UI.",
+      "verified_complete": false
+    },
+    {
+      "id": 62,
+      "action": "Call-level minimum maximum gap together",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/tests/proposal-fairness.test.mjs",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Returned minimum/maximum/gap shown together in chart and exact table; actual populated-screen verification incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 63,
+      "action": "Plain-language policy explanations",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/src/main.ts",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Plain-language policy explanations added using existing returned mode; no allocation algorithm changed.",
+      "verified_complete": false
+    },
+    {
+      "id": 64,
+      "action": "Saved versus unsaved policy selection",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Proposal marked unsaved; separate saved versus unsaved admin selection states need real-settings check.",
+      "verified_complete": false
+    },
+    {
+      "id": 65,
+      "action": "Saved versus proposed statistics",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/tests/proposal-fairness.test.mjs",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Proposal explicitly marked not saved; no fictitious saved comparison inferred.",
+      "verified_complete": false
+    },
+    {
+      "id": 66,
+      "action": "Comparable before-after distribution charts",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/balance-duties.ts",
+        "frontend/src/proposal-fairness.ts"
+      ],
+      "audit_note": "Existing Balance before/after views retained. New proposal-only ranges are not a new before/after distribution chart.",
+      "verified_complete": false
+    },
+    {
+      "id": 67,
+      "action": "Existing hours24h weekend burden",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/balance-duties.ts",
+        "frontend/src/main.ts"
+      ],
+      "audit_note": "Existing supported burden measures retained; no new exhaustive hours/night/weekend display audit.",
+      "verified_complete": false
+    },
+    {
+      "id": 68,
+      "action": "Population size and comparison filters",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts"
+      ],
+      "audit_note": "Population counts added to proposal chart; all analytics filter/scope labels not yet audited.",
+      "verified_complete": false
+    },
+    {
+      "id": 69,
+      "action": "Explicit warning missing unavailable data",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/proposal-fairness.ts",
+        "frontend/src/analysis-charts.ts",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Missing/non-finite measurement labels and warning notes added; operational data variants still need browser exercise.",
+      "verified_complete": false
+    },
+    {
+      "id": 70,
+      "action": "Chart table alternatives and legends",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/analysis-charts.ts",
+        "frontend/src/proposal-fairness.ts",
+        "Debug/ui-upgrade-node-tests.log"
+      ],
+      "audit_note": "Updated shared bars and proposal ranges have written/table alternatives; every remaining chart not inventoried.",
+      "verified_complete": false
+    },
+    {
+      "id": 71,
+      "action": "Member identity posting call presentation",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/member-presentation.ts"
+      ],
+      "audit_note": "Member visual styles improved; identity/posting/call readability on populated actual screens not fully verified.",
+      "verified_complete": false
+    },
+    {
+      "id": 72,
+      "action": "Clear searchable resettable filters",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-leave-filters.ts",
+        "frontend/src/member-workspace.ts"
+      ],
+      "audit_note": "Existing labelled filters and clear controls retained; not all workspaces freshly exercised.",
+      "verified_complete": false
+    },
+    {
+      "id": 73,
+      "action": "Scannable member profile sections",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "audit_note": "Existing profile sections retained and restyled; complete profile scenario coverage pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 74,
+      "action": "Readable effective dated postings",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts"
+      ],
+      "audit_note": "Dated posting fields remain; comprehensive effective-period display redesign not demonstrated.",
+      "verified_complete": false
+    },
+    {
+      "id": 75,
+      "action": "Labelled leave request states",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/ui.ts",
+        "frontend/src/leave-approval.ts"
+      ],
+      "audit_note": "Existing status text and semantic badges retained; all leave request states not freshly rendered.",
+      "verified_complete": false
+    },
+    {
+      "id": 76,
+      "action": "Clear full and half-day leave",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/leave-counting-basis.ts"
+      ],
+      "audit_note": "Existing leave session presentation retained; all half-day display cases not freshly browser-tested.",
+      "verified_complete": false
+    },
+    {
+      "id": 77,
+      "action": "Mobile leave calendar selected-day details",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/leave-calendar-focus.ts"
+      ],
+      "audit_note": "Leave group styling improved; full mobile calendar selection details and focus flow remain unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 78,
+      "action": "Import accepted problems action summary",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/import-review-presentation.ts",
+        "frontend/src/import-report.ts"
+      ],
+      "audit_note": "Existing import summaries retained; no new complete import UX verification.",
+      "verified_complete": false
+    },
+    {
+      "id": 79,
+      "action": "Readable history audit dates and events",
+      "status": "existing_supported",
+      "evidence": [
+        "frontend/src/audit-time.ts",
+        "frontend/src/member-import-history.ts"
+      ],
+      "audit_note": "Existing timestamp/event helpers retained; all history views not newly audited.",
+      "verified_complete": false
+    },
+    {
+      "id": 80,
+      "action": "Consistent unit reference recycle-bin layouts",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/reference-workspace.ts",
+        "frontend/src/recycle-bin.ts"
+      ],
+      "audit_note": "Shared card/table styling applies; settings/reference/recycle operational states not all tested.",
+      "verified_complete": false
+    },
+    {
+      "id": 81,
+      "action": "Full keyboard access",
+      "status": "partial",
+      "evidence": [
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "docs/allocation-progress/interface-component-verification.json",
+        "Debug/ui-upgrade-keyboard.log",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "Debug/ui-extension-final-node-tests.log"
+      ],
+      "audit_note": "Focused density, breadcrumb, scrolling and native mobile-filter keyboard checks pass; actual Browser Back works. Every upgraded operational control and nested workflow has not been certified.",
+      "verified_complete": false
+    },
+    {
+      "id": 82,
+      "action": "Visible keyboard focus",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/workspace-orientation-verification.json"
+      ],
+      "audit_note": "Focus-visible styling added; full screen/control coverage pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 83,
+      "action": "Dialog focus entry containment return",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/unit-modal-accessibility.ts",
+        "frontend/src/shell-accessibility.ts",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Reference dialog checks and existing focus helpers available; every operational modal focus lifecycle not rerun.",
+      "verified_complete": false
+    },
+    {
+      "id": 84,
+      "action": "Announced validation and status",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/ui-feedback.ts",
+        "frontend/src/proposal-fairness.ts",
+        "docs/allocation-progress/workspace-orientation-verification.json"
+      ],
+      "audit_note": "Status/alert announcements present; no screen-reader or exhaustive operational announcement test.",
+      "verified_complete": false
+    },
+    {
+      "id": 85,
+      "action": "Theme text control chart contrast",
+      "status": "partial",
+      "evidence": [
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/frontend-upgrade-matrix.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "Reference and 144 frozen-build/32 final-delta/6 integrated-mobile cases report no axe violations in inspected states. Full contrast inventory of all dialog/error/chart/data states remains incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 86,
+      "action": "Text enlargement and browser zoom",
+      "status": "unverified",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Responsive rules exist, but 200%/400% zoom and enlarged-text action retention have not been demonstrated.",
+      "verified_complete": false
+    },
+    {
+      "id": 87,
+      "action": "Reduced motion",
+      "status": "new_implemented",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/styles.css"
+      ],
+      "audit_note": "Reduced-motion override added; complete animation inventory and operational preference checks pending.",
+      "verified_complete": false
+    },
+    {
+      "id": 88,
+      "action": "Distinct loading empty error states",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/workspace-load-state.ts",
+        "frontend/src/ui.ts",
+        "docs/allocation-progress/interface-error-recovery.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ],
+      "audit_note": "Eighteen primary screens now render without loading/unavailable failures in the synthetic API matrix. Injected analysis503 recovery passes twelve assertions at desktop/mobile widths; exhaustive error/empty/loading coverage across all modules remains open.",
+      "verified_complete": false
+    },
+    {
+      "id": 89,
+      "action": "Connection retry data freshness signals",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/connection-status.ts",
+        "frontend/src/data-sync.ts",
+        "docs/allocation-progress/interface-error-recovery.json"
+      ],
+      "audit_note": "Injected analysis503 recovery retains month/context and supports recovery at desktop/mobile widths (12 assertions). Existing connection/freshness signals retained; broader offline/retry/state recovery remains unverified.",
+      "verified_complete": false
+    },
+    {
+      "id": 90,
+      "action": "Efficient rendering and lazy heavy charts",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/interface-experience.ts",
+        "frontend/src/workspace-orientation.ts",
+        "frontend/src/analysis-charts.ts",
+        "frontend/src/mobile-filter-panel.ts"
+      ],
+      "audit_note": "New presentation observers batch DOM work with requestAnimationFrame and retain nodes. No measured rendering reduction or new lazy-heavy-chart loading implementation has been demonstrated.",
+      "verified_complete": false
+    },
+    {
+      "id": 91,
+      "action": "Before-upgrade baseline screenshots",
+      "status": "verified",
+      "evidence": [
+        "docs/frontend-upgrade/baseline.json",
+        "Debug/production-deployed-desktop.png",
+        "Debug/production-deployed-mobile.png",
+        "Debug/production-november-assignment-demo.png"
+      ],
+      "audit_note": "Pre-upgrade desktop/mobile screenshots and SHA256 references recorded.",
+      "verified_complete": true
+    },
+    {
+      "id": 92,
+      "action": "Representative screen mockups",
+      "status": "partial",
+      "evidence": [
+        "frontend/src/component-reference.ts",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Component reference and operational screenshots provide design examples. Representative operational screen mockups were not produced before broad implementation; that sequencing requirement cannot be satisfied retroactively without explicitly revising the plan.",
+      "verified_complete": false
+    },
+    {
+      "id": 93,
+      "action": "Reusable responsive themed component reference",
+      "status": "verified",
+      "evidence": [
+        "frontend/src/component-reference.ts",
+        "frontend/src/component-reference.css",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "audit_note": "Reusable component reference verified at 360/390/768/1440 light and dark: 64 focused assertions; excludes operational workflow certification.",
+      "verified_complete": true
+    },
+    {
+      "id": 94,
+      "action": "Phone tablet laptop desktop workflow tests",
+      "status": "partial",
+      "evidence": [
+        "frontend/tests/interface-upgrade-matrix.browser.mjs",
+        "docs/allocation-progress/frontend-upgrade-matrix.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-copied-db-incomplete.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "144 frozen-build screen/theme/width cases,32 final integrated delta cases and6 final mobile-filter cases pass against a real synthetic FastAPI backend. These verify navigation/rendering and selected controls; complete create/edit/import/generate/review/apply workflows on all four widths are not certified.",
+      "verified_complete": false
+    },
+    {
+      "id": 95,
+      "action": "Supported browser and available mobile browser tests",
+      "status": "partial",
+      "evidence": [
+        "docs/allocation-progress/interface-component-verification.json",
+        "frontend/tests/interface-upgrade-matrix.browser.mjs",
+        "docs/frontend-upgrade/crossbrowser-final-performance.json"
+      ],
+      "audit_note": "Chromium viewport and integrated mobile tests pass. Three-engine cross-browser gate remains pending terminal evidence at this audit. No physical mobile device/browser was available; desktop WebKit and touch emulation must not be described as actual iOS testing.",
+      "verified_complete": false
+    },
+    {
+      "id": 96,
+      "action": "Automated accessibility and keyboard checks",
+      "status": "partial",
+      "evidence": [
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "Debug/ui-upgrade-keyboard.log",
+        "Debug/ui-extension-final-node-tests.log",
+        "Debug/ui-extension-pagination-verified.log",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "docs/allocation-progress/interface-error-recovery.json"
+      ],
+      "audit_note": "Reference64 assertions, orientation36 assertions,169 Node tests, pagination browser checks, twelve error-recovery checks and actual-screen axe scans pass. Focused keyboard checks pass; a complete keyboard review of all operational workflows remains incomplete.",
+      "verified_complete": false
+    },
+    {
+      "id": 97,
+      "action": "Critical screen visual regression coverage",
+      "status": "partial",
+      "evidence": [
+        "docs/allocation-progress/interface-component-verification.json",
+        "Debug/frontend-upgrade-matrix-synthetic",
+        "docs/frontend-upgrade/crossbrowser-final-performance.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ],
+      "audit_note": "Screenshots and pending cross-browser candidate-repeatability checks provide useful visual evidence. Same-build repeatability does not establish an owner-approved historical pixel-regression baseline across critical screens.",
+      "verified_complete": false
+    },
+    {
+      "id": 98,
+      "action": "Unchanged API permission review contracts",
+      "status": "partial",
+      "evidence": [
+        "Debug/ui-upgrade-node-tests.log",
+        "frontend/src/interface-experience.ts",
+        "frontend/src/workspace-orientation.ts",
+        "docs/frontend-upgrade/domain-guard.json",
+        "Debug/ui-extension-final-node-tests.log",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "169 Node tests pass. Canonical elective-export input statements are AST-identical to the baseline and unrelated backend app files remain unchanged; new mobile integration blocks operational API writes. This does not prove every UI permission, payload and review safeguard path.",
+      "verified_complete": false
+    },
+    {
+      "id": 99,
+      "action": "Baseline versus upgraded performance comparison",
+      "status": "partial",
+      "evidence": [
+        "Debug/ui-upgrade-baseline-build.log",
+        "Debug/ui-upgrade-build.log",
+        "docs/frontend-upgrade/crossbrowser-final-performance.json"
+      ],
+      "audit_note": "Final built candidate has three matched baseline/candidate load and Members-navigation samples recorded. Final cross-browser/performance gate is still running; timing variability and frozen-build identity must be checked before declaring the comparison complete.",
+      "verified_complete": false
+    },
+    {
+      "id": 100,
+      "action": "Desktop mobile demo test report rollback package",
+      "status": "partial",
+      "evidence": [
+        "Debug/ui-baseline-frontend.zip",
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/frontend-upgrade/action-tracker.json",
+        "docs/frontend-upgrade/release-manifest.json",
+        "docs/frontend-upgrade/ROLLBACK.txt",
+        "docs/frontend-upgrade/acceptance.txt",
+        "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ],
+      "audit_note": "Baseline rollback archive, rollback instructions and exact release source manifest exist; current build, desktop/mobile screenshots and this acceptance report are available. Full100 acceptance is incomplete and production release/demo validation remains pending.",
+      "verified_complete": false
+    }
+  ],
+  "additional_requirements": [
+    {
+      "action": "Elective Excel date/unit/call/name hierarchy",
+      "status": "verified",
+      "evidence": [
+        "backend/app/services/elective_members_export.py",
+        "backend/tests/test_elective_members_export.py",
+        "Debug/elective-export-upgrade-tests.xml",
+        "Debug/elective-export-upgrade-synthetic.xlsx",
+        "Debug/elective-export-upgrade-synthetic.pdf",
+        "Debug/elective-export-upgrade-synthetic.png"
+      ],
+      "verified_complete": true,
+      "audit_note": "Date tabs contain unit then natural-order call headings then names without repeated unit/call labels; flat data retained separately. Eight focused tests pass; synthetic workbook rendered by actual Microsoft Excel to one-page PDF and final PNG visually inspected. Canonical eligibility/timing code unchanged."
+    }
+  ],
+  "completion_rule": "Only verified evidence earns completion; existing code alone is not UI/behaviour verification.",
+  "audit": {
+    "at": "2026-11-29T11:34:14.005452+00:00",
+    "basis": "Current source, terminal receipts and explicit scope comparison of all100 requirements; no inferred all-items completion",
+    "status_counts": {
+      "new_implemented": 22,
+      "partial": 44,
+      "existing_supported": 26,
+      "verified": 5,
+      "unverified": 3
+    },
+    "status_definitions": {
+      "verified": "Requirement demonstrated within its stated scope",
+      "new_implemented": "New source change exists; full requested verification not yet demonstrated",
+      "existing_supported": "Existing source supports some requested behavior; not a new implementation or completion certificate",
+      "partial": "Part of requirement present or checked; explicit remaining work recorded",
+      "unverified": "Insufficient direct evidence",
+      "pending": "Requested implementation or verification deliverable absent"
+    },
+    "verified_count": 5,
+    "full100_complete": false,
+    "node_receipt": {
+      "path": "Debug/ui-extension-final-node-tests.log",
+      "passed": 169,
+      "failed": 0
+    },
+    "pagination_receipt": {
+      "path": "Debug/ui-extension-pagination-verified.log",
+      "status": "passed",
+      "prior_failure_preserved": "Debug/ui-extension-pagination-final.log"
+    },
+    "baseline_matrix": {
+      "path": "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
+      "status": "passed",
+      "cases": 144,
+      "identity": "Frozen-built-dist manifest; current-worktree hashes intentionally differ after integration"
+    },
+    "final_delta_matrix": {
+      "path": "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+      "status": "passed",
+      "cases": 32,
+      "source_hashes_unchanged": true
+    },
+    "mobile_filter_matrix": {
+      "path": "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+      "status": "passed",
+      "cases": 6,
+      "interactions": 10,
+      "source_hashes_unchanged": true
+    },
+    "error_recovery": {
+      "path": "docs/allocation-progress/interface-error-recovery.json",
+      "status": "passed",
+      "assertions": 12,
+      "widths": [
+        1440,
+        390
+      ]
+    },
+    "crossbrowser_performance": {
+      "path": "docs/frontend-upgrade/crossbrowser-final-performance.json",
+      "status": "running; no terminal pass claimed"
+    },
+    "domain_guard": {
+      "path": "docs/frontend-upgrade/domain-guard.json",
+      "canonical_export_input_AST_independently_rechecked": true,
+      "scope": "Before Workbook construction only; eligibility/timing selection unchanged"
+    },
+    "fresh_backup": {
+      "status": "backup_verified",
+      "created_at_ist": "2026-11-29T16:46:43.109041+05:30",
+      "manifest_and_archive_SHA256_rechecked": true,
+      "restore_verified": {
+        "all_table_hashes_match": true,
+        "all_row_counts_match": true,
+        "tables": 52,
+        "application_rows": 8639
+      },
+      "private_path_not_committed": true
+    },
+    "limitations": [
+      "No physical mobile device/browser available",
+      "Primary-screen rendering/axe matrices do not prove all operational workflows",
+      "Representative screen mockups were not produced before implementation",
+      "Item90 rendering improvement/lazy-chart optimization remains unproven",
+      "Full100scope remains open; verified test subset is not a completion certificate"
+    ]
+  },
+  "remaining_gaps": [
+    {
+      "id": 1,
+      "action": "Shared design tokens",
+      "gap": "Shared tokens added; exhaustive removal of older duplicate literals is not demonstrated."
+    },
+    {
+      "id": 2,
+      "action": "Coordinated violet teal blue gold palette",
+      "gap": "Violet/teal/blue/gold palette exists and component samples render; operational screen coverage remains incomplete."
+    },
+    {
+      "id": 3,
+      "action": "Consistent semantic status colours",
+      "gap": "Semantic sample states pass; consistency across every operational screen is not certified."
+    },
+    {
+      "id": 4,
+      "action": "Typography hierarchy",
+      "gap": "Responsive headings and supporting text styles added; all operational screens not yet reviewed."
+    },
+    {
+      "id": 5,
+      "action": "Consistent spacing",
+      "gap": "Shared toolbar/form/panel spacing added; complete per-screen spacing audit missing."
+    },
+    {
+      "id": 6,
+      "action": "Card borders corners shadows",
+      "gap": "Shared card treatment added and component-tested."
+    },
+    {
+      "id": 7,
+      "action": "Button hierarchy",
+      "gap": "Button variants styled and exercised in reference; operational action hierarchy requires full review."
+    },
+    {
+      "id": 8,
+      "action": "Consistent labelled icons",
+      "gap": "Eight shared self-contained SVG icons pass accessibility/name/focus/escaping tests; actual screen accessibility scans also pass. A complete unfamiliar-action label and legacy icon-family inventory remains unverified."
+    },
+    {
+      "id": 9,
+      "action": "Readable light theme",
+      "gap": "Light reference checks pass; dense operational rota readability needs completed real-screen matrix."
+    },
+    {
+      "id": 10,
+      "action": "Dark theme parity",
+      "gap": "Dark reference checks pass; full application parity not proven."
+    },
+    {
+      "id": 11,
+      "action": "Workflow navigation organisation",
+      "gap": "Workflow navigation already present; refreshed styling does not prove complete information architecture review."
+    },
+    {
+      "id": 12,
+      "action": "Clear active section",
+      "gap": "Active navigation styling refreshed and eighteen primary sections render in the actual API-backed matrix; exhaustive active-state assertions for nested/role-specific paths remain absent."
+    },
+    {
+      "id": 13,
+      "action": "Visible working month",
+      "gap": "Working-month header and workflow label exist; all applicable screens not independently verified."
+    },
+    {
+      "id": 14,
+      "action": "Consistent month switching",
+      "gap": "Existing guarded month switching retained; no new comprehensive month-switch UI audit."
+    },
+    {
+      "id": 15,
+      "action": "Page titles and descriptions",
+      "gap": "Section headings and descriptions exist with upgraded typography; all pages not verified."
+    },
+    {
+      "id": 16,
+      "action": "Nested breadcrumbs",
+      "gap": "Context breadcrumbs verified on isolated editor fixture, not every nested production editor."
+    },
+    {
+      "id": 17,
+      "action": "Desktop sidebar grouping",
+      "gap": "Desktop sidebar grouping/spacing refreshed; full navigation review pending."
+    },
+    {
+      "id": 18,
+      "action": "Mobile navigation drawer",
+      "gap": "Mobile drawer styling/accessibility code exists; opening, dismissal and focus paths not freshly certified throughout."
+    },
+    {
+      "id": 19,
+      "action": "Browser Back and history",
+      "gap": "Actual app Browser Back from Leave to Members passed in the frozen matrix, final delta and mobile integration; existing route tests also pass. Nested editor/history paths are not exhaustively rerun."
+    },
+    {
+      "id": 20,
+      "action": "Navigation versus page actions",
+      "gap": "Existing navigation and action styles retained; every screen action/navigation distinction not audited."
+    },
+    {
+      "id": 21,
+      "action": "Desktop page alignment",
+      "gap": "Desktop shell widths, panel alignment and padding refreshed."
+    },
+    {
+      "id": 22,
+      "action": "Wide rota and analytics layouts",
+      "gap": "Wide-screen layouts available; dense rota and all comparison workspaces not fully inspected."
+    },
+    {
+      "id": 23,
+      "action": "Consistent action headers",
+      "gap": "Page headers/toolbars share spacing and action layout; per-workflow ordering remains unverified."
+    },
+    {
+      "id": 24,
+      "action": "Visible table controls while scrolling",
+      "gap": "Existing sticky positioning retained; useful table controls across every long table not verified."
+    },
+    {
+      "id": 25,
+      "action": "Search filter sorting pagination alignment",
+      "gap": "Shared toolbars refreshed. Final pagination browser gate passes defaults, boundaries, independent lists, search, draft state, printing and unit postings after fixing hidden pager CSS; all sorting/filter combinations remain unverified."
+    },
+    {
+      "id": 27,
+      "action": "Record and supporting-detail split layouts",
+      "gap": "Existing member editor rail/content layout remains; new split-review layouts not independently demonstrated."
+    },
+    {
+      "id": 28,
+      "action": "Contextual information beside tasks",
+      "gap": "Contextual member details exist; all suitable desktop tasks not assessed."
+    },
+    {
+      "id": 29,
+      "action": "Viewport-safe dialogs and menus",
+      "gap": "Sample dialog viewport checks pass; every operational menu/dialog boundary not tested."
+    },
+    {
+      "id": 30,
+      "action": "Resizable desktop layouts",
+      "gap": "Component width variants pass; application-wide resize interactions remain under test."
+    },
+    {
+      "id": 32,
+      "action": "Deliberate vertical mobile layouts",
+      "gap": "Narrow toolbar/forms/cards reflow strengthened; all vertical arrangements not reviewed."
+    },
+    {
+      "id": 33,
+      "action": "Suitable record tables as mobile cards",
+      "gap": "Existing mobile member/leave card layouts retained, not newly certified across records."
+    },
+    {
+      "id": 34,
+      "action": "Controlled rota calendar scrolling",
+      "gap": "Calendar/table scrolling remains existing behavior; complete context/usability review pending."
+    },
+    {
+      "id": 35,
+      "action": "Sticky rota person or date context",
+      "gap": "No fresh evidence proves person/date identifiers remain visible during all horizontal rota scrolling."
+    },
+    {
+      "id": 36,
+      "action": "Comfortable touch targets",
+      "gap": "44/46px navigation/toolbar targets added; entire control inventory and physical-touch checks remain."
+    },
+    {
+      "id": 38,
+      "action": "Full-screen complex mobile dialogs",
+      "gap": "Mobile dialog bounds/footer wrapping improved; not every complex operational dialog has a deliberate fullscreen layout."
+    },
+    {
+      "id": 39,
+      "action": "Keyboard-safe mobile fields and controls",
+      "gap": "Scroll margins and dynamic viewport bounds exist; real mobile on-screen keyboard occlusion remains untested."
+    },
+    {
+      "id": 40,
+      "action": "Device safe areas and orientation",
+      "gap": "Safe-area insets and responsive layout present; physical-device portrait/landscape checks not performed."
+    },
+    {
+      "id": 41,
+      "action": "Consistent form controls",
+      "gap": "Shared field/select/control styling added; comprehensive operational form inventory remains."
+    },
+    {
+      "id": 42,
+      "action": "Persistent field labels",
+      "gap": "Visible labels exist in inspected forms; no exhaustive all-field audit."
+    },
+    {
+      "id": 43,
+      "action": "Adjacent field validation",
+      "gap": "Existing per-field validation associations retained; all error paths not exercised."
+    },
+    {
+      "id": 44,
+      "action": "Plain-language settings explanations",
+      "gap": "Allocation policy explanation improved; full difficult-settings copy review incomplete."
+    },
+    {
+      "id": 45,
+      "action": "Required optional disabled readonly fields",
+      "gap": "Native required indicators verified in fixture; optional/read-only/disabled treatment across all forms incomplete."
+    },
+    {
+      "id": 46,
+      "action": "Grouped lengthy settings forms",
+      "gap": "Existing grouped forms retained; no complete long-settings redesign verified."
+    },
+    {
+      "id": 47,
+      "action": "Visible unsaved and saving states",
+      "gap": "Existing busy/dirty protection retained; density fixture confirms no draft mutation only."
+    },
+    {
+      "id": 48,
+      "action": "Precise save confirmation",
+      "gap": "Existing accessible save feedback remains; all actual save result paths not rerun."
+    },
+    {
+      "id": 49,
+      "action": "Explanations for disabled actions",
+      "gap": "Some existing prerequisite messages and disabled examples present; every disabled operation explanation not audited."
+    },
+    {
+      "id": 50,
+      "action": "Preserved form contents and draft protection",
+      "gap": "New mobile panels preserve actual DOM controls, drafts, selection and listeners; density and pagination draft-preservation checks pass. All operational editors/import drafts and cancellation paths are not comprehensively certified."
+    },
+    {
+      "id": 51,
+      "action": "Rota header month scope coverage status",
+      "gap": "Rota page header styling refreshed; comprehensive month/scope/coverage workflow-header redesign not proven."
+    },
+    {
+      "id": 52,
+      "action": "Readable rota dates units duties people",
+      "gap": "Group/slot typography and borders improved; dense real rota hierarchy not fully reviewed."
+    },
+    {
+      "id": 53,
+      "action": "Consistent call-level labels",
+      "gap": "Call-level text labels exist; consistent readability everywhere remains unverified."
+    },
+    {
+      "id": 54,
+      "action": "Labelled stable duty colours",
+      "gap": "Existing duty colours/labels retained; full stable colour mapping audit not completed."
+    },
+    {
+      "id": 55,
+      "action": "Rota duty-colour legend",
+      "gap": "No complete inventory proves every duty-coloured surface has an explanatory legend."
+    },
+    {
+      "id": 56,
+      "action": "Visible unassigned duties",
+      "gap": "Existing unassigned labels retained; fresh rendered all-workflow checks incomplete."
+    },
+    {
+      "id": 57,
+      "action": "Distinct excluded slots",
+      "gap": "Existing excluded-slot presentation retained; exhaustive state distinction not freshly verified."
+    },
+    {
+      "id": 58,
+      "action": "Ordinary Extra manual assignment identity",
+      "gap": "Existing ordinary/Extra/manual labels retained where data supports them; complete rendering audit pending."
+    },
+    {
+      "id": 59,
+      "action": "Readable assignment details",
+      "gap": "Detail-panel shared styling improved; actual slot details and narrow layouts not fully exercised."
+    },
+    {
+      "id": 60,
+      "action": "Distinct Preview Review Apply Undo controls",
+      "gap": "Existing review/Apply/Undo safeguards retained, but new actual operational browser regression not complete."
+    },
+    {
+      "id": 61,
+      "action": "Concise fairness overview",
+      "gap": "New proposal fairness summary cards; saved-rota overview remains separate existing UI."
+    },
+    {
+      "id": 62,
+      "action": "Call-level minimum maximum gap together",
+      "gap": "Returned minimum/maximum/gap shown together in chart and exact table; actual populated-screen verification incomplete."
+    },
+    {
+      "id": 63,
+      "action": "Plain-language policy explanations",
+      "gap": "Plain-language policy explanations added using existing returned mode; no allocation algorithm changed."
+    },
+    {
+      "id": 64,
+      "action": "Saved versus unsaved policy selection",
+      "gap": "Proposal marked unsaved; separate saved versus unsaved admin selection states need real-settings check."
+    },
+    {
+      "id": 65,
+      "action": "Saved versus proposed statistics",
+      "gap": "Proposal explicitly marked not saved; no fictitious saved comparison inferred."
+    },
+    {
+      "id": 66,
+      "action": "Comparable before-after distribution charts",
+      "gap": "Existing Balance before/after views retained. New proposal-only ranges are not a new before/after distribution chart."
+    },
+    {
+      "id": 67,
+      "action": "Existing hours24h weekend burden",
+      "gap": "Existing supported burden measures retained; no new exhaustive hours/night/weekend display audit."
+    },
+    {
+      "id": 68,
+      "action": "Population size and comparison filters",
+      "gap": "Population counts added to proposal chart; all analytics filter/scope labels not yet audited."
+    },
+    {
+      "id": 69,
+      "action": "Explicit warning missing unavailable data",
+      "gap": "Missing/non-finite measurement labels and warning notes added; operational data variants still need browser exercise."
+    },
+    {
+      "id": 70,
+      "action": "Chart table alternatives and legends",
+      "gap": "Updated shared bars and proposal ranges have written/table alternatives; every remaining chart not inventoried."
+    },
+    {
+      "id": 71,
+      "action": "Member identity posting call presentation",
+      "gap": "Member visual styles improved; identity/posting/call readability on populated actual screens not fully verified."
+    },
+    {
+      "id": 72,
+      "action": "Clear searchable resettable filters",
+      "gap": "Existing labelled filters and clear controls retained; not all workspaces freshly exercised."
+    },
+    {
+      "id": 73,
+      "action": "Scannable member profile sections",
+      "gap": "Existing profile sections retained and restyled; complete profile scenario coverage pending."
+    },
+    {
+      "id": 74,
+      "action": "Readable effective dated postings",
+      "gap": "Dated posting fields remain; comprehensive effective-period display redesign not demonstrated."
+    },
+    {
+      "id": 75,
+      "action": "Labelled leave request states",
+      "gap": "Existing status text and semantic badges retained; all leave request states not freshly rendered."
+    },
+    {
+      "id": 76,
+      "action": "Clear full and half-day leave",
+      "gap": "Existing leave session presentation retained; all half-day display cases not freshly browser-tested."
+    },
+    {
+      "id": 77,
+      "action": "Mobile leave calendar selected-day details",
+      "gap": "Leave group styling improved; full mobile calendar selection details and focus flow remain unverified."
+    },
+    {
+      "id": 78,
+      "action": "Import accepted problems action summary",
+      "gap": "Existing import summaries retained; no new complete import UX verification."
+    },
+    {
+      "id": 79,
+      "action": "Readable history audit dates and events",
+      "gap": "Existing timestamp/event helpers retained; all history views not newly audited."
+    },
+    {
+      "id": 80,
+      "action": "Consistent unit reference recycle-bin layouts",
+      "gap": "Shared card/table styling applies; settings/reference/recycle operational states not all tested."
+    },
+    {
+      "id": 81,
+      "action": "Full keyboard access",
+      "gap": "Focused density, breadcrumb, scrolling and native mobile-filter keyboard checks pass; actual Browser Back works. Every upgraded operational control and nested workflow has not been certified."
+    },
+    {
+      "id": 82,
+      "action": "Visible keyboard focus",
+      "gap": "Focus-visible styling added; full screen/control coverage pending."
+    },
+    {
+      "id": 83,
+      "action": "Dialog focus entry containment return",
+      "gap": "Reference dialog checks and existing focus helpers available; every operational modal focus lifecycle not rerun."
+    },
+    {
+      "id": 84,
+      "action": "Announced validation and status",
+      "gap": "Status/alert announcements present; no screen-reader or exhaustive operational announcement test."
+    },
+    {
+      "id": 85,
+      "action": "Theme text control chart contrast",
+      "gap": "Reference and 144 frozen-build/32 final-delta/6 integrated-mobile cases report no axe violations in inspected states. Full contrast inventory of all dialog/error/chart/data states remains incomplete."
+    },
+    {
+      "id": 86,
+      "action": "Text enlargement and browser zoom",
+      "gap": "Responsive rules exist, but 200%/400% zoom and enlarged-text action retention have not been demonstrated."
+    },
+    {
+      "id": 87,
+      "action": "Reduced motion",
+      "gap": "Reduced-motion override added; complete animation inventory and operational preference checks pending."
+    },
+    {
+      "id": 88,
+      "action": "Distinct loading empty error states",
+      "gap": "Eighteen primary screens now render without loading/unavailable failures in the synthetic API matrix. Injected analysis503 recovery passes twelve assertions at desktop/mobile widths; exhaustive error/empty/loading coverage across all modules remains open."
+    },
+    {
+      "id": 89,
+      "action": "Connection retry data freshness signals",
+      "gap": "Injected analysis503 recovery retains month/context and supports recovery at desktop/mobile widths (12 assertions). Existing connection/freshness signals retained; broader offline/retry/state recovery remains unverified."
+    },
+    {
+      "id": 90,
+      "action": "Efficient rendering and lazy heavy charts",
+      "gap": "New presentation observers batch DOM work with requestAnimationFrame and retain nodes. No measured rendering reduction or new lazy-heavy-chart loading implementation has been demonstrated."
+    },
+    {
+      "id": 92,
+      "action": "Representative screen mockups",
+      "gap": "Component reference and operational screenshots provide design examples. Representative operational screen mockups were not produced before broad implementation; that sequencing requirement cannot be satisfied retroactively without explicitly revising the plan."
+    },
+    {
+      "id": 94,
+      "action": "Phone tablet laptop desktop workflow tests",
+      "gap": "144 frozen-build screen/theme/width cases,32 final integrated delta cases and6 final mobile-filter cases pass against a real synthetic FastAPI backend. These verify navigation/rendering and selected controls; complete create/edit/import/generate/review/apply workflows on all four widths are not certified."
+    },
+    {
+      "id": 95,
+      "action": "Supported browser and available mobile browser tests",
+      "gap": "Chromium viewport and integrated mobile tests pass. Three-engine cross-browser gate remains pending terminal evidence at this audit. No physical mobile device/browser was available; desktop WebKit and touch emulation must not be described as actual iOS testing."
+    },
+    {
+      "id": 96,
+      "action": "Automated accessibility and keyboard checks",
+      "gap": "Reference64 assertions, orientation36 assertions,169 Node tests, pagination browser checks, twelve error-recovery checks and actual-screen axe scans pass. Focused keyboard checks pass; a complete keyboard review of all operational workflows remains incomplete."
+    },
+    {
+      "id": 97,
+      "action": "Critical screen visual regression coverage",
+      "gap": "Screenshots and pending cross-browser candidate-repeatability checks provide useful visual evidence. Same-build repeatability does not establish an owner-approved historical pixel-regression baseline across critical screens."
+    },
+    {
+      "id": 98,
+      "action": "Unchanged API permission review contracts",
+      "gap": "169 Node tests pass. Canonical elective-export input statements are AST-identical to the baseline and unrelated backend app files remain unchanged; new mobile integration blocks operational API writes. This does not prove every UI permission, payload and review safeguard path."
+    },
+    {
+      "id": 99,
+      "action": "Baseline versus upgraded performance comparison",
+      "gap": "Final built candidate has three matched baseline/candidate load and Members-navigation samples recorded. Final cross-browser/performance gate is still running; timing variability and frozen-build identity must be checked before declaring the comparison complete."
+    },
+    {
+      "id": 100,
+      "action": "Desktop mobile demo test report rollback package",
+      "gap": "Baseline rollback archive, rollback instructions and exact release source manifest exist; current build, desktop/mobile screenshots and this acceptance report are available. Full100 acceptance is incomplete and production release/demo validation remains pending."
+    }
+  ],
+  "audit_history": [
+    {
+      "at": "2026-11-29T10:36:10.519215+00:00",
+      "basis": "Current source read and exact existing receipts, not an all-items completion certificate",
+      "status_counts": {
+        "new_implemented": 22,
+        "partial": 40,
+        "pending": 3,
+        "existing_supported": 28,
+        "verified": 3,
+        "unverified": 4
+      },
+      "status_definitions": {
+        "verified": "Requirement demonstrated within its stated scope",
+        "new_implemented": "New source change exists; full requested verification not yet demonstrated",
+        "existing_supported": "Existing source supports some requested behavior; not a new implementation or completion certificate",
+        "partial": "Part of requirement present or checked; explicit remaining work recorded",
+        "unverified": "Insufficient direct evidence",
+        "pending": "Requested implementation or verification deliverable absent"
+      },
+      "component_receipt": {
+        "path": "docs/allocation-progress/interface-component-verification.json",
+        "cases": 8,
+        "assertions": 64,
+        "scope": "Isolated reference only"
+      },
+      "orientation_receipt": {
+        "path": "docs/allocation-progress/workspace-orientation-verification.json",
+        "cases": 4,
+        "assertions": 36,
+        "scope": "Isolated editor fixture only"
+      },
+      "node_receipt": {
+        "path": "Debug/ui-upgrade-node-tests.log",
+        "passed": 159,
+        "scope": "Node suite; not all operational browser flows"
+      },
+      "copied_database_matrix": {
+        "path": "docs/allocation-progress/frontend-upgrade-matrix-copied-db-incomplete.json",
+        "status": "aborted_transport_diagnostics",
+        "counts_as_pass": false
+      },
+      "live_synthetic_matrix": {
+        "path": "docs/allocation-progress/frontend-upgrade-matrix.json",
+        "status_at_audit": "running; root must inspect terminal receipt before claiming results"
+      },
+      "full100_complete": false
+    }
+  ]
+}

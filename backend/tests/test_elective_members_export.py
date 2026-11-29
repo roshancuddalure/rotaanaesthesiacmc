@@ -28,7 +28,11 @@ def seed(db, month="2026-05"):
 
 
 def names(book, day):
-    return {row[2] for row in list(book[day].values)[1:] if row[0] and row[1] and row[2] != "No confirmed available members"}
+    return {row[2] for row in book[day].values if isinstance(row[0], int) and row[2]}
+
+
+def details(book, day):
+    return [row[1:] for row in book["Availability data"].values if row[0] == day]
 
 
 def person(db, unit, name, *, start=date(2026, 5, 1), end=None, active=True):
@@ -70,7 +74,7 @@ def test_daily_tabs_exclude_leave_duty_rest_inactive_and_outside_scope_readonly(
     assert sql == []
     assert filename == "elective-list-members-2026-05.xlsx"
     book = load_workbook(BytesIO(payload))
-    assert book.sheetnames == [f"2026-05-{day:02}" for day in range(1, 32)]
+    assert book.sheetnames == [f"2026-05-{day:02}" for day in range(1, 32)] + ["Availability data"]
     assert "Approved leave" not in names(book, "2026-05-02")
     assert "Approved leave" in names(book, "2026-05-03")
     assert "Duty holder" not in names(book, "2026-05-02")
@@ -105,12 +109,12 @@ def test_partial_leave_pending_duplicate_postings_transfer_and_ambiguous_unit(co
     book = load_workbook(BytesIO(payload))
     assert "AM absence" not in names(book, "2026-05-02")
     assert "Pending absence" in names(book, "2026-05-02")
-    assert "Pending leave overlaps" in str(list(book["2026-05-02"].values))
+    assert "Overlaps — confirm" in str(list(book["2026-05-02"].values))
     rows = list(book["2026-05-02"].values)
     assert sum(r[2] == "Duplicate posting" for r in rows) == 1
     assert "Ambiguous multiunit" not in names(book, "2026-05-02")
-    assert next(r[1] for r in list(book["2026-05-15"].values) if r[2] == "Transfer") == unit.code
-    assert next(r[1] for r in list(book["2026-05-16"].values) if r[2] == "Transfer") == other.code
+    assert next(r[1] for r in details(book, "2026-05-15") if r[2] == "Transfer") == unit.code
+    assert next(r[1] for r in details(book, "2026-05-16") if r[2] == "Transfer") == other.code
     _, pm = elective_members_export(db, "2026-05", "12:00", "17:00")
     assert "AM absence" in names(load_workbook(BytesIO(pm)), "2026-05-02")
 
@@ -123,8 +127,8 @@ def test_calendar_length_and_empty_units(compute_db, month, days):
     db.commit()
     _, payload = elective_members_export(db, month)
     book = load_workbook(BytesIO(payload))
-    assert len(book.sheetnames) == days
-    assert book.sheetnames[-1] == f"{month}-{days:02}"
+    assert len(book.sheetnames) == days + 1
+    assert book.sheetnames[-2] == f"{month}-{days:02}"
     assert "No confirmed available members" in str(list(book.worksheets[0].values))
 
 
@@ -183,3 +187,50 @@ def test_previous_month_duty_rest_unknown_leave_cancelled_leave_and_ambiguous_ca
     assert "Cancelled absence" in names(book, "2026-05-01")
     assert "Conflicting call postings" not in names(book, "2026-05-01")
     assert "Unresolved canonical availability records" in str(list(book["2026-05-01"].values))
+
+
+def test_daily_hierarchy_natural_call_order_names_only_and_filterable_details(compute_db):
+    db, _ = compute_db
+    _, scope, unit = seed(db)
+    db.query(PersonPosting).delete()
+    db.query(LeaveRequest).delete()
+    empty = Unit(code="EMPTY", name="Empty included unit")
+    db.add(empty)
+    db.flush()
+    db.add(MonthlyGenerationScopeUnit(scope=scope, unit=empty, status="included"))
+    person(db, unit, "Zoe First")
+    person(db, unit, "Alice First")
+    second = Person(canonical_name="Béatrice Second", call_level="2ND_CALL", active_status="active")
+    db.add(second)
+    db.flush()
+    db.add(PersonPosting(person=second, unit=unit, posting_type="2ND_CALL", starts_on=date(2026, 5, 1)))
+    db.add(LeaveRequest(person=second, leave_type="ANNUAL_LEAVE", leave_slot="AM",
+        starts_on=date(2026, 5, 2), ends_on=date(2026, 5, 2), status="requested"))
+    db.commit()
+    _, payload = elective_members_export(db, "2026-05")
+    book = load_workbook(BytesIO(payload))
+    sheet = book["2026-05-02"]
+    values = list(sheet.values)
+    first_heading = next(i for i, row in enumerate(values) if str(row[0]).startswith("1st call"))
+    second_heading = next(i for i, row in enumerate(values) if str(row[0]).startswith("2nd call"))
+    unit_heading = next(i for i, row in enumerate(values) if str(row[0]).startswith(f"{unit.name} ({unit.code})"))
+    assert unit_heading < first_heading < second_heading
+    member_rows = [row for row in values if isinstance(row[0], int)]
+    assert [row[2] for row in member_rows] == ["Alice First", "Zoe First", "Béatrice Second"]
+    assert all(row[1] is None and row[3] is None and row[5] is None for row in member_rows)
+    assert all(unit.name not in str(row) and "1ST_CALL" not in str(row) for row in member_rows)
+    assert member_rows[-1][4] == "Overlaps — confirm"
+    assert names(book, "2026-05-02") == {row[2] for row in details(book, "2026-05-02")}
+    assert len(details(book, "2026-05-02")) == 3
+    assert "No confirmed available members" in str(values)
+    assert sheet.sheet_view.showGridLines is False
+    assert sheet.freeze_panes == "C7"
+    assert sheet.page_setup.orientation == "portrait"
+    assert sheet.sheet_properties.pageSetUpPr.fitToPage is True
+    # Excel's default width is one page; xlsxwriter omits that default attribute.
+    assert sheet.page_setup.fitToWidth in (None, 1)
+    assert sheet.page_setup.fitToHeight == 0
+    assert sheet.print_area and sheet.print_title_rows == "$1:$3"
+    assert sheet["A1"].fill.fgColor.rgb == "FFF5F3FF"
+    assert book["Availability data"].auto_filter.ref
+    assert all(cell.data_type != "f" for tab in book for row in tab for cell in row)

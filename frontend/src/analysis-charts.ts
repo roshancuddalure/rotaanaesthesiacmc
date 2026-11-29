@@ -15,7 +15,8 @@ export function renderAnalysisBars(entries: AnalysisBarEntry[], title: string, m
     && (entry.weekend === undefined || (Number.isFinite(entry.weekend) && entry.weekend >= 0 && entry.weekend <= entry.total));
   const max = Math.max(1, ...entries.filter(canPlot).map(entry => entry.total));
   const value = (number: number | undefined) => Number.isFinite(number) ? escapeHtml(String(number)) : "Unavailable";
-  const height = (number: number) => Math.round(number / max * maxH);
+  const plotHeight = Number.isFinite(maxH) && maxH > 0 ? Math.min(600, maxH) : 120;
+  const height = (number: number) => Math.round(number / max * plotHeight);
   const bar = (number: number, kind: string) => `<div class="bar ${kind}" ${number === 0 ? 'hidden' : ''} style="height:${height(number)}px"></div>`;
   const columns = entries.map(entry => {
     const weekend = entry.weekend ?? 0;
@@ -25,9 +26,9 @@ export function renderAnalysisBars(entries: AnalysisBarEntry[], title: string, m
         : bar(entry.total, "weekday-bar");
     return `<div class="bar-col" aria-hidden="true"><span>${value(entry.total)}</span><div class="bar-stack">${bars}</div><small>${escapeHtml(entry.label)}</small></div>`;
   }).join("");
-  const rows = entries.map(entry => `<tr><th scope="row">${escapeHtml(entry.title ?? entry.label)}</th><td>${value(entry.total)}</td>${stacked ? `<td>${value(entry.weekend)}</td><td>${value(Number.isFinite(entry.total) && Number.isFinite(entry.weekend) ? entry.total - entry.weekend! : undefined)}</td>` : ""}</tr>`).join("");
+  const rows = entries.map(entry => `<tr><th scope="row">${escapeHtml(entry.title ?? entry.label)}</th><td data-label="Total">${value(entry.total)}</td>${stacked ? `<td data-label="Weekend">${value(entry.weekend)}</td><td data-label="Weekday">${value(canPlot(entry) && entry.weekend !== undefined ? entry.total - entry.weekend : undefined)}</td>` : ""}</tr>`).join("");
   return `<figure class="analysis-chart">
-    <figcaption class="visually-hidden">${escapeHtml(title)}</figcaption>
+    <figcaption class="analysis-chart-title visually-hidden">${escapeHtml(title)}</figcaption>
     ${stacked ? '<p class="chart-legend"><span><i class="analysis-chart-swatch is-weekend" aria-hidden="true"></i>Weekend · striped</span><span><i class="analysis-chart-swatch is-weekday" aria-hidden="true"></i>Weekday · solid</span></p>' : ""}
     <div class="bar-chart" role="region" aria-label="${escapeHtml(title)} visual chart" tabindex="0">${columns}</div>
     ${entries.some(entry => !canPlot(entry)) ? '<p class="chart-data-note">Some values cannot be plotted. Check the data table for the returned values.</p>' : ""}

@@ -1,0 +1,37 @@
+.mobile-filter-panel {
+  border: 1px solid var(--color-border, #c7d2e4);
+  border-radius: 14px;
+  background: var(--color-surface, #fff);
+  margin-block: 8px;
+  min-width: 0;
+}
+.mobile-filter-panel > summary {
+  min-height: 44px;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: var(--color-text, #18243a);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.mobile-filter-panel > summary:focus-visible {
+  outline: 3px solid var(--color-focus, #6356d9);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.mobile-filter-panel[open] > summary {
+  border-bottom: 1px solid var(--color-border, #c7d2e4);
+}
+.mobile-filter-panel > [data-mobile-filter-content] {
+  padding: 12px;
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .mobile-filter-panel .unit-board-filters__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mobile-filter-panel .segmented { flex-wrap: wrap; }
+  .mobile-filter-panel button,
+  .mobile-filter-panel input,
+  .mobile-filter-panel select { min-height: 44px; max-width: 100%; }
+}

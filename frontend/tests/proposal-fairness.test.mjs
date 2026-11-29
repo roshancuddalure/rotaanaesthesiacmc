@@ -30,3 +30,27 @@ test('server warnings and call labels cannot inject markup into the review',()=>
  assert.match(html,/&lt;script&gt;/);
  assert.equal(proposalFairnessReview(), '');
 });
+
+test('proposal graphics disclose their scope and retain exact accessible data',()=>{
+ const html=proposalFairnessReview(value());
+ assert.match(html,/Proposed plan · not saved/);
+ assert.match(html,/Largest raw count gap<\/dt><dd>11</);
+ assert.match(html,/1–12/);
+ assert.match(html,/4 people · gap 11/);
+ assert.match(html,/saved-rota comparison is not included/);
+ assert.match(html,/not every person's distribution/);
+});
+
+test('missing or invalid fairness measurements are never shown as zero',()=>{
+ const empty=proposalFairnessReview({...value(),after:[]});
+ assert.match(empty,/Largest raw count gap<\/dt><dd>Not reported</);
+ assert.match(empty,/No call-level fairness measurements/);
+ const data=value(); data.after[0].maximum=NaN;
+ const html=proposalFairnessReview(data);
+ assert.doesNotMatch(html,/width:(?:NaN|Infinity)/);
+ assert.match(html,/People in reported levels<\/dt><dd>Not reported</);
+ const partial=value(); partial.after.push({call_level:'1ST_CALL',members:2,minimum:1,maximum:4,gap:NaN});
+ assert.match(proposalFairnessReview(partial),/Largest raw count gap<\/dt><dd>Not reported</);
+ const missingMembers=value(); missingMembers.after[0].members=NaN;
+ assert.doesNotMatch(proposalFairnessReview(missingMembers),/left:100%;width:1100%/);
+});

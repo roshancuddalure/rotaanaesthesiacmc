@@ -1,3 +1,6 @@
+import { installInterfaceExperience } from "./interface-experience";
+import { installWorkspaceOrientation } from "./workspace-orientation";
+import { installMobileFilterPanels } from "./mobile-filter-panel";
 import { installListPagination } from "./list-pagination";
 import { dutyImpacts, otImpact } from "./leave-impact-view";
 import { createMappingReferenceDetails } from "./mapping-reference-details";
@@ -55,6 +58,8 @@ import { openMemberWorkspace, openMemberCsvImport, type ProfileParentLifecycle }
  */
 import "./styles.css";
 import "./premium-theme.css";
+import "./interface-upgrade.css";
+import "./mobile-filter-panel.css";
 import { mountMemberImport, resetMemberImport } from "./member-import";
 import { onDataChange } from "./data-sync";
 import { mountWorkflowImportHistory } from "./workflow-import-history";
@@ -1426,6 +1431,9 @@ function renderForgotForm() {
 }
 
 renderShell();
+installInterfaceExperience(document);
+installWorkspaceOrientation(document);
+installMobileFilterPanels(document);
 
 let connectionStatus: ReturnType<typeof bindConnectionStatus> | null = null;
 let viewRoot = document.querySelector<HTMLDivElement>("#view-root");
@@ -1551,7 +1559,7 @@ async function renderOverview() {
     }
   } catch (error) {
     if (!current()) return;
-    viewRoot.innerHTML = emptyState({ title: "Duty analysis could not load", body: error instanceof Error ? error.message : "Unable to load duty analysis.", tone: "danger", actionHtml: `<button class="primary" type="button" data-view-shortcut="overview">Try again</button>` });
+    viewRoot.innerHTML = overviewMonthPanel() + emptyState({ title: "Duty analysis could not load", body: error instanceof Error ? error.message : "Unable to load duty analysis.", tone: "danger", actionHtml: `<button class="primary" type="button" data-view-shortcut="overview">Try again</button>` });
     return;
   }
   const topTotal = topPeople("total_24hr", 6);

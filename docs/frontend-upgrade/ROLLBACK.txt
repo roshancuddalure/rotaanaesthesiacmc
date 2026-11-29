@@ -1,0 +1,12 @@
+Frontend and elective export upgrade rollback
+
+Baseline commit:cc077917e6ac7fd64c9cd73097893dfcb92eb13d.
+No database migrations or domain-policy changes are part of this upgrade.
+The release-manifest.json lists exact owned paths and their checksums.
+For rollback use a fresh branch/worktree, revert the reviewed upgrade commit,
+run frontend build/unit gates and elective export tests, then redeploy that
+reviewed reversal. Preserve later unrelated changes; never reset a shared
+worktree or production database to undo UI styling.
+A baseline frontend source archive is retained locally in ignored Debug.
+Verified production database archive is separate under backups/production.
+Restoring the database is not required for reverting presentation code.

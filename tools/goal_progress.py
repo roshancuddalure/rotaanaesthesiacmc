@@ -53,7 +53,7 @@ def main():
     root.lift()
     root.attributes('-topmost', True)
     root.after(1500, lambda: root.attributes('-topmost', False))
-    tk.Label(root, text='DUTY ROTA  /  ESSENTIAL ACCEPTANCE', bg=bg, fg=ink,
+    tk.Label(root, text=data.get('title', 'Goal progress').upper(), bg=bg, fg=ink,
              font=('Segoe UI', 24, 'bold')).pack(anchor='w', padx=28, pady=(20, 5))
     timer = tk.Label(root, bg=bg, fg=colors[0], font=('Consolas', 30, 'bold'))
     timer.pack(anchor='w', padx=28)
@@ -84,12 +84,13 @@ def main():
         nonlocal clock
         try:
             data = json.loads(state_path.read_text(encoding='utf-8-sig'))
-            finished = data.get('status') in ('complete', 'stopped', 'budget_expired')
+            expired = clock['elapsed_active_seconds'] >= data.get('budget_seconds', 1800)
+            finished = data.get('status') in ('complete', 'stopped', 'budget_expired') or expired
             paused = manual_pause[0] or data.get('manual_pause', False)
             clock = advance(clock, time.monotonic(), paused, finished,
                             data.get('auto_pause_gap_seconds', 8))
             remaining = max(0, int(data.get('budget_seconds', 1800) - clock['elapsed_active_seconds']))
-            label = 'FINISHED' if finished else ('PAUSED' if paused else 'ACTIVE')
+            label = 'TIME UP' if expired and data.get('status') != 'complete' else ('FINISHED' if finished else ('PAUSED' if paused else 'ACTIVE'))
             timer.config(text=f'{remaining // 60:02d}:{remaining % 60:02d}  {label}')
             phase.config(text=data.get('phase', ''))
             cards.delete('all')
@@ -121,6 +122,19 @@ def main():
                 chart.create_text(x, 39, text=f'Call {index+1}: {before} → {after}', anchor='w', fill=colors[index], font=('Segoe UI', 10, 'bold'))
                 chart.create_rectangle(x, 54, x + before*7, 60, fill='#f4b0c3', outline='')
                 chart.create_rectangle(x, 64, x + after*7, 70, fill=colors[index], outline='')
+            if data.get('series'):
+                chart.delete('all')
+                chart.create_text(16, 8, text=data.get('series_title', 'Measured evidence'),
+                                  anchor='nw', fill=ink, font=('Segoe UI', 10, 'bold'))
+                entries = data['series']
+                maximum = max(1, *(float(entry['value']) for entry in entries))
+                column = width / max(1, len(entries))
+                for index, entry in enumerate(entries):
+                    x = 18 + index * column
+                    color = colors[index % len(colors)]
+                    chart.create_text(x, 32, text=f"{entry['label']}: {entry['value']}", anchor='w', fill=color, font=('Segoe UI', 10, 'bold'))
+                    chart.create_rectangle(x, 48, x+column-32, 59, fill='#e7eef8', outline='')
+                    chart.create_rectangle(x, 48, x+(column-32)*float(entry['value'])/maximum, 59, fill=color, outline='')
             events.configure(state='normal')
             events.delete('1.0', 'end')
             events.insert('end', '\n'.join('• ' + str(e) for e in data.get('events', [])[-9:]))

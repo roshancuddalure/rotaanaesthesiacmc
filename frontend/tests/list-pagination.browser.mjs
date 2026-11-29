@@ -83,6 +83,17 @@ try {
   await page.waitForFunction(() => document.querySelector('.list-paginator').textContent.includes('1–2 of 2'));
   assert.equal(await page.locator('.member-card-list article:visible').count(),2);
   await page.evaluate(() => window.stopPagination());
+  await page.setViewportSize({width:1200,height:800});
+  await page.evaluate(() => {
+    document.body.innerHTML = `<style>.desktop-records {display:table}.phone-records {display:none}@media(max-width:600px){.desktop-records {display:none}.phone-records {display:block}}</style><table class="desktop-records" aria-label="Desktop records"><tbody><tr><td>A</td></tr><tr><td>B</td></tr></tbody></table><div class="phone-records card-list" aria-label="Phone records"><article>A</article><article>B</article></div>`;
+    window.stopPagination = pagination.installListPagination();
+  });
+  assert.equal(await page.locator('.list-paginator:visible').count(),1,'Only displayed desktop collection has visible paging');
+  assert.match(await page.locator('.list-paginator:visible').getAttribute('aria-label'),/Desktop records/);
+  await page.setViewportSize({width:390,height:800});
+  await page.waitForFunction(() => [...document.querySelectorAll('.list-paginator')].filter(e=>!e.hidden).length===1 && document.querySelector('.phone-records + .list-paginator')?.hidden===false);
+  assert.match(await page.locator('.list-paginator:visible').getAttribute('aria-label'),/Phone records/);
+  await page.evaluate(() => window.stopPagination());
   assert.deepEqual(errors, []);
   console.log('Pagination browser checks passed: defaults, 20/30 rows, boundaries, independent lists, search, form state, printing and unit postings.');
 } finally { await browser.close(); }

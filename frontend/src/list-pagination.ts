@@ -46,7 +46,7 @@ export function installListPagination(root: HTMLElement = document.body): () => 
     if (info.textContent !== text) info.textContent = text;
     state.bar.querySelector<HTMLButtonElement>('[data-list-prev]')!.disabled = state.page === 0;
     state.bar.querySelector<HTMLButtonElement>('[data-list-next]')!.disabled = (state.page + 1) * state.size >= rows.length;
-    state.bar.hidden = host.hidden || host.style.display === 'none';
+    state.bar.hidden = host.hidden || getComputedStyle(host).display === 'none';
     if (!state.bar.isConnected) host.after(state.bar);
   }
   function scan() {
@@ -57,9 +57,11 @@ export function installListPagination(root: HTMLElement = document.body): () => 
     if (records.some(record => !(record.target as Element).closest?.('.list-paginator'))) scan();
   });
   observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style'] });
+  window.addEventListener('resize', scan);
   scan();
   return () => {
     observer.disconnect();
+    window.removeEventListener('resize', scan);
     managed.forEach(host => {
       const state = states.get(host)!;
       state.rows.forEach(row => row.removeAttribute('data-pagination-hidden'));

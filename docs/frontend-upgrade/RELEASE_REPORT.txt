@@ -1,0 +1,48 @@
+Duty Rota frontend and elective export upgrade - 29 November 2026
+
+Scope delivered in source:
+Bright responsive desktop/mobile visual system; preserved semantic status colors;
+comfortable/compact table spacing; explicit proposed-versus-saved fairness;
+context breadcrumbs and keyboard-labelled table regions; native mobile filter
+panels for unit postings/mappings/review; preserved month context on analysis
+failure; single responsive paginator and readable narrow pager controls.
+Elective Excel: each date tab groups unit -> call group -> individual names,
+with counts, pending-leave risk and print layout. Filterable data is retained in
+an additional detail sheet. Canonical eligibility inputs/rules remain unchanged.
+
+Verification:
+Final frontend build passed.169 frontend unit tests passed; dedicated pagination
+browser regression passed;8 export tests passed; actual synthetic workbook
+rendered in Microsoft Excel and inspected. Component64checks/editor36checks,
+error-recovery12checks and mobile integration6cases/10interactions passed.
+Baseline144 screen/width/theme combinations passed; final32 affected-screen
+rechecks passed. These are144baseline+32rechecks, not176distinct application
+screens. Final source/build checksums and actual screenshots are retained.
+
+Three-engine verification/performance is recorded separately; current findings
+and exact limitations remain in its receipt. Screenshots do not certify every
+interactive state or physical mobile browser. Copied-database overview test
+failed to load; its failed evidence is preserved separately from synthetic API
+passes. Earlier test-locator, hidden-pager and screenshot-readiness failures were
+preserved; fixes and subsequent passes are distinguished.
+
+The100-item scope remains intact in action-tracker.json. This release does not
+claim every item is fully implemented/verified. Remaining gaps include original
+preimplementation mockup timing, exhaustive interaction/design review, physical
+mobile/native zoom checks and measured rendering optimization. Saved November
+allocations are not changed by this presentation release.
+
+Operations:
+Fresh production full backup before deployment was independently restored and
+matched52tables/8639applicationrows. Archive location and SHA are kept in the
+local .git/production-backup-checkpoint.json and private dated month folder.
+No private workbook/credentials/backup is included in Git. No DB migration.
+Rollback instructions and exact owned paths are provided alongside this report.
+Deployment and postdeployment results will be recorded in the local finalreceipt.
+
+Final cross-browser result:36 critical layouts across Chromium/Firefox/WebKit
+and6CSSzoom-equivalent reflow cases rendered without overflow, JavaScript
+errors or stuckloading. Pixel regression findings remain: checklist status
+settled after the first image baseline. These findings are retained, not
+waived or represented as a fully passing visual-regression certificate.
+Physical mobile/browser-native zoom remain unverified.
