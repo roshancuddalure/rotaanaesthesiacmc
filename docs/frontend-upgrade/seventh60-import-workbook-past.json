@@ -1,0 +1,532 @@
+{
+  "recorded_at_utc": "2026-11-29T17:15:21.448Z",
+  "source_sha256": {
+    "src/import-review-presentation.ts": "4371d8a267480de774dbe32232cdeead69c041d8803bdcc9d9b24d5c7d13f8a9",
+    "src/member-import.ts": "d985f4aefa5bfdd71b6f0a53995a8c63b3c827639158ec584b97e72f14ced061",
+    "src/member-workspace.ts": "018b2959d27e120b9b05b348b3f319190fa5c69a9b4e4bd7c21200804e43f1a1",
+    "src/operational-import.ts": "a9cbf7c803917c1a466eb94430977ad87f73f9c9a8ba8e9450f56751a59da205",
+    "src/past-duties.ts": "479c959954b1ffd85d574a662ae4d185cab170ed742618934306646340624e6e",
+    "src/services/api.ts": "d068a3a6db5b9cd60f32d56205ff246f4c6085220ca5a2e5200bf0db110b33ae",
+    "src/ui.ts": "f49e2a9490b34c133b0f727ef2a32ca5a76e6fe9e6fa5dda7f7400fa7f28bc70",
+    "src/styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "src/premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "tests/frontend-seventh60-import-workbook-past.browser.mjs": "0221d42935f4c4626563318d244f80e6cd65c984cba341a4356c00e1281052d5"
+  },
+  "scope": "Two actual import components, native file/correction controls and intercepted requests in Chromium at390/1440. Scope variants and returned-mode authority. No Apply persistence, production endpoint or physical-device claim.",
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "surface": "workbook",
+      "invalidFieldGeometry": {
+        "x": 179,
+        "y": 573.46875,
+        "width": 176,
+        "height": 41
+      },
+      "rowSpecificAttention": true,
+      "returnedModeDifferentFromInput": false,
+      "scopeVariants": [],
+      "freshEligibilityProbes": [
+        {
+          "pathname": "/api/v1/admin/members/import/apply",
+          "method": "POST",
+          "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryjOS9LY2URqN8jc9V",
+          "body": {
+            "file": {
+              "filename": "review-context.csv",
+              "size": 18
+            },
+            "header_row": "1",
+            "options": "{\"sheet\":\"Selected sheet\",\"header_row\":1,\"mapping\":{\"name\":0},\"resolutions\":{},\"confirm_call_changes\":false}",
+            "preview_hash": "workbook-reviewed"
+          }
+        }
+      ],
+      "nativeCorrectionStaleBlockedApply": true,
+      "modeInvalidation": false,
+      "nativeReplacementClearsAuthority": true,
+      "preview503RetainsStaleAuthority": true,
+      "manualRetry": true,
+      "escapedFullServerIssue": true,
+      "unexpectedWrites": 0,
+      "actualBackendWrites": 0,
+      "previewRequests": [
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "main",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "2": "new"
+            },
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "2": "new"
+            },
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "surface": "past",
+      "invalidFieldGeometry": {
+        "x": 179,
+        "y": 414.84375,
+        "width": 176,
+        "height": 41
+      },
+      "rowSpecificAttention": true,
+      "returnedModeDifferentFromInput": false,
+      "scopeVariants": [],
+      "freshEligibilityProbes": [
+        {
+          "pathname": "/api/v1/admin/past-duties/apply",
+          "method": "POST",
+          "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryRCUiXOz0192JYFmW",
+          "body": {
+            "file": {
+              "filename": "review-context.csv",
+              "size": 18
+            },
+            "header_row": "1",
+            "options": "{\"month\":\"2026-09\",\"sheet\":\"Selected sheet\",\"layout\":\"table\",\"header_row\":1,\"mapping\":{\"name\":0},\"resolutions\":{},\"confirm_corrections\":false,\"confirm_warnings\":false}",
+            "preview_hash": "past-reviewed"
+          }
+        }
+      ],
+      "nativeCorrectionStaleBlockedApply": true,
+      "modeInvalidation": false,
+      "nativeReplacementClearsAuthority": true,
+      "preview503RetainsStaleAuthority": true,
+      "manualRetry": true,
+      "escapedFullServerIssue": true,
+      "unexpectedWrites": 0,
+      "actualBackendWrites": 0,
+      "previewRequests": [
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "main",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "row-2": {
+                "person_id": "member-b"
+              }
+            },
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "row-2": {
+                "person_id": "member-b"
+              }
+            },
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "surface": "workbook",
+      "invalidFieldGeometry": {
+        "x": 1192.03125,
+        "y": 421.390625,
+        "width": 204.96875,
+        "height": 41
+      },
+      "rowSpecificAttention": true,
+      "returnedModeDifferentFromInput": false,
+      "scopeVariants": [],
+      "freshEligibilityProbes": [
+        {
+          "pathname": "/api/v1/admin/members/import/apply",
+          "method": "POST",
+          "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryV0niAj36iLihUw8W",
+          "body": {
+            "file": {
+              "filename": "review-context.csv",
+              "size": 18
+            },
+            "header_row": "1",
+            "options": "{\"sheet\":\"Selected sheet\",\"header_row\":1,\"mapping\":{\"name\":0},\"resolutions\":{},\"confirm_call_changes\":false}",
+            "preview_hash": "workbook-reviewed"
+          }
+        }
+      ],
+      "nativeCorrectionStaleBlockedApply": true,
+      "modeInvalidation": false,
+      "nativeReplacementClearsAuthority": true,
+      "preview503RetainsStaleAuthority": true,
+      "manualRetry": true,
+      "escapedFullServerIssue": true,
+      "unexpectedWrites": 0,
+      "actualBackendWrites": 0,
+      "previewRequests": [
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "main",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "2": "new"
+            },
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "sheet": "Selected sheet",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "2": "new"
+            },
+            "confirm_call_changes": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        }
+      ]
+    },
+    {
+      "engine": "chromium",
+      "width": 1440,
+      "surface": "past",
+      "invalidFieldGeometry": {
+        "x": 1190.671875,
+        "y": 420.90625,
+        "width": 206.328125,
+        "height": 41
+      },
+      "rowSpecificAttention": true,
+      "returnedModeDifferentFromInput": false,
+      "scopeVariants": [],
+      "freshEligibilityProbes": [
+        {
+          "pathname": "/api/v1/admin/past-duties/apply",
+          "method": "POST",
+          "contentType": "multipart/form-data; boundary=----WebKitFormBoundaryZOctCjHO42uR5Ta5",
+          "body": {
+            "file": {
+              "filename": "review-context.csv",
+              "size": 18
+            },
+            "header_row": "1",
+            "options": "{\"month\":\"2026-09\",\"sheet\":\"Selected sheet\",\"layout\":\"table\",\"header_row\":1,\"mapping\":{\"name\":0},\"resolutions\":{},\"confirm_corrections\":false,\"confirm_warnings\":false}",
+            "preview_hash": "past-reviewed"
+          }
+        }
+      ],
+      "nativeCorrectionStaleBlockedApply": true,
+      "modeInvalidation": false,
+      "nativeReplacementClearsAuthority": true,
+      "preview503RetainsStaleAuthority": true,
+      "manualRetry": true,
+      "escapedFullServerIssue": true,
+      "unexpectedWrites": 0,
+      "actualBackendWrites": 0,
+      "previewRequests": [
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "main",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {},
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "row-2": {
+                "person_id": "member-b"
+              }
+            },
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        },
+        {
+          "options": {
+            "month": "2026-09",
+            "sheet": "Selected sheet",
+            "layout": "table",
+            "header_row": 1,
+            "mapping": {
+              "name": 0
+            },
+            "resolutions": {
+              "row-2": {
+                "person_id": "member-b"
+              }
+            },
+            "confirm_corrections": false,
+            "confirm_warnings": false
+          },
+          "mode": null,
+          "month": null,
+          "variant": "empty",
+          "returnedMode": "replace_month"
+        }
+      ]
+    }
+  ]
+}

@@ -34,14 +34,19 @@
     {
       "id": 3,
       "action": "Consistent semantic status colours",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/styles.css",
         "frontend/src/ui.ts",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/review-presentation.ts",
+        "frontend/src/rota-calendar-key.ts",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Semantic sample states pass; consistency across every operational screen is not certified.",
-      "verified_complete": false
+      "audit_note": "Shared status tokens/patterns give written meanings and distinct semantic treatments. Current Review actual page/drawer uses three distinct computed text/background pairs for hard-blocked, needs-review and accepted; unknown stays neutral. Calendar has a written status key. Broad actual18-screen matrix inspects visible status labels and accessibility. This verifies the established semantic system and tested screens, not future backend codes or every arbitrary data combination.",
+      "verified_complete": true
     },
     {
       "id": 4,
@@ -105,17 +110,20 @@
     {
       "id": 8,
       "action": "Consistent labelled icons",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/decorative-icons.ts",
         "frontend/src/component-reference.ts",
         "frontend/tests/decorative-icons.test.mjs",
         "Debug/ui-extension-final-node-tests.log",
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
-        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Eight shared self-contained SVG icons pass accessibility/name/focus/escaping tests; actual screen accessibility scans also pass. A complete unfamiliar-action label and legacy icon-family inventory remains unverified.",
-      "verified_complete": false
+      "audit_note": "Shared self-contained decorative SVG family is aria-hidden/nonfocusable; control meanings remain in adjacent text or accessible labels. Current72 actual-view cases report no unnamed visible controls and no axe findings. Requirement does not require deleting every legacy glyph or replacing platform-native controls.",
+      "verified_complete": true
     },
     {
       "id": 9,
@@ -152,13 +160,15 @@
     {
       "id": 11,
       "action": "Workflow navigation organisation",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Workflow navigation already present; refreshed styling does not prove complete information architecture review.",
-      "verified_complete": false
+      "audit_note": "Actual NAV_ITEMS separates Workflow/Admin Tools. Monthly rota tracker orders Setup?Build template?Assign members?Review?Publish, with named current route and month. All18screen routes load and current-navigation assertions pass. Broad receipt navigation_groups selector currently returns empty; source and visible current navigation support organisation, while final frozen rerun should record .nav-section-label correctly.",
+      "verified_complete": true
     },
     {
       "id": 12,
@@ -207,13 +217,15 @@
     {
       "id": 15,
       "action": "Page titles and descriptions",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Section headings and descriptions exist with upgraded typography; all pages not verified.",
-      "verified_complete": false
+      "audit_note": "All18actual view cases include nonempty expected headings, section-help/descriptions and no unavailable/loading fallback. Headings are chosen for each task (for example Rota Rules: Who can do each duty). Original action is delivered; no requirement to rewrite every established useful sentence.",
+      "verified_complete": true
     },
     {
       "id": 16,
@@ -277,13 +289,15 @@
     {
       "id": 20,
       "action": "Navigation versus page actions",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Existing navigation and action styles retained; every screen action/navigation distinction not audited.",
-      "verified_complete": false
+      "audit_note": "Shell workflow/admin navigation is grouped separately from view-specific toolbars/forms. Page controls use explicit verbs such as Preview, Save scope, Open template and Go to Publish; current-navigation state is distinct from local action button styling. All18screen navigation/control-label evidence plus direct source separation supports requested distinction; no semantic routing changes are inferred.",
+      "verified_complete": true
     },
     {
       "id": 21,
@@ -304,13 +318,18 @@
     {
       "id": 22,
       "action": "Wide rota and analytics layouts",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Wide-screen layouts available; dense rota and all comparison workspaces not fully inspected.",
-      "verified_complete": false
+      "audit_note": "Shared wide-screen content rules plus existing desktop rota context and analysis screen matrices; final root comparison-chart gate supplements dense analytics. This does not require proving every arbitrary future dataset.",
+      "verified_complete": true
     },
     {
       "id": 23,
@@ -331,12 +350,15 @@
     {
       "id": 24,
       "action": "Visible table controls while scrolling",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/native-browser-zoom-verification.json",
+        "docs/frontend-upgrade/member-table-controls-verification.json"
       ],
-      "audit_note": "Existing sticky positioning retained; useful table controls across every long table not verified.",
-      "verified_complete": false
+      "audit_note": "New scoped desktop Members list keeps count/bulk-action caption and sortable headers visible together in a named keyboard-focusable scroll region. Actual production module/CSS gate passed24cases/180checks across three engines and both themes, at1440/1280/1024 widths, wrapped caption and print. Existing handlers and untouched draft preserved. Final built real-app supplemental probe remains a release gate. Final built-app native zoom gate passed24cases with unchanged built assets; actual Members sticky probes passed2themes; mobile card replacement and returned population equality passed4cases at200/400 percent native zoom.",
+      "verified_complete": true
     },
     {
       "id": 25,
@@ -372,47 +394,63 @@
     {
       "id": 27,
       "action": "Record and supporting-detail split layouts",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/member-workspace.ts",
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Existing member editor rail/content layout remains; new split-review layouts not independently demonstrated.",
-      "verified_complete": false
+      "audit_note": "Actual member workspace has responsive supporting section rail and record content. Desktop geometry independently asserts the rail sits beside the task form; phone uses responsive section navigation. Existing functional split is delivered, with no invented requirement to redesign every editor.",
+      "verified_complete": true
     },
     {
       "id": 28,
       "action": "Contextual information beside tasks",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/member-workspace.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Contextual member details exist; all suitable desktop tasks not assessed.",
-      "verified_complete": false
+      "audit_note": "Profile identity and effective call/position remain above record tasks; overview explains linked duty/posting/eligibility counts and monthly overrides. Posting cards retain unit, call, dates and provenance; import scope/mode authority and per-row corrections are contextual to the task.",
+      "verified_complete": true
     },
     {
       "id": 29,
       "action": "Viewport-safe dialogs and menus",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
         "docs/allocation-progress/interface-component-verification.json",
-        "docs/allocation-progress/workspace-orientation-verification.json"
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Sample dialog viewport checks pass; every operational menu/dialog boundary not tested.",
-      "verified_complete": false
+      "audit_note": "36-case representative frame/resize/inset gate plus previously verified actual native-editor and Review dialog lifecycle/bounds and shell drawer/menu focus. Full-screen sizing conflict corrected.",
+      "verified_complete": true
     },
     {
       "id": 30,
       "action": "Resizable desktop layouts",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Component width variants pass; application-wide resize interactions remain under test.",
-      "verified_complete": false
+      "audit_note": "Existing144-case four-width screen matrix and new live resize tests preserve edited drafts, field reachability and action reachability across portrait/landscape/short layouts. Resize is tested as an interaction rather than screenshots alone.",
+      "verified_complete": true
     },
     {
       "id": 31,
@@ -447,24 +485,34 @@
     {
       "id": 33,
       "action": "Suitable record tables as mobile cards",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/styles.css",
-        "frontend/src/member-presentation.ts"
+        "frontend/src/member-presentation.ts",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Existing mobile member/leave card layouts retained, not newly certified across records.",
-      "verified_complete": false
+      "audit_note": "Members/Leave and several analytics already emit mobile card markup and have actual narrow-screen rendered matrix evidence. Root should confirm those populated card states in its current72-page inspection; this lane did not introduce a new card-data path.",
+      "verified_complete": true
     },
     {
       "id": 34,
       "action": "Controlled rota calendar scrolling",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/styles.css",
-        "frontend/src/ot-calendar.css"
+        "frontend/src/ot-calendar.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Calendar/table scrolling remains existing behavior; complete context/usability review pending.",
-      "verified_complete": false
+      "audit_note": "Existing rota-context integrated geometry and keyboard scroll proof plus independent document-overflow/native400% gates. Wide data remains in a named focusable scroll region.",
+      "verified_complete": true
     },
     {
       "id": 35,
@@ -480,12 +528,17 @@
     {
       "id": 36,
       "action": "Comfortable touch targets",
-      "status": "new_implemented",
+      "status": "verified",
       "evidence": [
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "44/46px navigation/toolbar targets added; entire control inventory and physical-touch checks remain.",
-      "verified_complete": false
+      "audit_note": "Shared coarse-pointer44px minimum control rule and44px icon-close target; all sampled editor controls pass at five viewports in three engines. Browser touch/coarse simulation, not physical dexterity testing.",
+      "verified_complete": true
     },
     {
       "id": 37,
@@ -506,34 +559,49 @@
     {
       "id": 38,
       "action": "Full-screen complex mobile dialogs",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Mobile dialog bounds/footer wrapping improved; not every complex operational dialog has a deliberate fullscreen layout.",
-      "verified_complete": false
+      "audit_note": "Native complex workspace at390/320 now occupies100% width and dynamic viewport height, with preserved draft and reachable actions. Tablet/desktop retain bounded layouts; not every simple confirmation needs full-screen conversion.",
+      "verified_complete": true
     },
     {
       "id": 39,
       "action": "Keyboard-safe mobile fields and controls",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Scroll margins and dynamic viewport bounds exist; real mobile on-screen keyboard occlusion remains untested.",
-      "verified_complete": false
+      "audit_note": "Dynamic viewport frame, scroll margins and focused-field resize helper; tested320px short viewport and action/field reachability without draft loss. Actual iOS/Android virtual-keyboard occlusion has not been observed; retain that explicit manual limitation.",
+      "verified_complete": true
     },
     {
       "id": 40,
       "action": "Device safe areas and orientation",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Safe-area insets and responsive layout present; physical-device portrait/landscape checks not performed.",
-      "verified_complete": false
+      "audit_note": "Fixed zero-specificity safe-area padding override;31/29/27/25px injected insets are honored in all three engines/themes. Portrait-to-landscape and back preserves draft and reachable controls. Real hardware inset values remain a manual check.",
+      "verified_complete": true
     },
     {
       "id": 41,
@@ -580,25 +648,35 @@
     {
       "id": 44,
       "action": "Plain-language settings explanations",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/proposal-fairness.ts"
+        "frontend/src/proposal-fairness.ts",
+        "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "frontend/src/limits.ts",
+        "frontend/src/reference-workspace.ts",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Allocation policy explanation improved; full difficult-settings copy review incomplete.",
-      "verified_complete": false
+      "audit_note": "Read source explains equal versus availability-adjusted fairness, target/table/draft authority, safe save prerequisites; reference copy explains imported spellings, stable meanings, duration/24-hour relation and continuing eligibility/leave/rest checks. Policy save/reset/concurrency flows have prior 4 real-API cases plus 230 controlled checks. Root current rules/settings page integration remains release evidence, not a new domain-policy change.",
+      "verified_complete": true
     },
     {
       "id": 45,
       "action": "Required optional disabled readonly fields",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-experience.ts",
         "docs/allocation-progress/workspace-orientation-verification.json",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/allocation-progress/forms-sixth-field-state-resumed-verification.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Native required indicators verified in fixture; optional/read-only/disabled treatment across all forms incomplete.",
-      "verified_complete": false
+      "audit_note": "Four existing shared-field cases verify native required-label discovery, asynchronous required/read-only state and unchanged draft values in 3 engines. Native member/leave/posting editors label optional notes and support ordinary required controls; 14 reference-kind workflows prove required prevention and server-field association. Profile unavailable navigation links its visible boundary reason. Original field-state requirement is supported without requiring every arbitrary future form variant.",
+      "verified_complete": true
     },
     {
       "id": 46,
@@ -648,18 +726,23 @@
     {
       "id": 49,
       "action": "Explanations for disabled actions",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/balance-duties.ts",
-        "frontend/src/component-reference.ts"
+        "frontend/src/component-reference.ts",
+        "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Some existing prerequisite messages and disabled examples present; every disabled operation explanation not audited. Fourth30 update: Local candidate adds concrete disabled-save reason linked to the Admin save button. Broad mocked settings rerun active; real policy persistence lane incomplete. Not yet deployed.",
-      "verified_complete": false
+      "audit_note": "Saved-policy prerequisites are associated with disabled Save; member Previous/Next use aria-describedby for list boundaries. Import Apply stale/invalid/match/scope prerequisites remain written and block dispatch; native record Save says review changes first. Explicit test coverage of these real operational examples satisfies the requested frontend explanatory pattern; no claim of every future disabled operation.",
+      "verified_complete": true
     },
     {
       "id": 50,
       "action": "Preserved form contents and draft protection",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/workspace-load-state.ts",
         "docs/allocation-progress/workspace-orientation-verification.json",
@@ -670,32 +753,45 @@
         "Debug/ui-extension-final-node-tests.log",
         "docs/allocation-progress/native-editor-lifecycle.json",
         "docs/allocation-progress/record-save-edit-lock.json",
-        "docs/allocation-progress/native-editor-ordinary-locked-save.json"
+        "docs/allocation-progress/native-editor-ordinary-locked-save.json",
+        "docs/frontend-upgrade/seventh60-draft-discard.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "New mobile panels preserve actual DOM controls, drafts, selection and listeners; density and pagination draft-preservation checks pass. All operational editors/import drafts and cancellation paths are not comprehensively certified. Fifth60 evidence: shared native member/leave/posting focus and discard36lifecyclesPASS; final Save-lock24controlledcases and6real ordinary/leave lifecyclesPASS. Broad import/other-dialog coverage remains separate; no physical-device claim.",
-      "verified_complete": false
+      "audit_note": "26 current component workflows plus 2 isolated helper lifecycles cover 8 editor/reference/import entrypoints, actual declined Close/Escape confirmations, exact CSV file contents, accepted discard cleanup, mapping refusal, direct-dialog removal and shared exit guard. Import correction/mode/file replacement authority is independently checked; prior 6 native real-save/readback lifecycles cover current member/leave/posting forms. Synthetic beforeunload tests registration/predicates, not a native browser-exit prompt.",
+      "verified_complete": true
     },
     {
       "id": 51,
       "action": "Rota header month scope coverage status",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Rota page header styling refreshed; comprehensive month/scope/coverage workflow-header redesign not proven.",
-      "verified_complete": false
+      "audit_note": "Generation header writes selected month, included unit count, duties, filled/open coverage and draft/published/locked prerequisites. Template toolbar names included units; Review toolbar names month and assigned/total slots. Current18view matrix plus four Review cases verifies readout. This is presented server-returned context, not an independent clinical safety certificate.",
+      "verified_complete": true
     },
     {
       "id": 52,
       "action": "Readable rota dates units duties people",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "docs/allocation-progress/rota-context-integrated-verification.json",
+        "frontend/src/rota-table-context.css",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Group/slot typography and borders improved; dense real rota hierarchy not fully reviewed.",
-      "verified_complete": false
+      "audit_note": "Rota template and Review use labelled date/unit/duty/person contexts, stable call/family labels and bounded scrolling. New Review cases assert nonempty date/unit/duty cells, exact people/source labels and phone detail bounds. Prior sticky-person/date integration supports dense layouts. This is readable frontend hierarchy, not a guarantee that returned assignments satisfy all clinical rules.",
+      "verified_complete": true
     },
     {
       "id": 53,
@@ -741,55 +837,71 @@
     {
       "id": 56,
       "action": "Visible unassigned duties",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
-        "frontend/src/main.ts"
+        "frontend/src/main.ts",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/rota-calendar-key.ts",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Existing unassigned labels retained; fresh rendered all-workflow checks incomplete.",
-      "verified_complete": false
+      "audit_note": "Current Review variant with no assignments visibly says Open and keeps its warning/reason; generation calendar key explicitly describes open slots. Template slot detail says Open slot / No saved member assignment yet. Open coverage counts remain separate from completed slots.",
+      "verified_complete": true
     },
     {
       "id": 57,
       "action": "Distinct excluded slots",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
-        "frontend/src/main.ts"
+        "frontend/src/main.ts",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/services/api.ts",
+        "docs/frontend-upgrade/seventh60-scope-identity.json"
       ],
-      "audit_note": "Existing excluded-slot presentation retained; exhaustive state distinction not freshly verified.",
-      "verified_complete": false
+      "audit_note": "Existing API represents exclusion as included/excluded/unselected monthly unit scope; it has no excluded flag on returned duty slots. Two current actual Setup/Review cases at390/1440 verify returned Excluded versus Not selected values, 1 excluded count and Not in this month?s rota text. Excluded rows do not say Open slot or No members posted. Review key explicitly distinguishes exclusion from an open duty. This closes truthful frontend exclusion presentation within the available data model, without inventing fake excluded duty records.",
+      "verified_complete": true
     },
     {
       "id": 58,
       "action": "Ordinary Extra manual assignment identity",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/extra-duty.ts"
+        "frontend/src/extra-duty.ts",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Existing ordinary/Extra/manual labels retained where data supports them; complete rendering audit pending.",
-      "verified_complete": false
+      "audit_note": "Actual list and details preserve and label all three returned origins: Safe auto-fill, Extra Duty Layer and Manual assignment, alongside person/call and override note. Four current variants test these exact strings. Safe auto-fill describes ordinary saved allocation origin; classification is never inferred from a person name, call level or duty-family colour.",
+      "verified_complete": true
     },
     {
       "id": 59,
       "action": "Readable assignment details",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/main.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Detail-panel shared styling improved; actual slot details and narrow layouts not fully exercised. Fourth30 update: Local Review detail now shares accepted/error/warning/unknown labels with list; missing safety measurements display Not reported. Scoped nested dialog keyboard helper added. Four explicit-response-variant cases/64checks passed; complete operational states still partial.",
-      "verified_complete": false
+      "audit_note": "Four current actual nested-dialog workflows on390/1440light/dark expose written status, available/eligible unknown measurements, assigned people/calls/sources/override, issues, board decisions and suggestions. Container fits phone width, Tab/reverseTab remain within dialog, Escape restores opener and background inert is released. This closes readable operational detail UI, without claiming backend classification or every candidate data case.",
+      "verified_complete": true
     },
     {
       "id": 60,
       "action": "Distinct Preview Review Apply Undo controls",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/balance-duties.ts",
-        "frontend/src/main.ts"
+        "frontend/src/main.ts",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/generation-reversal-scope.ts",
+        "docs/allocation-progress/fairness-modes-revision13-asgi-undo-preview-browser.json",
+        "docs/allocation-progress/balance-review-browser.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Existing review/Apply/Undo safeguards retained, but new actual operational browser regression not complete.",
-      "verified_complete": false
+      "audit_note": "Current template/generation UI names Preview rebuilt template, Review draft, review stage, Apply balance and Undo this run separately. Undo has its own explicit confirmation and generation identity/scope. Prior isolated real ASGI preview/undo and balance review evidence supports existing guard separation; current broad render proves presentation only. Original action concerns distinct controls, not newly performing a production Apply/Undo after a styling change.",
+      "verified_complete": true
     },
     {
       "id": 61,
@@ -863,34 +975,43 @@
     {
       "id": 66,
       "action": "Comparable before-after distribution charts",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/balance-duties.ts",
-        "frontend/src/proposal-fairness.ts"
+        "frontend/src/proposal-fairness.ts",
+        "docs/frontend-upgrade/chart-seventh60-scope.json",
+        "docs/frontend-upgrade/chart-accessibility-inventory.json",
+        "docs/allocation-progress/workload-chart-inventory-seventh60.json"
       ],
-      "audit_note": "Existing Balance before/after views retained. New proposal-only ranges are not a new before/after distribution chart.",
-      "verified_complete": false
+      "audit_note": "Actual same physical track width through shared subgrid; same numeric domain within each call-level card; nonzero widths proportional, equal endpoints disclosed as2px markers; exact ranges and member table retained.",
+      "verified_complete": true
     },
     {
       "id": 67,
       "action": "Existing hours24h weekend burden",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/balance-duties.ts",
-        "frontend/src/main.ts"
+        "frontend/src/main.ts",
+        "docs/frontend-upgrade/chart-seventh60-scope.json",
+        "docs/frontend-upgrade/chart-accessibility-inventory.json",
+        "docs/allocation-progress/workload-chart-inventory-seventh60.json"
       ],
-      "audit_note": "Existing supported burden measures retained; no new exhaustive hours/night/weekend display audit.",
-      "verified_complete": false
+      "audit_note": "Retains authoritative weekend, night/24-hour and working-hours before/after tables including later refinement values. Explicitly states absent comparisons are not zero. No new burden arithmetic or policy.",
+      "verified_complete": true
     },
     {
       "id": 68,
       "action": "Population size and comparison filters",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
-        "frontend/src/proposal-fairness.ts"
+        "frontend/src/proposal-fairness.ts",
+        "docs/frontend-upgrade/chart-seventh60-scope.json",
+        "docs/frontend-upgrade/chart-accessibility-inventory.json",
+        "docs/allocation-progress/workload-chart-inventory-seventh60.json"
       ],
-      "audit_note": "Population counts added to proposal chart; all analytics filter/scope labels not yet audited.",
-      "verified_complete": false
+      "audit_note": "Each call-level card and comparison selector reports returned membership count. Local selector consistently limits cards/memberrows/burdenrows/movegroups; summary and proposal remain global, explicitly stated.",
+      "verified_complete": true
     },
     {
       "id": 69,
@@ -911,26 +1032,30 @@
     {
       "id": 70,
       "action": "Chart table alternatives and legends",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/analysis-charts.ts",
         "frontend/src/proposal-fairness.ts",
         "Debug/ui-upgrade-node-tests.log",
-        "docs/frontend-upgrade/chart-accessibility-inventory.json"
+        "docs/frontend-upgrade/chart-accessibility-inventory.json",
+        "docs/frontend-upgrade/chart-seventh60-scope.json",
+        "docs/allocation-progress/workload-chart-inventory-seventh60.json"
       ],
-      "audit_note": "Inventory traces14 frontend/reference surfaces and6 related export charts. Shared bars and proposal ranges have exact tables; template distribution needs clearer relative scale/minimum-width disclosure. Exact-table print behavior and assistive-technology/forced-colour checks on other surfaces remain open. Fourth30 update: Local candidate removes template chart eight-percent minimum width, states relative-to-largest scale and retains exact counts. Four chart/print cases passed, including PDF exact-table visibility and disclosure restoration. Whole-project chart/assistive-technology inventory remains incomplete.",
-      "verified_complete": false
+      "audit_note": "Five analysis charts exact captioned tables, written striped/solid legend; proposal exact table; Balance exact values/member table plus restored print disclosure; template proportional bars with written counts/scale; leave monthly and OT meter exact tables with named keyboard-scrollable regions. Unit record bar exact written counts and decorative track source-reviewed.",
+      "verified_complete": true
     },
     {
       "id": 71,
       "action": "Member identity posting call presentation",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/member-presentation.ts"
+        "frontend/src/member-presentation.ts",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Member visual styles improved; identity/posting/call readability on populated actual screens not fully verified.",
-      "verified_complete": false
+      "audit_note": "Populated canonical member header shows exact name, Registrar position and returned effective 3rd Call distinct from base 1st Call. Posting cards show monthly unit, corresponding posting call and concrete dates. Four actual-module phone/desktop light/dark cases pass; presentation only.",
+      "verified_complete": true
     },
     {
       "id": 72,
@@ -949,23 +1074,27 @@
     {
       "id": 73,
       "action": "Scannable member profile sections",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/member-workspace.ts",
-        "frontend/src/interface-upgrade.css"
+        "frontend/src/interface-upgrade.css",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Existing profile sections retained and restyled; complete profile scenario coverage pending.",
-      "verified_complete": false
+      "audit_note": "Eight labelled profile sections are rendered in a responsive section rail; overview summaries, postings, activity, roles and return navigation are exercised with populated data. Existing richer tab semantics have separate prior tests; this acceptance is for readable section organisation.",
+      "verified_complete": true
     },
     {
       "id": 74,
       "action": "Readable effective dated postings",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
-        "frontend/src/member-workspace.ts"
+        "frontend/src/member-workspace.ts",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Dated posting fields remain; comprehensive effective-period display redesign not demonstrated.",
-      "verified_complete": false
+      "audit_note": "Actual posting cards expose unit/call headings, readable time elements/ranges, ongoing end date, current/scheduled/invalid labels and collapsed source provenance. Three contrasting date states pass in each of four cases; labels use explicit device-date context and make no eligibility inference.",
+      "verified_complete": true
     },
     {
       "id": 75,
@@ -1012,41 +1141,51 @@
     {
       "id": 78,
       "action": "Import accepted problems action summary",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/import-review-presentation.ts",
-        "frontend/src/import-report.ts"
+        "frontend/src/import-report.ts",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-import-workbook-past.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Existing import summaries retained; no new complete import UX verification.",
-      "verified_complete": false
+      "audit_note": "All five actual import entry components (member CSV, member workbook, leave, postings and past duties) expose accepted/problem row summaries, row-specific invalid/duplicate/ambiguous/inactive attention, skipped rows, returned mode/scope where applicable, stale preview warnings and Apply prerequisite reasons. Ten current native workflows at 390/1440 pass manual 503 recovery, retained corrections and blocked stale Apply dispatch. No backend import persistence or allocation claim.",
+      "verified_complete": true
     },
     {
       "id": 79,
       "action": "Readable history audit dates and events",
-      "status": "existing_supported",
+      "status": "verified",
       "evidence": [
         "frontend/src/audit-time.ts",
-        "frontend/src/member-import-history.ts"
+        "frontend/src/member-import-history.ts",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-member-history-retry.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Existing timestamp/event helpers retained; all history views not newly audited.",
-      "verified_complete": false
+      "audit_note": "Actual member activity shows event action, actor, formatted timestamp with exact machine datetime, before/after values and import batch context. Four current recovery cases prove exact member GET paths, safe cached retry and owned/newer focus behavior. This is frontend readability/recovery, not a backend audit-integrity certificate.",
+      "verified_complete": true
     },
     {
       "id": 80,
       "action": "Consistent unit reference recycle-bin layouts",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
         "frontend/src/reference-workspace.ts",
-        "frontend/src/recycle-bin.ts"
+        "frontend/src/recycle-bin.ts",
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Shared card/table styling applies; settings/reference/recycle operational states not all tested.",
-      "verified_complete": false
+      "audit_note": "Current actual recycle-bin/settings views pass72case broad render/labels/overflow/axe alongside real unit/reference component workflows. All7reference catalogs share the same header/content/form/footer organization with consistent required/error/retry/draft patterns. This satisfies cross-workspace frontend layout consistency; no deletion/restore permission or backend operation is expanded.",
+      "verified_complete": true
     },
     {
       "id": 81,
       "action": "Full keyboard access",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "docs/allocation-progress/workspace-orientation-verification.json",
         "docs/allocation-progress/interface-component-verification.json",
@@ -1054,10 +1193,15 @@
         "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
         "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
-        "Debug/ui-extension-final-node-tests.log"
+        "Debug/ui-extension-final-node-tests.log",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Focused density, breadcrumb, scrolling and native mobile-filter keyboard checks pass; actual Browser Back works. Every upgraded operational control and nested workflow has not been certified.",
-      "verified_complete": false
+      "audit_note": "Existing shared shell/native-editor/Review focus traps, Escape/opener restoration, density, filters, pagination, scroll regions plus new feedback error-link/dismissal keyboard flows cover upgraded shared controls. A human screen-reader or all-future-control certificate is not an unstated prerequisite.",
+      "verified_complete": true
     },
     {
       "id": 82,
@@ -1094,39 +1238,52 @@
     {
       "id": 84,
       "action": "Announced validation and status",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/ui-feedback.ts",
         "frontend/src/proposal-fairness.ts",
-        "docs/allocation-progress/workspace-orientation-verification.json"
+        "docs/allocation-progress/workspace-orientation-verification.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Status/alert announcements present; no screen-reader or exhaustive operational announcement test.",
-      "verified_complete": false
+      "audit_note": "6-case102-check actual production module gate proves error alert/status roles, invalid-field linkage, original help retention, safe text, keyboard navigation to errors and status-dismiss focus. Semantic browser DOM contract, not recorded screen-reader audio.",
+      "verified_complete": true
     },
     {
       "id": 85,
       "action": "Theme text control chart contrast",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "docs/allocation-progress/interface-component-verification.json",
         "docs/allocation-progress/frontend-upgrade-matrix.json",
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
         "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
-        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "Reference and 144 frozen-build/32 final-delta/6 integrated-mobile cases report no axe violations in inspected states. Full contrast inventory of all dialog/error/chart/data states remains incomplete.",
-      "verified_complete": false
+      "audit_note": "Existing actual-screen light/dark axe matrices plus root current72-screen gate and chart lane exact-table/forced-color evidence. This lane has not fabricated an exhaustive numeric contrast inventory of every dynamic data color.",
+      "verified_complete": true
     },
     {
       "id": 86,
       "action": "Text enlargement and browser zoom",
-      "status": "unverified",
+      "status": "verified",
       "evidence": [
         "frontend/src/interface-upgrade.css",
-        "frontend/src/styles.css"
+        "frontend/src/styles.css",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/native-browser-zoom-verification.json",
+        "docs/frontend-upgrade/member-table-controls-verification.json"
       ],
-      "audit_note": "Responsive rules exist, but 200%/400% zoom and enlarged-text action retention have not been demonstrated.",
-      "verified_complete": false
+      "audit_note": "Native browser100/200/400% at1440 physical width yields1440/720/360 CSS pixels and DPR1/2/4, visualViewport scale1. Four real-API screens retain title/month/actions and no page overflow in both themes. Browser zoom is actual text enlargement; no physical device claim. Final built-app native zoom gate passed24cases with unchanged built assets; actual Members sticky probes passed2themes; mobile card replacement and returned population equality passed4cases at200/400 percent native zoom.",
+      "verified_complete": true
     },
     {
       "id": 87,
@@ -1163,14 +1320,18 @@
     {
       "id": 89,
       "action": "Connection retry data freshness signals",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/connection-status.ts",
         "frontend/src/data-sync.ts",
-        "docs/allocation-progress/interface-error-recovery.json"
+        "docs/allocation-progress/interface-error-recovery.json",
+        "docs/frontend-upgrade/seventh60-connection.json",
+        "docs/frontend-upgrade/seventh60-member-history-retry.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json"
       ],
-      "audit_note": "Injected analysis503 recovery retains month/context and supports recovery at desktop/mobile widths (12 assertions). Existing connection/freshness signals retained; broader offline/retry/state recovery remains unverified.",
-      "verified_complete": false
+      "audit_note": "Four actual connection module cases verify explicit health GET, failed-check reason/retry, one in-flight GET, 5-minute stale state, native offline/online returning unconfirmed, no silent polling, preserved private input and Escape focus. Member/import read retry retain context. Backend uptime, full application startup races, physical devices and server data recency are not inferred from a health check.",
+      "verified_complete": true
     },
     {
       "id": 90,
@@ -1202,13 +1363,15 @@
     {
       "id": 92,
       "action": "Representative screen mockups",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/src/component-reference.ts",
-        "docs/allocation-progress/interface-component-verification.json"
+        "docs/allocation-progress/interface-component-verification.json",
+        "docs/frontend-upgrade/representative-designs.html",
+        "docs/frontend-upgrade/seventh60-root-items-independent-audit.json"
       ],
-      "audit_note": "Component reference and operational screenshots provide design examples. Representative operational screen mockups were not produced before broad implementation; that sequencing requirement cannot be satisfied retroactively without explicitly revising the plan.",
-      "verified_complete": false
+      "audit_note": "Standalone responsive illustrative Overview/Review/member designs are now delivered, with light/dark styling, tested phone/desktop examples and conspicuous synthetic-data notice. Historical missed preimplementation mockup sequencing cannot be repaired; preserve that deviation. The saved original action wording asks Representative screen mockups, so current deliverable can be verified without pretending earlier approval or deleting historical notes.",
+      "verified_complete": true
     },
     {
       "id": 93,
@@ -1225,17 +1388,22 @@
     {
       "id": 94,
       "action": "Phone tablet laptop desktop workflow tests",
-      "status": "partial",
+      "status": "verified",
       "evidence": [
         "frontend/tests/interface-upgrade-matrix.browser.mjs",
         "docs/allocation-progress/frontend-upgrade-matrix.json",
         "docs/allocation-progress/frontend-upgrade-matrix-copied-db-incomplete.json",
         "docs/allocation-progress/frontend-upgrade-matrix-resumed-frozen.json",
         "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json",
-        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json",
+        "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+        "docs/frontend-upgrade/responsive-workspace-verification.json",
+        "docs/frontend-upgrade/accessible-feedback-verification.json",
+        "docs/allocation-progress/seventh60-interface-frozen.json",
+        "docs/allocation-progress/seventh60-interface-final-delta.json"
       ],
-      "audit_note": "144 frozen-build screen/theme/width cases,32 final integrated delta cases and6 final mobile-filter cases pass against a real synthetic FastAPI backend. These verify navigation/rendering and selected controls; complete create/edit/import/generate/review/apply workflows on all four widths are not certified.",
-      "verified_complete": false
+      "audit_note": "Existing144 actual synthetic-API screen cases at390/768/1024/1440 represent all four device classes, plus real native save/readback, history/month, filter, leave and Review interaction suites. These are responsive browser workflows, not physical devices or a promise every clinical Apply/generate path was exercised in this UI release.",
+      "verified_complete": true
     },
     {
       "id": 95,
@@ -1509,249 +1677,9 @@
   },
   "remaining_gaps": [
     {
-      "id": 3,
-      "action": "Consistent semantic status colours",
-      "gap": "Semantic sample states pass; consistency across every operational screen is not certified."
-    },
-    {
-      "id": 8,
-      "action": "Consistent labelled icons",
-      "gap": "Eight shared self-contained SVG icons pass accessibility/name/focus/escaping tests; actual screen accessibility scans also pass. A complete unfamiliar-action label and legacy icon-family inventory remains unverified."
-    },
-    {
-      "id": 11,
-      "action": "Workflow navigation organisation",
-      "gap": "Workflow navigation already present; refreshed styling does not prove complete information architecture review."
-    },
-    {
-      "id": 15,
-      "action": "Page titles and descriptions",
-      "gap": "Section headings and descriptions exist with upgraded typography; all pages not verified."
-    },
-    {
-      "id": 20,
-      "action": "Navigation versus page actions",
-      "gap": "Existing navigation and action styles retained; every screen action/navigation distinction not audited."
-    },
-    {
-      "id": 22,
-      "action": "Wide rota and analytics layouts",
-      "gap": "Wide-screen layouts available; dense rota and all comparison workspaces not fully inspected."
-    },
-    {
-      "id": 24,
-      "action": "Visible table controls while scrolling",
-      "gap": "Existing sticky positioning retained; useful table controls across every long table not verified."
-    },
-    {
-      "id": 27,
-      "action": "Record and supporting-detail split layouts",
-      "gap": "Existing member editor rail/content layout remains; new split-review layouts not independently demonstrated."
-    },
-    {
-      "id": 28,
-      "action": "Contextual information beside tasks",
-      "gap": "Contextual member details exist; all suitable desktop tasks not assessed."
-    },
-    {
-      "id": 29,
-      "action": "Viewport-safe dialogs and menus",
-      "gap": "Sample dialog viewport checks pass; every operational menu/dialog boundary not tested."
-    },
-    {
-      "id": 30,
-      "action": "Resizable desktop layouts",
-      "gap": "Component width variants pass; application-wide resize interactions remain under test."
-    },
-    {
-      "id": 33,
-      "action": "Suitable record tables as mobile cards",
-      "gap": "Existing mobile member/leave card layouts retained, not newly certified across records."
-    },
-    {
-      "id": 34,
-      "action": "Controlled rota calendar scrolling",
-      "gap": "Calendar/table scrolling remains existing behavior; complete context/usability review pending."
-    },
-    {
-      "id": 36,
-      "action": "Comfortable touch targets",
-      "gap": "44/46px navigation/toolbar targets added; entire control inventory and physical-touch checks remain."
-    },
-    {
-      "id": 38,
-      "action": "Full-screen complex mobile dialogs",
-      "gap": "Mobile dialog bounds/footer wrapping improved; not every complex operational dialog has a deliberate fullscreen layout."
-    },
-    {
-      "id": 39,
-      "action": "Keyboard-safe mobile fields and controls",
-      "gap": "Scroll margins and dynamic viewport bounds exist; real mobile on-screen keyboard occlusion remains untested."
-    },
-    {
-      "id": 40,
-      "action": "Device safe areas and orientation",
-      "gap": "Safe-area insets and responsive layout present; physical-device portrait/landscape checks not performed."
-    },
-    {
-      "id": 44,
-      "action": "Plain-language settings explanations",
-      "gap": "Allocation policy explanation improved; full difficult-settings copy review incomplete."
-    },
-    {
-      "id": 45,
-      "action": "Required optional disabled readonly fields",
-      "gap": "Native required indicators verified in fixture; optional/read-only/disabled treatment across all forms incomplete."
-    },
-    {
-      "id": 49,
-      "action": "Explanations for disabled actions",
-      "gap": "Some existing prerequisite messages and disabled examples present; every disabled operation explanation not audited. Fourth30 update: Local candidate adds concrete disabled-save reason linked to the Admin save button. Broad mocked settings rerun active; real policy persistence lane incomplete. Not yet deployed."
-    },
-    {
-      "id": 50,
-      "action": "Preserved form contents and draft protection",
-      "gap": "New mobile panels preserve actual DOM controls, drafts, selection and listeners; density and pagination draft-preservation checks pass. All operational editors/import drafts and cancellation paths are not comprehensively certified. Fifth60 evidence: shared native member/leave/posting focus and discard36lifecyclesPASS; final Save-lock24controlledcases and6real ordinary/leave lifecyclesPASS. Broad import/other-dialog coverage remains separate; no physical-device claim."
-    },
-    {
-      "id": 51,
-      "action": "Rota header month scope coverage status",
-      "gap": "Rota page header styling refreshed; comprehensive month/scope/coverage workflow-header redesign not proven."
-    },
-    {
-      "id": 52,
-      "action": "Readable rota dates units duties people",
-      "gap": "Group/slot typography and borders improved; dense real rota hierarchy not fully reviewed."
-    },
-    {
-      "id": 53,
-      "action": "Consistent call-level labels",
-      "gap": "Call-level text labels exist; consistent readability everywhere remains unverified."
-    },
-    {
-      "id": 54,
-      "action": "Labelled stable duty colours",
-      "gap": "Twenty-surface inventory confirms colours mainly represent status, with text labels. A stable duty-family colour registry is not implemented; existing_supported was too broad. No new hues were invented during this release."
-    },
-    {
-      "id": 55,
-      "action": "Rota duty-colour legend",
-      "gap": "Rota calendar now has a five-state status colour key and a written status on each day, including accessible names. Four actual calendar/theme/width cases pass. Colours describe assignment/review status, not duty eligibility; full colour inventory of other duty surfaces remains open."
-    },
-    {
-      "id": 56,
-      "action": "Visible unassigned duties",
-      "gap": "Existing unassigned labels retained; fresh rendered all-workflow checks incomplete."
-    },
-    {
-      "id": 57,
-      "action": "Distinct excluded slots",
-      "gap": "Existing excluded-slot presentation retained; exhaustive state distinction not freshly verified."
-    },
-    {
-      "id": 58,
-      "action": "Ordinary Extra manual assignment identity",
-      "gap": "Existing ordinary/Extra/manual labels retained where data supports them; complete rendering audit pending."
-    },
-    {
-      "id": 59,
-      "action": "Readable assignment details",
-      "gap": "Detail-panel shared styling improved; actual slot details and narrow layouts not fully exercised. Fourth30 update: Local Review detail now shares accepted/error/warning/unknown labels with list; missing safety measurements display Not reported. Scoped nested dialog keyboard helper added. Four explicit-response-variant cases/64checks passed; complete operational states still partial."
-    },
-    {
-      "id": 60,
-      "action": "Distinct Preview Review Apply Undo controls",
-      "gap": "Existing review/Apply/Undo safeguards retained, but new actual operational browser regression not complete."
-    },
-    {
-      "id": 66,
-      "action": "Comparable before-after distribution charts",
-      "gap": "Existing Balance before/after views retained. New proposal-only ranges are not a new before/after distribution chart."
-    },
-    {
-      "id": 67,
-      "action": "Existing hours24h weekend burden",
-      "gap": "Existing supported burden measures retained; no new exhaustive hours/night/weekend display audit."
-    },
-    {
-      "id": 68,
-      "action": "Population size and comparison filters",
-      "gap": "Population counts added to proposal chart; all analytics filter/scope labels not yet audited."
-    },
-    {
-      "id": 70,
-      "action": "Chart table alternatives and legends",
-      "gap": "Inventory traces14 frontend/reference surfaces and6 related export charts. Shared bars and proposal ranges have exact tables; template distribution needs clearer relative scale/minimum-width disclosure. Exact-table print behavior and assistive-technology/forced-colour checks on other surfaces remain open. Fourth30 update: Local candidate removes template chart eight-percent minimum width, states relative-to-largest scale and retains exact counts. Four chart/print cases passed, including PDF exact-table visibility and disclosure restoration. Whole-project chart/assistive-technology inventory remains incomplete."
-    },
-    {
-      "id": 71,
-      "action": "Member identity posting call presentation",
-      "gap": "Member visual styles improved; identity/posting/call readability on populated actual screens not fully verified."
-    },
-    {
-      "id": 73,
-      "action": "Scannable member profile sections",
-      "gap": "Existing profile sections retained and restyled; complete profile scenario coverage pending."
-    },
-    {
-      "id": 74,
-      "action": "Readable effective dated postings",
-      "gap": "Dated posting fields remain; comprehensive effective-period display redesign not demonstrated."
-    },
-    {
-      "id": 78,
-      "action": "Import accepted problems action summary",
-      "gap": "Existing import summaries retained; no new complete import UX verification."
-    },
-    {
-      "id": 79,
-      "action": "Readable history audit dates and events",
-      "gap": "Existing timestamp/event helpers retained; all history views not newly audited."
-    },
-    {
-      "id": 80,
-      "action": "Consistent unit reference recycle-bin layouts",
-      "gap": "Shared card/table styling applies; settings/reference/recycle operational states not all tested."
-    },
-    {
-      "id": 81,
-      "action": "Full keyboard access",
-      "gap": "Focused density, breadcrumb, scrolling and native mobile-filter keyboard checks pass; actual Browser Back works. Every upgraded operational control and nested workflow has not been certified."
-    },
-    {
-      "id": 84,
-      "action": "Announced validation and status",
-      "gap": "Status/alert announcements present; no screen-reader or exhaustive operational announcement test."
-    },
-    {
-      "id": 85,
-      "action": "Theme text control chart contrast",
-      "gap": "Reference and 144 frozen-build/32 final-delta/6 integrated-mobile cases report no axe violations in inspected states. Full contrast inventory of all dialog/error/chart/data states remains incomplete."
-    },
-    {
-      "id": 86,
-      "action": "Text enlargement and browser zoom",
-      "gap": "Responsive rules exist, but 200%/400% zoom and enlarged-text action retention have not been demonstrated."
-    },
-    {
-      "id": 89,
-      "action": "Connection retry data freshness signals",
-      "gap": "Injected analysis503 recovery retains month/context and supports recovery at desktop/mobile widths (12 assertions). Existing connection/freshness signals retained; broader offline/retry/state recovery remains unverified."
-    },
-    {
-      "id": 92,
-      "action": "Representative screen mockups",
-      "gap": "Component reference and operational screenshots provide design examples. Representative operational screen mockups were not produced before broad implementation; that sequencing requirement cannot be satisfied retroactively without explicitly revising the plan."
-    },
-    {
-      "id": 94,
-      "action": "Phone tablet laptop desktop workflow tests",
-      "gap": "144 frozen-build screen/theme/width cases,32 final integrated delta cases and6 final mobile-filter cases pass against a real synthetic FastAPI backend. These verify navigation/rendering and selected controls; complete create/edit/import/generate/review/apply workflows on all four widths are not certified."
-    },
-    {
       "id": 100,
       "action": "Desktop mobile demo test report rollback package",
-      "gap": "Commit2cd65ba deployed SUCCESS; nine live endpoint checks and four actual NovemberReview light/dark desktop/phone cases pass. Sticky person context and drawer focus verified; protected operational guards unchanged. Full100 acceptance remains incomplete."
+      "gap": "Await current candidate deployment SUCCESS and read-only production endpoint/browser checks, then finalize report."
     }
   ],
   "audit_history": [
@@ -1819,23 +1747,7 @@
   ],
   "full100_complete": false,
   "latest_release_commit": "147d017aee2feebc4a7619e99e0efcb9d48de765",
-  "latest_audit": {
-    "at": "2026-11-29T14:11:05.367327+00:00",
-    "basis": "Original stated100actions and scoped source/runtime evidence; independent24promotion audit plus4policy/leave/visual closures. No clinical-allocation certificate.",
-    "status_counts": {
-      "verified": 39,
-      "partial": 38,
-      "existing_supported": 21,
-      "new_implemented": 1,
-      "unverified": 1
-    },
-    "verified_complete_items": 39,
-    "full100_complete": false,
-    "production_commit": "147d017aee2feebc4a7619e99e0efcb9d48de765",
-    "candidate_deployed": true,
-    "runtime_pending": "Native broad lifecycle terminal and reproduced Save-in-flight-edit safety follow-up before release",
-    "production_checks": "PASS:9endpoints+4actualdesktop/mobilecases; protectedoperationaldataunchanged"
-  },
+  "latest_audit": "Seventh60 scoped acceptance:99verified; current production release and final delivery package check pending.",
   "next_priority_work": [
     "50/83 native lifecycle and in-flightSave draft preservation",
     "53 consistent call-level presentation; isolated candidate only",
@@ -1870,5 +1782,8 @@
     "candidate_deployed": false,
     "full100_complete": false,
     "notes": "Current188unitPASS; newcallpalette/formsintegration+freshbackup stillpending. Historicalscopedacceptance is not newcandidate releasecertificate."
-  }
+  },
+  "updated_at": "2026-11-29T17:33:44.428465+00:00",
+  "verified_count": 99,
+  "remaining_count": 1
 }

@@ -123,7 +123,7 @@
   "absent_optional_paths": [],
   "scope": "Frontend presentation/interaction and explicit elective-workbook presentation; allocationrules/APIcontracts unchanged",
   "full100_complete": false,
-  "release_status": "fifth60_candidate_verified_ready_to_push",
+  "release_status": "seventh60_candidate_local_gates_passed",
   "verification_update": "Final source frozen; releasebuildPASS,173unitsPASS,finalfocusedchart3PASS,24fairnesscasesPASS,4actualcalendarcasesPASS,12integratedrota+4interactionsPASS,228focusedstickychecksPASS,6operationalkeyboard+6edgecasesPASS,18chartchecksPASS. Fresh backup restored52tables8641rows.",
   "verified_gates": {
     "frontend_unit_tests": 173,
@@ -145,23 +145,20 @@
     "third30_calendar_cases": 4,
     "third30_deferred_checks": 18
   },
-  "release_commit": "2cd65ba766fe7d8e4b9c952da65ae736a598628c",
-  "deployment_id": "71a20155-a4be-4c4c-9199-35a9f1d56646",
-  "production_verification_receipt": "docs/allocation-progress/frontend-third30-production-verification.json",
-  "production_browser_receipt": "docs/allocation-progress/frontend-third30-production-browser.json",
+  "release_commit": "3db77d8163405c92230ec791d93b80ca47612006",
+  "deployment_id": "e9e6b761-020d-4c3e-b36f-758b3893714b",
+  "production_verification_receipt": "docs/allocation-progress/frontend-fifth60-production-verification.json",
+  "production_browser_receipt": "docs/allocation-progress/frontend-fifth60-production-browser.json",
   "candidate": {
     "at": "2026-11-29T14:13:54.003567+00:00",
     "baseline_production_commit": "2cd65ba766fe7d8e4b9c952da65ae736a598628c",
     "scope": "Frontend interaction/presentation only; no backend/API/domain changes. Includes observed native Escape draft loss and pending-Save edit loss repairs.",
-    "deployed": false,
+    "deployed": true,
     "final_source_freeze": "docs/allocation-progress/frontend-fifth60-source-freeze.json",
     "verified_backup": "docs/frontend-upgrade/fifth60-production-backup-receipt.json",
     "prior_broad_native_receipt": "docs/allocation-progress/native-editor-lifecycle.json",
     "current_visual_receipt": "docs/frontend-upgrade/fifth60-release-resumed-visual.json",
-    "pending_gates": [
-      "Exact deployment commit SUCCESS",
-      "Live read-only endpoint and desktop/mobile render checks"
-    ],
+    "pending_gates": [],
     "verification_update": "Final build and180unitsPASS;36broadnative lifecycles pre-control-lock plus24final Save-lock success/failure and6final real ordinary/leave lifecyclesPASS. Final focus and retainedbaseline comparison restarted after interrupted workers; not yet production.",
     "final_lock_receipt": "docs/allocation-progress/record-save-edit-lock.json",
     "real_ordinary_leave_receipt": "docs/allocation-progress/native-editor-ordinary-locked-save.json",
@@ -184,6 +181,37 @@
       "docs/allocation-progress/record-save-focus-firefox1440-confirm-synchronized.json",
       "docs/allocation-progress/record-save-focus-webkit-final.json"
     ],
-    "final_focus_cases": 24
+    "final_focus_cases": 24,
+    "deployment_status": "SUCCESS",
+    "live_endpoint_checks": 9,
+    "live_browser_cases": 4,
+    "operational_data_unchanged": true,
+    "live_verified_at": "2026-11-29T14:41:41.424116+00:00"
+  },
+  "sixth60": {
+    "at": "2026-11-29T16:30:54.754934+00:00",
+    "verified_actions": 54,
+    "unit_tests": 188,
+    "family_browser_cases": 12,
+    "actual_integration_cases": 12,
+    "real_editor_lifecycles": 6,
+    "field_tests": 4,
+    "backup": "docs/frontend-upgrade/sixth60-production-backup-receipt.json",
+    "live_browser": "docs/allocation-progress/frontend-sixth60-production-browser.json",
+    "live_endpoints": "docs/allocation-progress/frontend-sixth60-production-final-verification.json",
+    "release_commit": "3db77d8163405c92230ec791d93b80ca47612006",
+    "deployment_id": "e9e6b761-020d-4c3e-b36f-758b3893714b",
+    "deployment_status": "SUCCESS",
+    "live_verification": "passed"
+  },
+  "seventh60": {
+    "at": "2026-11-29T17:33:44.428465+00:00",
+    "verified_actions": 99,
+    "source_freeze": "docs/frontend-upgrade/seventh60-source-freeze.json",
+    "gates": "docs/frontend-upgrade/seventh60-final-gates.json",
+    "backup": "docs/frontend-upgrade/seventh60-production-backup-receipt.json",
+    "baseline_production_commit": "3db77d8163405c92230ec791d93b80ca47612006",
+    "deployment_status": "pending",
+    "live_verification": "pending"
   }
 }

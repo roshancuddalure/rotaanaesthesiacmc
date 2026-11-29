@@ -1,0 +1,197 @@
+{
+  "prior_inventory_generated_at": "2026-11-29T12:21:23.734833+00:00",
+  "original_inventory_scope": "Read-only source inventory of runtime frontend graphical data surfaces and relevant related exports. No application changes. This is not a claim that every chart passed accessibility testing.",
+  "original_open_findings": [
+    "Template unit distribution needs explicit relative-scale description, decorative semantics and review of its minimum-width distortion.",
+    "Printing exact analysis-table alternatives from collapsed details is not guaranteed by current CSS; visuals hydrate beforeprint but exact table exposure was not verified.",
+    "Balance ranges, native meters and generated report charts lack new end-to-end screen-reader/forced-colors/print evidence in this audit.",
+    "No physical-device or manual assistive-technology acceptance is implied by axe/component fixtures."
+  ],
+  "runtime_families": [
+    {
+      "id": "analysis-monthly-24h",
+      "name": "Analysis overview: Monthly 24hr Load",
+      "source_refs": [
+        "frontend/src/main.ts:1955",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ]
+    },
+    {
+      "id": "analysis-day-pattern",
+      "name": "Analysis overview: Day of Week Pattern",
+      "source_refs": [
+        "frontend/src/main.ts:1969",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ]
+    },
+    {
+      "id": "analysis-people-month",
+      "name": "Analysis overview: People Active by Month",
+      "source_refs": [
+        "frontend/src/main.ts:2029",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ]
+    },
+    {
+      "id": "analysis-weekend-month",
+      "name": "Analysis weekends: Weekend 24hr Duties per Month",
+      "source_refs": [
+        "frontend/src/main.ts:2254",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ]
+    },
+    {
+      "id": "analysis-fifth-call-month",
+      "name": "Analysis fifth call: 5th Call Duties per Month",
+      "source_refs": [
+        "frontend/src/main.ts:2503",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ]
+    },
+    {
+      "id": "proposal-fairness",
+      "name": "Compute proposal call-level minimum/maximum ranges",
+      "source_refs": [
+        "frontend/src/proposal-fairness.ts:14",
+        "frontend/src/proposal-fairness.ts:31",
+        "frontend/src/proposal-fairness.ts:40",
+        "frontend/src/rota-compute.ts:352"
+      ]
+    },
+    {
+      "id": "balance-before-after",
+      "name": "Balance duties per-call-level before/after or before/now strips",
+      "source_refs": [
+        "frontend/src/balance-duties.ts:218",
+        "frontend/src/balance-duties.ts:228",
+        "frontend/src/balance-duties.ts:245",
+        "frontend/src/balance-duties.ts:362"
+      ]
+    },
+    {
+      "id": "template-unit-distribution",
+      "name": "Rota template relative slot distribution by included unit",
+      "source_refs": [
+        "frontend/src/main.ts:6553",
+        "frontend/src/main.ts:6564",
+        "frontend/src/main.ts:6949"
+      ]
+    },
+    {
+      "id": "unit-monthly-record-bar",
+      "name": "Unit postings monthly leave-record coverage bar",
+      "source_refs": [
+        "frontend/src/main.ts:4492",
+        "frontend/src/main.ts:4503",
+        "frontend/src/main.ts:4509",
+        "frontend/src/main.ts:4579"
+      ]
+    },
+    {
+      "id": "member-monthly-leave-meter",
+      "name": "Member profile approved leave coverage by month",
+      "source_refs": [
+        "frontend/src/member-leave-statistics.ts:45",
+        "frontend/src/member-leave-statistics.ts:84",
+        "frontend/src/member-leave-statistics.ts:88"
+      ]
+    },
+    {
+      "id": "leave-ot-coverage-meter",
+      "name": "Leave review OT mandatory role-band coverage",
+      "source_refs": [
+        "frontend/src/leave-impact-view.ts:55",
+        "frontend/src/leave-impact-view.ts:60",
+        "frontend/src/leave-impact-view.ts:67"
+      ]
+    },
+    {
+      "id": "generation-progress",
+      "name": "Compute generation progress indicator",
+      "source_refs": [
+        "frontend/src/rota-compute.ts:348",
+        "frontend/src/rota-compute.ts:349"
+      ]
+    },
+    {
+      "id": "conflict-progress",
+      "name": "Blocking proposal progress indicator",
+      "source_refs": [
+        "frontend/src/compute-conflict.ts:16",
+        "frontend/src/compute-conflict.ts:47"
+      ]
+    },
+    {
+      "id": "component-reference-sample",
+      "name": "Development component reference sample fairness ranges",
+      "source_refs": [
+        "frontend/src/component-reference.ts:24"
+      ]
+    }
+  ],
+  "notes": "Final terminal twelve-case actual-module gate PASS. Original scope preserved; related server reports remain outside this frontend-only change.",
+  "item_acceptance": [
+    {
+      "id": 66,
+      "action": "Comparable before-after distribution charts",
+      "implementation": "Actual same physical track width through shared subgrid; same numeric domain within each call-level card; nonzero widths proportional, equal endpoints disclosed as2px markers; exact ranges and member table retained.",
+      "required_evidence": "Terminal final workload-chart-inventory-seventh60.json12cases, including narrow-range pixel check, marker check, Before/After and Before/Now states.",
+      "recommended_status": "verified",
+      "verification": "Final terminal twelve-case gate PASS, source hashes unchanged; scope limits explicitly retained."
+    },
+    {
+      "id": 67,
+      "action": "Existing hours24h weekend burden",
+      "implementation": "Retains authoritative weekend, night/24-hour and working-hours before/after tables including later refinement values. Explicitly states absent comparisons are not zero. No new burden arithmetic or policy.",
+      "required_evidence": "Terminal final 12-case receipt: weekend 4 to 2, night 3 to 1, final hours 48 to 8 and absent-measure variant.",
+      "recommended_status": "verified",
+      "verification": "Final terminal twelve-case gate PASS, source hashes unchanged; scope limits explicitly retained."
+    },
+    {
+      "id": 68,
+      "action": "Population size and comparison filters",
+      "implementation": "Each call-level card and comparison selector reports returned membership count. Local selector consistently limits cards/memberrows/burdenrows/movegroups; summary and proposal remain global, explicitly stated.",
+      "required_evidence": "Terminal final 12-case receipt:3 members / 2 call levels,1 member filtered, no filter requests, filter retained after synthetic guarded apply.",
+      "recommended_status": "verified",
+      "verification": "Final terminal twelve-case gate PASS, source hashes unchanged; scope limits explicitly retained."
+    },
+    {
+      "id": 70,
+      "action": "Chart table alternatives and legends",
+      "implementation": "Five analysis charts exact captioned tables, written striped/solid legend; proposal exact table; Balance exact values/member table plus restored print disclosure; template proportional bars with written counts/scale; leave monthly and OT meter exact tables with named keyboard-scrollable regions. Unit record bar exact written counts and decorative track source-reviewed.",
+      "required_evidence": "Terminal final 12-case receipt plus prior proposal 24-case / 240-check and chart print 4-case / PDF receipts; inventory explicitly separates2 status indicators and1 development sample from11 runtime chart surfaces.",
+      "recommended_status": "verified",
+      "verification": "Final terminal twelve-case gate PASS, source hashes unchanged; scope limits explicitly retained."
+    }
+  ],
+  "limitations": [
+    "Synthetic browser responses test presentation, not allocation outcomes or clinical safety.",
+    "No native screen-reader or physical-device session was performed; these are not invented completion prerequisites for the original frontend action wording.",
+    "Related server-generated report charts are reference inventory outside this frontend-only change scope.",
+    "Browser fixtures render actual helper families; they do not claim every application navigation path was independently visited."
+  ],
+  "status": "passed",
+  "finished_at_utc": "2026-11-29T17:25:25.115Z",
+  "evidence": [
+    "docs/allocation-progress/workload-chart-inventory-seventh60.json",
+    "Debug/workload-chart-seventh60-unit.log",
+    "Debug/workload-chart-seventh60-tsc.log",
+    "docs/allocation-progress/review-chart-print-verification.json",
+    "docs/allocation-progress/proposal-fairness-presentation-verification.json"
+  ]
+}

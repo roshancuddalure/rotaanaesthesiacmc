@@ -1,0 +1,43 @@
+Duty Rota frontend programme - seventh60 session
+
+Interim release report, 29 November 2026. Owner authorized 60 additional active minutes, 17:04:42-18:04:42 UTC. Previous timer ledgers remain preserved. The native desktop graphical progress window tracks evidence and the active budget; a visible window is not proof that implementation workers are active. Known interruptions can be paused; unreported interruptions cannot be inferred reliably.
+
+Current acceptance: 84/100 actions verified at this handoff. The programme is not yet complete. The current candidate is local and has not been released by this report. Last known deployed and verified frontend release is 3db77d8163405c92230ec791d93b80ca47612006. Item100 remains pending the final release report, exact commit/manifest, deployment and production checks. Root will update this report after those gates.
+
+Frontend changes in this candidate
+
+1. Balance comparisons now name their population, provide a call-level display filter, retain exact member/comparison tables and explain unreported weekend/hour/night comparisons. A filter changes only the displayed population, not the proposal, totals, Apply eligibility or payload. Range marks use a common scale; a zero-width range remains a point rather than an exaggerated minimum bar. Print exposes exact comparison data and restores disclosure state afterward.
+2. Leave statistics and OT impact include exact, labelled data tables beside visual meters. Keyboard users can reach their bounded scroll regions. Missing evidence remains explicitly unknown.
+3. Responsive workspace styles correct mobile full-screen sizing, short-viewport reachability, touch controls and safe-area padding. The focused-field viewport helper and shared shell registration retain drafts while responding to available viewport space.
+4. The Members list retains count/bulk controls and sortable headers during bounded table scrolling. A small layout helper measures wrapped caption height while preserving existing controls and listeners.
+5. Representative Overview, Review and member designs are delivered in representative-designs.html. These are clearly labelled illustrations using synthetic examples. They were created after implementation and do not reconstruct earlier design approval.
+
+No backend/API or allocation-domain rule was changed by this increment. No production allocation Apply, Undo, generation, policy save, publish or operational record edit was performed by these frontend acceptance tests. A UI upgrade does not rebalance the saved November rota.
+
+Terminal verification available at this report
+
+- Actual shared chart modules:12 browser cases passed across Chromium, Firefox and WebKit, phone/desktop widths and both themes. Current chart-module hashes match the held run. Evidence: docs/allocation-progress/workload-chart-inventory-seventh60.json.
+- Current member/import/reference workflow evidence:4 populated profile cases;10 import workflows covering all5 entry components;26 draft/discard component workflows plus2 isolated helper lifecycle cases;4 member-history recovery cases;4 connection/freshness cases;14 reference catalog cases;4 Review semantic/detail cases;2 monthly scope-identity cases. These are separate scoped receipts under docs/frontend-upgrade/seventh60-*.json. Overlapping checks are not presented as distinct clinical scenarios.
+- The import tests preserve returned preview mode and scope, distinguish invalid/duplicate/ambiguous/inactive rows, block stale Apply dispatch, retain corrections after503 and require manual retry. All successful request outcomes are local fixtures; no production import was applied. Prior disposable real-API editor/policy save/readback evidence remains linked separately.
+- Review tests verify written and coloured hard/warning/accepted states, neutral unknown states, visible open slots, manual/extra/safe-auto-fill source labels, unknown safety measurements and responsive dialog focus. Scope tests distinguish returned excluded/unselected units from open duties. The API represents monthly unit exclusion; no excluded duty records were invented.
+- Members sticky controls:24 representative actual-module/CSS cases passed with100 synthetic rows, wrapped caption resizing, keyboard scrolling and retained listeners/drafts. Evidence: member-table-controls-verification.json. Final actual-app integration remains a separate gate.
+- Accessible validation/status feedback:6 cases passed with102 named checks using actual modules and accessibility DOM/focus contracts. Evidence: accessible-feedback-verification.json. This is not a human screen-reader audio certificate.
+- Actual18-view interface matrix:72 cases passed with no reported axe findings, document overflow, JavaScript errors or API errors. Source changed during this parallel run; the final frozen candidate rerun remains pending. Evidence: docs/allocation-progress/seventh60-interface-audit.json.
+- Representative designs:4 responsive light/dark cases passed; a390px light design was visually inspected by root. Evidence: representative-designs-verification.json.
+- Native browser zoom on the previous built candidate:24 cases passed at100%,200%,400% using the real Chromium extension zoom API, with browser zoom/DPR/CSS viewport cross-checks. The final built candidate rerun is running and cannot be counted complete yet. Evidence: native-browser-zoom-prior-built-pass.json and the separate current native-browser-zoom-verification.json.
+- The latest36-case responsive workspace receipt records source_changed_during_run. Its observed behavior must not be substituted for a frozen candidate certificate. Root will retain a separate terminal frozen rerun.
+
+Backup
+
+Fresh full production snapshot and isolated restore verified:52 tables,8,647 application rows; all table hashes and row counts match. The archive is stored separately under the dated/month production backup structure. The redacted receipt is seventh60-production-backup-receipt.json. Production operational data was not changed by backup verification. Backups and private records are not release assets.
+
+Remaining release gates
+
+Finish and inspect the current frozen interface/responsive/native-zoom gates, final build and unit tests, source/receipt reconciliation and remaining action acceptance. Curate the staged diff and manifest; commit/push/deploy only the reviewed frontend increment and redacted evidence. Verify exact Railway deployment commit and production endpoint/desktop/mobile checks while comparing protected operational data. Update acceptance.txt, action-tracker.json, release-manifest.json, rollback instructions and this report with terminal outcomes. Item100 and full100 completion remain pending until actual evidence supports them.
+
+Limits and retained process history
+
+Phone/tablet widths, safe insets, orientation and short viewports are browser simulations. No physical iOS/Android device or actual software-keyboard occlusion session was available. Native browser zoom is real Chromium browser zoom, separately distinguished from viewport/pinch emulation. Accessibility DOM assertions do not constitute human screen-reader evaluation. Existing mockups were produced late; the historical sequencing deviation remains recorded. First-run fixture/copy/geometry/source-change failures remain preserved and are not counted as passes. Unknown health/coverage/workload values are not interpreted as zeros or clinical safety approval.
+
+FINAL LOCAL GATES 2026-11-29T17:33:44.428465+00:00
+99/100 verified. Final build and188units pass;144page cases plus32unchanged-finalsource cases pass. Native built-app zoom24cases,2actualstickytable probes,4mobilecard probes pass; builtassets unchanged. Responsive36/306, sticky24/180,feedback6/102,charts12 across3engines pass. Only current deployment/live checks and final report closure remain.

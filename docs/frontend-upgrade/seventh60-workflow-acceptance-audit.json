@@ -1,0 +1,234 @@
+{
+  "recorded_at": "2026-11-29T17:16:02.268791+00:00",
+  "scope": "Independent frontend workflow-lane acceptance against original short action wording. No source changes, API/domain policy changes, production mutation, or full100 certificate.",
+  "source_sha256": {
+    "frontend/src/member-workspace.ts": "018b2959d27e120b9b05b348b3f319190fa5c69a9b4e4bd7c21200804e43f1a1",
+    "frontend/src/record-workspace.ts": "023401556e88d53d918b9d3c6586d5be099efa4e3599b96f226aa43b0111129e",
+    "frontend/src/form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93",
+    "frontend/src/interface-experience.ts": "c9194e2356c40bd0ae2170cb9d44f7d366933dcf1cd7e11c0aa9966326c8d295",
+    "frontend/src/workspace-load-state.ts": "cdd0e323d7e83e6e668a381bbfcc37cad4726b1193ac5de31d5f14e03eecd9c6",
+    "frontend/src/import-review-presentation.ts": "4371d8a267480de774dbe32232cdeead69c041d8803bdcc9d9b24d5c7d13f8a9",
+    "frontend/src/operational-import.ts": "a9cbf7c803917c1a466eb94430977ad87f73f9c9a8ba8e9450f56751a59da205",
+    "frontend/src/reference-workspace.ts": "91133b6913c3e7c5a493bbf19436ca06ba5ad9d1813a13974c70d0d6473a434a",
+    "frontend/src/connection-status.ts": "bb8080819c5d9aac5c5caf402565256bf2df0129a08367cdb6a41fadc2311007"
+  },
+  "recommendations": [
+    {
+      "id": 27,
+      "action": "Record and supporting-detail split layouts",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json"
+      ],
+      "assessment": "Actual member workspace has responsive supporting section rail and record content. Desktop geometry independently asserts the rail sits beside the task form; phone uses responsive section navigation. Existing functional split is delivered, with no invented requirement to redesign every editor."
+    },
+    {
+      "id": 28,
+      "action": "Contextual information beside tasks",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json"
+      ],
+      "assessment": "Profile identity and effective call/position remain above record tasks; overview explains linked duty/posting/eligibility counts and monthly overrides. Posting cards retain unit, call, dates and provenance; import scope/mode authority and per-row corrections are contextual to the task."
+    },
+    {
+      "id": 44,
+      "action": "Plain-language settings explanations",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "frontend/src/limits.ts",
+        "frontend/src/reference-workspace.ts"
+      ],
+      "assessment": "Read source explains equal versus availability-adjusted fairness, target/table/draft authority, safe save prerequisites; reference copy explains imported spellings, stable meanings, duration/24-hour relation and continuing eligibility/leave/rest checks. Policy save/reset/concurrency flows have prior 4 real-API cases plus 230 controlled checks. Root current rules/settings page integration remains release evidence, not a new domain-policy change."
+    },
+    {
+      "id": 45,
+      "action": "Required optional disabled readonly fields",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/forms-sixth-field-state-resumed-verification.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/frontend-upgrade/seventh60-profile-context.json"
+      ],
+      "assessment": "Four existing shared-field cases verify native required-label discovery, asynchronous required/read-only state and unchanged draft values in 3 engines. Native member/leave/posting editors label optional notes and support ordinary required controls; 14 reference-kind workflows prove required prevention and server-field association. Profile unavailable navigation links its visible boundary reason. Original field-state requirement is supported without requiring every arbitrary future form variant."
+    },
+    {
+      "id": 49,
+      "action": "Explanations for disabled actions",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json"
+      ],
+      "assessment": "Saved-policy prerequisites are associated with disabled Save; member Previous/Next use aria-describedby for list boundaries. Import Apply stale/invalid/match/scope prerequisites remain written and block dispatch; native record Save says review changes first. Explicit test coverage of these real operational examples satisfies the requested frontend explanatory pattern; no claim of every future disabled operation."
+    },
+    {
+      "id": 50,
+      "action": "Preserved form contents and draft protection",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-draft-discard.json",
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json"
+      ],
+      "assessment": "26 current component workflows plus 2 isolated helper lifecycles cover 8 editor/reference/import entrypoints, actual declined Close/Escape confirmations, exact CSV file contents, accepted discard cleanup, mapping refusal, direct-dialog removal and shared exit guard. Import correction/mode/file replacement authority is independently checked; prior 6 native real-save/readback lifecycles cover current member/leave/posting forms. Synthetic beforeunload tests registration/predicates, not a native browser-exit prompt."
+    },
+    {
+      "id": 71,
+      "action": "Member identity posting call presentation",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json"
+      ],
+      "assessment": "Populated canonical member header shows exact name, Registrar position and returned effective 3rd Call distinct from base 1st Call. Posting cards show monthly unit, corresponding posting call and concrete dates. Four actual-module phone/desktop light/dark cases pass; presentation only."
+    },
+    {
+      "id": 73,
+      "action": "Scannable member profile sections",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json"
+      ],
+      "assessment": "Eight labelled profile sections are rendered in a responsive section rail; overview summaries, postings, activity, roles and return navigation are exercised with populated data. Existing richer tab semantics have separate prior tests; this acceptance is for readable section organisation."
+    },
+    {
+      "id": 74,
+      "action": "Readable effective dated postings",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json"
+      ],
+      "assessment": "Actual posting cards expose unit/call headings, readable time elements/ranges, ongoing end date, current/scheduled/invalid labels and collapsed source provenance. Three contrasting date states pass in each of four cases; labels use explicit device-date context and make no eligibility inference."
+    },
+    {
+      "id": 78,
+      "action": "Import accepted problems action summary",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-import-context.json",
+        "docs/frontend-upgrade/seventh60-import-workbook-past.json"
+      ],
+      "assessment": "All five actual import entry components (member CSV, member workbook, leave, postings and past duties) expose accepted/problem row summaries, row-specific invalid/duplicate/ambiguous/inactive attention, skipped rows, returned mode/scope where applicable, stale preview warnings and Apply prerequisite reasons. Ten current native workflows at 390/1440 pass manual 503 recovery, retained corrections and blocked stale Apply dispatch. No backend import persistence or allocation claim."
+    },
+    {
+      "id": 79,
+      "action": "Readable history audit dates and events",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-profile-context.json",
+        "docs/frontend-upgrade/seventh60-member-history-retry.json"
+      ],
+      "assessment": "Actual member activity shows event action, actor, formatted timestamp with exact machine datetime, before/after values and import batch context. Four current recovery cases prove exact member GET paths, safe cached retry and owned/newer focus behavior. This is frontend readability/recovery, not a backend audit-integrity certificate."
+    },
+    {
+      "id": 80,
+      "action": "Consistent unit reference recycle-bin layouts",
+      "recommendation": "recommend_verified_when_root_recycle_bin_and_settings_gate_passes",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-reference-catalog.json",
+        "docs/frontend-upgrade/seventh60-draft-discard.json"
+      ],
+      "assessment": "Seven actual reference categories and shared unit/mapping draft workspaces pass current modal form/recovery tests. Root must add current recycle-bin/settings page render evidence before closing the combined original action."
+    },
+    {
+      "id": 89,
+      "action": "Connection retry data freshness signals",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-connection.json",
+        "docs/frontend-upgrade/seventh60-member-history-retry.json",
+        "docs/frontend-upgrade/seventh60-import-context.json"
+      ],
+      "assessment": "Four actual connection module cases verify explicit health GET, failed-check reason/retry, one in-flight GET, 5-minute stale state, native offline/online returning unconfirmed, no silent polling, preserved private input and Escape focus. Member/import read retry retain context. Backend uptime, full application startup races, physical devices and server data recency are not inferred from a health check."
+    }
+  ],
+  "receipts": {
+    "docs/frontend-upgrade/seventh60-profile-context.json": {
+      "sha256": "1aefb3a2b88b19dc9fecfe2d5783b42cd5ef2cf5524be447539ad4dd7554c4a4",
+      "cases_or_results": 4,
+      "status": "passed"
+    },
+    "docs/frontend-upgrade/seventh60-import-context.json": {
+      "sha256": "acd82cd549c8fa79435d682842c0726dcfe3b4e29d8935f76231b81f983bb2de",
+      "cases_or_results": 6,
+      "status": "terminal runner assertions passed; see log"
+    },
+    "docs/frontend-upgrade/seventh60-draft-discard.json": {
+      "sha256": "86cede6d90e09c40fac951f8a048305a31eb83688712b364f9d88dabfaf873ba",
+      "cases_or_results": 28,
+      "status": "terminal runner assertions passed; see log"
+    },
+    "docs/frontend-upgrade/seventh60-member-history-retry.json": {
+      "sha256": "65b27be87ff10e439598247c03ae7285bfe8458d19a93784c8e3a0da9a22c0a2",
+      "cases_or_results": 4,
+      "status": "terminal runner assertions passed; see log"
+    },
+    "docs/frontend-upgrade/seventh60-connection.json": {
+      "sha256": "d3cb0fb621df211df9e8546101bd2f4283a9e3dbc0cf3fb246a936a8068b44b1",
+      "cases_or_results": 4,
+      "status": "passed"
+    },
+    "docs/frontend-upgrade/seventh60-reference-catalog.json": {
+      "sha256": "1cabc7997b54ed3ec155f01f35fb9b1298ba93912557ed9e15cf1bb70f82a31e",
+      "cases_or_results": 14,
+      "status": "terminal runner assertions passed; see log"
+    },
+    "docs/allocation-progress/policy-settings-resume60-acceptance.json": {
+      "sha256": "ba861a2472f299b00f5b2fc8d3cbcefeeb7390d2ae5be31ad0687a93d3fe96f4",
+      "cases_or_results": 0,
+      "status": "passed"
+    },
+    "docs/allocation-progress/forms-sixth-field-state-resumed-verification.json": {
+      "sha256": "f112deeb669abdfb289a543e1da92cfb9e70c06573b67c9e8a42a282d39912b1",
+      "cases_or_results": 0,
+      "status": "pass"
+    },
+    "docs/allocation-progress/forms-sixth-native-editor-lifecycle-resumed-warm.json": {
+      "sha256": "2c56b192dfd2062bae42592bcbdff018ee1261cfc43d30210ed3075c51eed65a",
+      "cases_or_results": 2,
+      "status": "pass"
+    },
+    "docs/frontend-upgrade/seventh60-import-workbook-past.json": {
+      "sha256": "2bc90617e144660d2b03067394a8f78d550995ece33037a243ccb6ba068cc2db",
+      "cases_or_results": 4,
+      "status": "terminal runner assertions passed; see log"
+    }
+  },
+  "terminal_logs": [
+    "Debug/seventh60-profile-context.log",
+    "Debug/seventh60-import-context.log",
+    "Debug/seventh60-draft-discard.log",
+    "Debug/seventh60-member-history.log",
+    "Debug/seventh60-connection.log",
+    "Debug/seventh60-reference-catalog.log",
+    "Debug/seventh60-import-workbook-past.log"
+  ],
+  "preserved_failures": [
+    {
+      "log": "Debug/seventh60-import-context-missing-ot-fixture.log",
+      "reason": "Old mocked leave preview omitted mandatory OT impact evidence; app correctly rejected it. Added explicit disabled integration evidence to fixture without weakening app validation."
+    },
+    {
+      "log": "Debug/seventh60-profile-context-copy-assertion.log",
+      "reason": "Old expected source display casing did not match existing title-cased Manual Posting. Corrected expected visible copy."
+    },
+    {
+      "log": "Debug/seventh60-draft-discard-confirmation-copy-failure.log",
+      "reason": "Old expected no-changes-applied copy did not match existing conservative uncertain Apply warning. Updated copy assertion; retained all file bytes, actual confirm acceptance/dismissal and non-mutation assertions."
+    }
+  ],
+  "limitations": [
+    "Desktop Chromium with phone viewport emulation in new suites; prior field suite includes Firefox/WebKit. Physical device, software keyboard and screen reader remain separately qualified.",
+    "Interception fixtures assert UI/control behavior; successful API persistence is claimed only by explicitly linked prior disposable real-API suite.",
+    "No requirement is closed from a live dashboard or a launched worker alone."
+  ],
+  "receipt_format_note": "Root normalized JSON final newlines for clean Git whitespace; receipt byte hashes refreshed afterward. Test outcomes and source hashes unchanged."
+}

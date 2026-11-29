@@ -236,8 +236,8 @@ html[data-table-density="comfortable"] :where(.table-panel, .table-scroll) :wher
   .table-caption { align-items: flex-start; }
   .table-caption h3 { flex: 1 1 180px; }
   .table-caption__count { white-space: normal; }
-  :where(.mw-content, .person-modal-body) { padding-inline: max(16px, var(--safe-area-left)) max(16px, var(--safe-area-right)); }
-  :where(.mw-header, .person-modal-header) { padding-inline: max(16px, var(--safe-area-left)) max(16px, var(--safe-area-right)); }
+  .mw-content, .person-modal-body { padding-inline: max(16px, var(--safe-area-left)) max(16px, var(--safe-area-right)); }
+  .mw-header, .person-modal-header { padding-inline: max(16px, var(--safe-area-left)) max(16px, var(--safe-area-right)); }
   .mw-footer { gap: 8px; }
   .mw-footer > button { flex: 1 1 130px; }
   :where(.member-workspace, .member-profile-dialog, .person-modal) { max-block-size: calc(100dvh - 16px); }
@@ -290,3 +290,72 @@ html[data-table-density="comfortable"] :where(.table-panel, .table-scroll) :wher
 /* Keep the selected leave date visible after closing its detail dialog. */
 .leave-date-selected { outline: 2px solid var(--color-focus); outline-offset: -3px; }
 @media (forced-colors: active) { .leave-date-selected { outline-color: Highlight; } }
+
+/* A complex mobile workspace uses the available screen, including after a
+   viewport resize. Keep the scrollable body and its actions inside that frame. */
+@media (max-width: 768px) {
+  .modal-backdrop:has(> .person-modal) { padding: 0; }
+  :where(.member-workspace, .member-profile-dialog, .person-modal) {
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+  }
+  .person-modal {
+    min-block-size: 0;
+    block-size: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+  .person-modal-header {
+    padding-block-start: max(16px, var(--safe-area-top, env(safe-area-inset-top)));
+  }
+  .person-modal-body {
+    padding-block-end: max(16px, var(--safe-area-bottom, env(safe-area-inset-bottom)));
+  }
+  .mw-layout > form { min-block-size: 0; }
+  .mw-footer { flex-shrink: 0; }
+  :where(.mw-content, .person-modal-body) :where(input, select, textarea, button) {
+    scroll-margin-block: 24px;
+  }
+}
+@media (pointer: coarse) {
+  :is(button, [role="button"], summary, select,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"])) {
+    min-block-size: 44px;
+  }
+  .modal-close, .icon-button { min-inline-size: 44px; min-block-size: 44px; }
+}
+/* The comparison filter uses the native hidden state; card display rules must
+   not override that state or leave out-of-filter results visible. */
+.balance-workspace [hidden] { display: none !important; }
+/* Saved/proposed bars share label, track and value columns so the same count
+   occupies the same physical length in both comparison rows. */
+.balance-bars { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); }
+.balance-bars > .balance-bar { grid-column: 1 / -1; grid-template-columns: subgrid; }
+/* A long desktop member list scrolls within its own named, keyboard-focusable
+   region. Existing bulk controls and sortable headers remain visible together. */
+@media screen and (min-width: 769px) {
+  #member-list.member-list-scroll {
+    padding: 0;
+    max-block-size: min(70dvh, 700px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: calc(var(--member-caption-height, 72px) + 56px);
+  }
+  #member-list.member-list-scroll > .table-caption {
+    position: sticky;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 3;
+    background: var(--color-surface);
+    border-block-end: 1px solid var(--color-border);
+  }
+  #member-list.member-list-scroll .member-table thead th {
+    inset-block-start: var(--member-caption-height, 72px);
+    z-index: 2;
+  }
+}
+@media print {
+  #member-list.member-list-scroll { max-block-size: none; overflow: visible; }
+  #member-list.member-list-scroll :is(.table-caption, thead th) { position: static; }
+}

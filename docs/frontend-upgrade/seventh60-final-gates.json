@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-29T17:33:44.428465+00:00",
+  "status": "passed",
+  "gates": {
+    "native_zoom": {
+      "receipt": "docs/frontend-upgrade/native-browser-zoom-verification.json",
+      "status": "passed",
+      "cases": 24,
+      "sha256": "a3ca61eeadc6f6bed2182c7ea609ed161f850742a55d47143f673f0b01a86abd"
+    },
+    "responsive": {
+      "receipt": "docs/frontend-upgrade/responsive-workspace-verification.json",
+      "status": "passed",
+      "cases": 36,
+      "sha256": "47769da2d407bd32d6e7a21449ff90af3b05f738953b9ff5af871f5e957311e6"
+    },
+    "feedback": {
+      "receipt": "docs/frontend-upgrade/accessible-feedback-verification.json",
+      "status": "passed",
+      "cases": 6,
+      "sha256": "75a856efd722cad281bb4a87e0ad137cfb526856b81078bec0fe07fb9fc80b5a"
+    },
+    "sticky_controls": {
+      "receipt": "docs/frontend-upgrade/member-table-controls-verification.json",
+      "status": "passed",
+      "cases": 24,
+      "sha256": "58071947913fb59da932adb0f097e34b034d9ee12b6cd031658ddee0323f4813"
+    },
+    "charts": {
+      "receipt": "docs/allocation-progress/workload-chart-inventory-seventh60.json",
+      "status": "passed",
+      "cases": 12,
+      "sha256": "f1c7c302d40abab37eb660374c8731e823b1c7a96dea1b913e809502d5458e8c"
+    },
+    "four_viewports": {
+      "receipt": "docs/allocation-progress/seventh60-interface-frozen.json",
+      "status": "passed",
+      "cases": 144,
+      "sha256": "6dc6f0023b32b0e68f2cdbb9ab9308c4531172031fadd1770958fc5d31512704"
+    },
+    "final_delta": {
+      "receipt": "docs/allocation-progress/seventh60-interface-final-delta.json",
+      "status": "passed",
+      "cases": 32,
+      "sha256": "fe7401329857bc3f7b6314e2b90528a2138088b57867ff63e01c7720776a8276"
+    }
+  },
+  "units": {
+    "passed": 188,
+    "failed": 0,
+    "skipped": 0,
+    "log": "Debug/seventh60-final-amended-units.log"
+  },
+  "build": "passed",
+  "independent_reviews": [
+    "docs/frontend-upgrade/mobile-independent-seventh60-review.json",
+    "docs/frontend-upgrade/seventh60-curated-privacy-review.json"
+  ],
+  "production_release": "pending",
+  "limitations": [
+    "144-case run overlapped final mobile/table changes; subsequent32case gate has unchanged finalsource. Final components and built zoom independently cover those changes.",
+    "Phone/tablet viewport and safe-area simulations are not physical-device or screen-reader-audio testing.",
+    "Representative mockups delivered after implementation; historical sequencing deviation preserved."
+  ],
+  "receipt_format_note": "Root normalized JSON final newlines for clean Git whitespace; receipt byte hashes refreshed afterward. Test outcomes and source hashes unchanged."
+}

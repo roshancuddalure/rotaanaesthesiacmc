@@ -1,0 +1,207 @@
+{
+  "recorded_at": "2026-11-29T17:23:35.581722+00:00",
+  "scope": "Independent remaining root-lane original-action review. No tracker edits or app changes. Conditional release evidence is explicitly separated.",
+  "recommendations": [
+    {
+      "id": 3,
+      "action": "Consistent semantic status colours",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/review-presentation.ts",
+        "frontend/src/rota-calendar-key.ts",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "assessment": "Shared status tokens/patterns give written meanings and distinct semantic treatments. Current Review actual page/drawer uses three distinct computed text/background pairs for hard-blocked, needs-review and accepted; unknown stays neutral. Calendar has a written status key. Broad actual18-screen matrix inspects visible status labels and accessibility. This verifies the established semantic system and tested screens, not future backend codes or every arbitrary data combination."
+    },
+    {
+      "id": 8,
+      "action": "Consistent labelled icons",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/decorative-icons.ts",
+        "frontend/tests/decorative-icons.test.mjs",
+        "docs/allocation-progress/interface-component-verification.json"
+      ],
+      "assessment": "Shared self-contained decorative SVG family is aria-hidden/nonfocusable; control meanings remain in adjacent text or accessible labels. Current72 actual-view cases report no unnamed visible controls and no axe findings. Requirement does not require deleting every legacy glyph or replacing platform-native controls."
+    },
+    {
+      "id": 11,
+      "action": "Workflow navigation organisation",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/main.ts"
+      ],
+      "assessment": "Actual NAV_ITEMS separates Workflow/Admin Tools. Monthly rota tracker orders Setup?Build template?Assign members?Review?Publish, with named current route and month. All18screen routes load and current-navigation assertions pass. Broad receipt navigation_groups selector currently returns empty; source and visible current navigation support organisation, while final frozen rerun should record .nav-section-label correctly."
+    },
+    {
+      "id": 15,
+      "action": "Page titles and descriptions",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/main.ts"
+      ],
+      "assessment": "All18actual view cases include nonempty expected headings, section-help/descriptions and no unavailable/loading fallback. Headings are chosen for each task (for example Rota Rules: Who can do each duty). Original action is delivered; no requirement to rewrite every established useful sentence."
+    },
+    {
+      "id": 20,
+      "action": "Navigation versus page actions",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css"
+      ],
+      "assessment": "Shell workflow/admin navigation is grouped separately from view-specific toolbars/forms. Page controls use explicit verbs such as Preview, Save scope, Open template and Go to Publish; current-navigation state is distinct from local action button styling. All18screen navigation/control-label evidence plus direct source separation supports requested distinction; no semantic routing changes are inferred."
+    },
+    {
+      "id": 51,
+      "action": "Rota header month scope coverage status",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/main.ts"
+      ],
+      "assessment": "Generation header writes selected month, included unit count, duties, filled/open coverage and draft/published/locked prerequisites. Template toolbar names included units; Review toolbar names month and assigned/total slots. Current18view matrix plus four Review cases verifies readout. This is presented server-returned context, not an independent clinical safety certificate."
+    },
+    {
+      "id": 52,
+      "action": "Readable rota dates units duties people",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "docs/allocation-progress/rota-context-integrated-verification.json",
+        "frontend/src/rota-table-context.css"
+      ],
+      "assessment": "Rota template and Review use labelled date/unit/duty/person contexts, stable call/family labels and bounded scrolling. New Review cases assert nonempty date/unit/duty cells, exact people/source labels and phone detail bounds. Prior sticky-person/date integration supports dense layouts. This is readable frontend hierarchy, not a guarantee that returned assignments satisfy all clinical rules."
+    },
+    {
+      "id": 56,
+      "action": "Visible unassigned duties",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/rota-calendar-key.ts"
+      ],
+      "assessment": "Current Review variant with no assignments visibly says Open and keeps its warning/reason; generation calendar key explicitly describes open slots. Template slot detail says Open slot / No saved member assignment yet. Open coverage counts remain separate from completed slots."
+    },
+    {
+      "id": 57,
+      "action": "Distinct excluded slots",
+      "recommendation": "recommend_verified_with_explicit_model_limit",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/main.ts",
+        "frontend/src/services/api.ts",
+        "docs/frontend-upgrade/seventh60-scope-identity.json"
+      ],
+      "assessment": "Existing API represents exclusion as included/excluded/unselected monthly unit scope; it has no excluded flag on returned duty slots. Two current actual Setup/Review cases at390/1440 verify returned Excluded versus Not selected values, 1 excluded count and Not in this month?s rota text. Excluded rows do not say Open slot or No members posted. Review key explicitly distinguishes exclusion from an open duty. This closes truthful frontend exclusion presentation within the available data model, without inventing fake excluded duty records."
+    },
+    {
+      "id": 58,
+      "action": "Ordinary Extra manual assignment identity",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-review-semantics.json",
+        "frontend/src/main.ts"
+      ],
+      "assessment": "Actual list and details preserve and label all three returned origins: Safe auto-fill, Extra Duty Layer and Manual assignment, alongside person/call and override note. Four current variants test these exact strings. Safe auto-fill describes ordinary saved allocation origin; classification is never inferred from a person name, call level or duty-family colour."
+    },
+    {
+      "id": 59,
+      "action": "Readable assignment details",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/seventh60-review-semantics.json"
+      ],
+      "assessment": "Four current actual nested-dialog workflows on390/1440light/dark expose written status, available/eligible unknown measurements, assigned people/calls/sources/override, issues, board decisions and suggestions. Container fits phone width, Tab/reverseTab remain within dialog, Escape restores opener and background inert is released. This closes readable operational detail UI, without claiming backend classification or every candidate data case."
+    },
+    {
+      "id": 60,
+      "action": "Distinct Preview Review Apply Undo controls",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "frontend/src/main.ts",
+        "frontend/src/balance-duties.ts",
+        "frontend/src/generation-reversal-scope.ts",
+        "docs/allocation-progress/fairness-modes-revision13-asgi-undo-preview-browser.json",
+        "docs/allocation-progress/balance-review-browser.json"
+      ],
+      "assessment": "Current template/generation UI names Preview rebuilt template, Review draft, review stage, Apply balance and Undo this run separately. Undo has its own explicit confirmation and generation identity/scope. Prior isolated real ASGI preview/undo and balance review evidence supports existing guard separation; current broad render proves presentation only. Original action concerns distinct controls, not newly performing a production Apply/Undo after a styling change."
+    },
+    {
+      "id": 80,
+      "action": "Consistent unit reference recycle-bin layouts",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/allocation-progress/seventh60-interface-audit.json",
+        "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json",
+        "docs/frontend-upgrade/seventh60-reference-catalog.json"
+      ],
+      "assessment": "Current actual recycle-bin/settings views pass72case broad render/labels/overflow/axe alongside real unit/reference component workflows. All7reference catalogs share the same header/content/form/footer organization with consistent required/error/retry/draft patterns. This satisfies cross-workspace frontend layout consistency; no deletion/restore permission or backend operation is expanded."
+    },
+    {
+      "id": 92,
+      "action": "Representative screen mockups",
+      "recommendation": "recommend_verified",
+      "evidence": [
+        "docs/frontend-upgrade/representative-designs.html"
+      ],
+      "assessment": "Standalone responsive illustrative Overview/Review/member designs are now delivered, with light/dark styling, tested phone/desktop examples and conspicuous synthetic-data notice. Historical missed preimplementation mockup sequencing cannot be repaired; preserve that deviation. The saved original action wording asks Representative screen mockups, so current deliverable can be verified without pretending earlier approval or deleting historical notes."
+    },
+    {
+      "id": 100,
+      "action": "Desktop mobile demo test report rollback package",
+      "recommendation": "recommend_verified_after_final_release_report_manifest_and_checks",
+      "evidence": [
+        "docs/frontend-upgrade/release-manifest.json",
+        "docs/frontend-upgrade/ROLLBACK.txt",
+        "docs/frontend-upgrade/RELEASE_REPORT.txt",
+        "docs/allocation-progress/seventh60-interface-audit.json"
+      ],
+      "assessment": "Existing released app supports desktop/mobile demonstration and has detailed receipts, release manifest and safe code-only rollback instructions. Root must refresh the package for the final current release and terminal production checks before closing this delivery action. This action is not circularly dependent on claiming100/100; its report must honestly state actual acceptance and limits."
+    }
+  ],
+  "source_sha256": {
+    "frontend/src/main.ts": "2a96388f338ab45571ec1d8f512ac27bbe7fa0998eeb7038c764fcb235ab95ec",
+    "frontend/src/decorative-icons.ts": "7e2d11356114e96f242435a2cd7cb7bc24cdc1787142e864e1cf053f92c373d7",
+    "frontend/src/review-presentation.ts": "fb40b389ba7958b3678ed45855574b342f05e32a4391b627f627e353baed9a6d",
+    "frontend/src/rota-calendar-key.ts": "baa19fe40877fa5650b68ed65edee2d5f2481ab28cf4b4aa2a444d3b9e730d27",
+    "frontend/src/balance-duties.ts": "58148cd9c3a14c9932a2ae9fc84a878be2f91f53efe845acdda7043190b1fd4b",
+    "frontend/src/generation-reversal-scope.ts": "4f5ce7136076e2b9ab3f07f91405083a7955425f19ebc7b8cdd1e6e22108e2af"
+  },
+  "runtime_evidence": {
+    "broad_actual_matrix": {
+      "receipt": "docs/allocation-progress/seventh60-interface-audit.json",
+      "status": "passed",
+      "cases": 72,
+      "source_hashes_unchanged": false,
+      "limit": "Parallel-source increment; root final frozen rerun remains separate."
+    },
+    "review_semantics": {
+      "receipt": "docs/frontend-upgrade/seventh60-review-semantics.json",
+      "status": "passed",
+      "cases": 4,
+      "source_main_unchanged": true
+    },
+    "scope_identity": {
+      "receipt": "docs/frontend-upgrade/seventh60-scope-identity.json",
+      "status": "passed",
+      "cases": 2,
+      "source_main_unchanged": true
+    }
+  },
+  "historical_limits": [
+    "No preimplementation design approval is reconstructed.",
+    "Original short action labels are accepted within delivered/tested scope, without imposing newly invented exhaustive future-state requirements.",
+    "No production allocation Apply/Undo, policy save, data deletion or clinical-rule amendment was performed by this audit."
+  ]
+}

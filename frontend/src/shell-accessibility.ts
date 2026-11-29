@@ -19,8 +19,13 @@ const focusOverlay = (overlay: HTMLElement) => {
   }
 };
 
+import { installViewportFieldVisibility } from './viewport-field-visibility';
+import { installMemberTableControls } from './member-table-controls';
+
 /** Focus management for the legacy shell overlays; native dialogs keep their own lifecycle. */
 export function installShellOverlayAccessibility() {
+  installViewportFieldVisibility();
+  installMemberTableControls();
   let previous: HTMLElement[] = [];
   let lastOutsideFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
   let lastOpenerFocus = lastOutsideFocus;

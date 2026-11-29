@@ -1,0 +1,43 @@
+{
+  "status": "source_review_passed",
+  "reviewed_at_utc": "2026-11-29T17:28:13.795200+00:00",
+  "scope": "Independent read-only review of new mobile viewport/table helpers and CSS; no duplicate edits; this is source review, not a new browser certificate.",
+  "blocking_findings": [],
+  "findings": [
+    {
+      "area": "observer loops",
+      "assessment": "Member MutationObserver watches only childList/subtree, while measuring changes class/style attributes; no direct self-trigger. ResizeObserver updates caption-height custom property used for sticky header offset without changing caption sizing. Removed captions are unobserved."
+    },
+    {
+      "area": "focus and drafts",
+      "assessment": "Viewport resize hook coalesces window/visualViewport resize with requestAnimationFrame, inspects already-focused modal form field outside hidden/inert subtrees, and scrolls that existing field. It never selects another field or changes draft values."
+    },
+    {
+      "area": "keyboard scroll region",
+      "assessment": "Existing member-list is a section labelled by member-list-title; added tabindex permits keyboard access to its named scroll region. Existing controls/handlers remain in place."
+    },
+    {
+      "area": "print",
+      "assessment": "Print media removes member-list maxheight, overflow clipping and sticky positioning. At narrow CSS viewports the existing card representation remains the alternative; existing pagination print reset restores paginated rows/cards. No newly introduced clipping or missing-data transformation found."
+    },
+    {
+      "area": "unknown data",
+      "assessment": "Helpers measure DOM and scroll only. They do not recompute counts, availability, policy, filters, eligibility or saved values."
+    },
+    {
+      "area": "initialization",
+      "assessment": "Shell installer is invoked once by main.ts. New helpers create global lifetime observers/listeners appropriate to that initialization. ResizeObserver is required; no unsupported old-browser fallback claim is made."
+    }
+  ],
+  "coordination": "Feedback sent to mobile_accessibility_seventh. Owner reports desktop panel padding offset fixed and actual sticky/browser proof running separately.",
+  "limitations": [
+    "No native screen-reader or physical-device session performed.",
+    "Active owner browser receipts and root release gates provide runtime evidence; this independent source audit does not replace them."
+  ],
+  "source_sha256": {
+    "frontend/src/member-table-controls.ts": "a16f68c9f1b9fd2256f6739e6b4e2f871d2d562b645e2c9a3901926799a72488",
+    "frontend/src/viewport-field-visibility.ts": "56a2ae6d1b9e74dc694f144609de473aab8429c493cf17a7280db38a867d3169",
+    "frontend/src/shell-accessibility.ts": "7735d241310cbfb74be295d42b70a3bea0777bedf42b937090c8ee61c5797da8",
+    "frontend/src/interface-upgrade.css": "c550aec13b0c279d360c99681de19d98f2c4404ae5e7324505e7ebf3a3ddc736"
+  }
+}

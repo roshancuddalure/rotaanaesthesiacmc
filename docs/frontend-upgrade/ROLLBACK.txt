@@ -10,3 +10,7 @@ worktree or production database to undo UI styling.
 A baseline frontend source archive is retained locally in ignored Debug.
 Verified production database archive is separate under backups/production.
 Restoring the database is not required for reverting presentation code.
+
+Fifth60 frontend increment:147d017aee2feebc4a7619e99e0efcb9d48de765. Prior known production release2cd65ba766fe7d8e4b9c952da65ae736a598628c. Revert147d017 in an isolated reviewed branch/worktree to undo this increment; no database restoration/migration is required for these frontend changes. Preserve unrelated newer commits.
+
+Seventh60 candidate: presentation/focus/table/chart-only increment. Prior verified source release3db77d8163405c92230ec791d93b80ca47612006. Revert the seventh60 code commit in an isolated branch and rerun build/tests before redeploying; preserve later unrelated work. No database restore or migration is required. Full verified production snapshot52tables8647rows is retained separately; publicreceipt seventh60-production-backup-receipt.json.

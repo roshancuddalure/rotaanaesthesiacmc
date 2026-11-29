@@ -1,0 +1,38 @@
+{
+  "scope": "Read-only lexical check of current seventh60 test/receipt candidates; never a complete secret/PII guarantee. No file staging or mutation performed.",
+  "candidate_paths": [
+    "docs/frontend-upgrade/seventh60-connection.json",
+    "docs/frontend-upgrade/seventh60-draft-discard.json",
+    "docs/frontend-upgrade/seventh60-import-context.json",
+    "docs/frontend-upgrade/seventh60-import-workbook-past.json",
+    "docs/frontend-upgrade/seventh60-member-history-retry.json",
+    "docs/frontend-upgrade/seventh60-mobile-accessibility-audit.json",
+    "docs/frontend-upgrade/seventh60-production-backup-receipt.json",
+    "docs/frontend-upgrade/seventh60-profile-context.json",
+    "docs/frontend-upgrade/seventh60-reference-catalog.json",
+    "docs/frontend-upgrade/seventh60-review-semantics.json",
+    "docs/frontend-upgrade/seventh60-root-items-independent-audit.json",
+    "docs/frontend-upgrade/seventh60-scope-identity.json",
+    "docs/frontend-upgrade/seventh60-workflow-acceptance-audit.json",
+    "frontend/tests/frontend-seventh60-connection.browser.mjs",
+    "frontend/tests/frontend-seventh60-draft-discard.browser.mjs",
+    "frontend/tests/frontend-seventh60-import-context.browser.mjs",
+    "frontend/tests/frontend-seventh60-import-workbook-past.browser.mjs",
+    "frontend/tests/frontend-seventh60-member-history.browser.mjs",
+    "frontend/tests/frontend-seventh60-profile-context.browser.mjs",
+    "frontend/tests/frontend-seventh60-reference-catalog.browser.mjs",
+    "frontend/tests/frontend-seventh60-review-semantics.browser.mjs",
+    "frontend/tests/frontend-seventh60-scope-identity.browser.mjs"
+  ],
+  "candidate_count": 22,
+  "credential_or_data_findings": [],
+  "safe_test_context": "Tests use explicitly synthetic fixtures and locally intercepted requests. Known synthetic fixture login values are test-only, not production credentials.",
+  "excluded_paths": [
+    "backups/production/**",
+    "Debug/**",
+    "Review/**",
+    "private workbooks and archives",
+    "unrelated existing dirty work"
+  ],
+  "recommendation": "Stage explicit owned code, browser tests and redacted receipt/report paths only. Inspect cached diff before committing. Do not use git add -A or add ignored outputs."
+}

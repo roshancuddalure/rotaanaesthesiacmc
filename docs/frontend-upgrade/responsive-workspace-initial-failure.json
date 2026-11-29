@@ -1,0 +1,74 @@
+{
+  "started_at": "2026-11-29T17:09:07.517Z",
+  "status": "failed",
+  "scope": "Actual shared production CSS with representative mobile workspace, person dialog and long data table markup. Three engines; responsive portrait/landscape/short viewport simulation and injected safe-area variables. Not physical device, actual virtual keyboard, native zoom or full operational workflow certification.",
+  "source_hashes": {
+    "frontend/src/styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "frontend/src/premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "frontend/src/interface-upgrade.css": "1c4eb6cbf987c929444217c53cb846181b487e5e023dbd26e95d5d5552d38bca",
+    "frontend/src/mobile-filter-panel.css": "36c081ee1ef4a16623d2d7c42070b7ad7ad643245b758dd74e00fcba49dc6318",
+    "frontend/src/ot-calendar.css": "0f5500352d03a7d3fb93a33d3738abd29d1e22920adb2017c5fecd8f590b414a",
+    "frontend/src/rota-table-context.css": "6e831eabb0ceb0a58298589256eb9b5da3104989da581da2f79489d066773548"
+  },
+  "cases": [
+    {
+      "browser": "chromium",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "geometry": {
+        "dialog": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "right": 390,
+          "bottom": 844
+        },
+        "footer": {
+          "top": 777,
+          "bottom": 844
+        },
+        "width": 390,
+        "height": 844,
+        "overflow": false,
+        "coarse": true
+      },
+      "checks": 9,
+      "status": "passed"
+    },
+    {
+      "browser": "chromium",
+      "theme": "light",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "geometry": {
+        "dialog": {
+          "x": 24,
+          "y": 82,
+          "width": 720,
+          "height": 860,
+          "right": 744,
+          "bottom": 942
+        },
+        "footer": {
+          "top": 872,
+          "bottom": 941
+        },
+        "width": 768,
+        "height": 1024,
+        "overflow": false,
+        "coarse": true
+      },
+      "checks": 9,
+      "status": "passed"
+    }
+  ],
+  "api_requests": 0,
+  "error": "AssertionError [ERR_ASSERTION]: focused final field scrolls into available viewport\n    at file:///D:/Coding/Duty%20Rota%20software/frontend/tests/responsive-workspace.browser.mjs:42:11",
+  "finished_at": "2026-11-29T17:09:18.349Z"
+}

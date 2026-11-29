@@ -215,13 +215,13 @@ function aboutHtml(folded = false): string {
 }
 
 /** Before → after strip for one call level, with a shared scale and the goal band. */
-function levelCard(level: BalanceLevel, done: boolean): string {
+function levelCard(level: BalanceLevel, done: boolean, population: number): string {
   const goal = goalBounds(level.goal_range);
   const lo = Math.max(0, Math.min(level.before.min, level.after.min, goal?.[0] ?? Infinity) - 1);
   const hi = Math.max(level.before.max, level.after.max, goal?.[1] ?? 0) + 1;
   const span = Math.max(1, hi - lo);
   const pos = (v: number) => `${((v - lo) / span * 100).toFixed(2)}%`;
-  const width = (a: number, b: number) => `max(10px, ${((b - a) / span * 100).toFixed(2)}%)`;
+  const width = (a: number, b: number) => a === b ? "2px" : `${((b - a) / span * 100).toFixed(2)}%`;
   const band = goal ? `<span class="balance-bar__goal" style="left:${pos(goal[0])};width:${width(goal[0], goal[1])}"></span>` : "";
   const beforeOk = level.ok_before ?? (level.allowed_gap === undefined ? null : level.before.gap <= level.allowed_gap);
   const row = (label: string, r: BalanceRange, tone: string) => `<div class="balance-bar">
@@ -242,9 +242,9 @@ function levelCard(level: BalanceLevel, done: boolean): string {
   return `<li class="balance-level${ok ? " is-ok" : " is-uneven"}" data-balance-level="${esc(level.call_level)}">
     <div class="balance-level__head"><h4>${esc(levelName(level))}</h4>
       <span class="balance-badge balance-badge--${ok ? "ok" : "warn"}">${ok ? (done ? "Balanced" : "Balanced after") : "Still uneven"}</span></div>
-    <p class="balance-level__goal">Fair share <strong>${esc(goalText(level.goal_range) || "—")}</strong> duties each${level.allowed_gap !== undefined ? ` · allowed gap ${esc(level.allowed_gap)}` : ""}</p>
-    ${row("Before", level.before, beforeOk === false ? "warn" : "muted")}
-    ${row(done ? "Now" : "After", level.after, ok ? "ok" : "warn")}
+    <p class="balance-level__goal">${esc(plural(population, "member"))} in this report. Fair share <strong>${esc(goalText(level.goal_range) || "Not recorded")}</strong> duties each${level.allowed_gap !== undefined ? ` · allowed gap ${esc(level.allowed_gap)}` : ""}</p>
+    <div class="balance-bars">${row("Before", level.before, beforeOk === false ? "warn" : "muted")}
+    ${row(done ? "Now" : "After", level.after, ok ? "ok" : "warn")}</div>
     ${level.allocation_mode === 'availability' ? `<p class="balance-level__goal">Availability-adjusted deviation gap: ${esc(level.adjusted_gap_before ?? 'Not recorded')} before; ${esc(level.adjusted_gap_after ?? 'Not recorded')} ${done ? 'now' : 'after'}. The allowed gap applies to this measure; the bars show raw totals.</p>` : ''}
     ${availabilityNote}
     <p class="visually-hidden">${esc(`${levelName(level)}: before ${rangeText(level.before)}, gap ${level.before.gap}; ${done ? "now" : "after"} ${rangeText(level.after)}, gap ${level.after.gap}. Fair share ${goalText(level.goal_range) || "not given"}.`)}</p>
@@ -313,7 +313,7 @@ function membersHtml(members: BalanceMember[], levels: BalanceLevel[], month: st
   const rows = sorted.map(m => {
     const delta = m.after - m.before;
     const off = Math.abs(m.after - m.goal);
-    return `<tr data-balance-member="${esc(m.person_id)}"${delta ? ' class="is-changed"' : ""}>
+    return `<tr data-balance-member="${esc(m.person_id)}" data-balance-comparison-level="${esc(m.call_level)}"${delta ? ' class="is-changed"' : ""}>
       <th scope="row" data-label="Member">${esc(m.name)}</th>
       <td data-label="Call level">${esc(labelOf.get(m.call_level) || callLevelText(m.call_level))}</td>
       <td data-label="Unit">${m.unit ? esc(m.unit) : '<span class="hint">No posting</span>'}</td>
@@ -324,8 +324,8 @@ function membersHtml(members: BalanceMember[], levels: BalanceLevel[], month: st
   }).join("");
   return `<details class="balance-members" data-balance-members>
     <summary><span>Every member's share</span> <span class="balance-moves__meta">${esc(plural(members.length, "member"))} · ${esc(`${changed} changed`)}</span></summary>
-    <div class="table-scroll"><table class="balance-table">
-      <caption>Duties per member, ${esc(formatMonth(month))}. ${mode === 'equal_counts' ? 'Equal duty count targets within each call level.' : 'Fair share is pro-rata to the days each member is available.'}</caption>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Duty comparison table"><table class="balance-table">
+      <caption>Duties per member, ${esc(formatMonth(month))}. ${mode === 'equal_counts' ? 'Equal duty count targets within each call level.' : mode === 'availability' ? 'Fair share is pro-rata to the days each member is available.' : 'Fairness approach not recorded in this report.'}</caption>
       <thead><tr><th scope="col">Member</th><th scope="col">Call level</th><th scope="col">Unit</th><th scope="col" class="is-num">Before</th>
         <th scope="col" class="is-num">${done ? "Now" : "After"}</th>${withExtra ? `<th scope="col" class="is-num">Extra duties ${done ? "before → now" : "before → after"}</th>` : ""}<th scope="col" class="is-num">Fair share</th><th scope="col" class="is-num">Days available</th></tr></thead>
       <tbody>${rows}</tbody></table></div></details>`;
@@ -361,35 +361,39 @@ function reportHtml(source: BalancePreview, month: string, done: boolean): strin
     ${source.summary.individual_limit_repair?.repaired ? `<p class="extra-duty-notice" data-individual-limit-repair><strong>Individual duty limits ${done ? "repaired" : "will be repaired"} for ${esc(source.summary.individual_limit_repair.affected_members)} member(s).</strong> ${esc(source.summary.individual_limit_repair.reassigned)} duty change(s) ${done ? "made" : "proposed"}. Saved limits and recorded exceptions stay in force. Undo cannot restore an unapproved limit breach.</p>` : ""}
     <section class="balance-levels-section" aria-labelledby="balance-levels-title">
       <h3 id="balance-levels-title">${done ? "Before and now" : "Before and after"}, per call level</h3>
-      <ul class="balance-levels">${levels.map(l => levelCard(l, done)).join("")}</ul>
+      <label>Compare call level <select data-balance-comparison-filter><option value="">All call levels</option>${levels.map(l => `<option value="${esc(l.call_level)}">${esc(levelName(l))}</option>`).join("")}</select></label>
+      <p data-balance-comparison-population role="status">${esc(plural(source.members.length, "member"))} in this report across ${levels.length} call levels.</p>
+      <p>Compare members within the same call level. Counts describe the returned report, not a census of everyone eligible. Before and ${done ? "now" : "after"} use the same scale within each card; scales may differ between call levels. Equal endpoints use a small marker; other ranges are proportional. Filtering changes only this view, not the proposal or its summary.</p>
+      <ul class="balance-levels">${levels.map(l => levelCard(l, done, source.members.filter(m => m.call_level === l.call_level).length)).join("")}</ul>
       <p class="balance-legend" aria-hidden="true"><span class="balance-legend__goal"></span>Fair-share band <span class="balance-legend__range"></span>Lowest to highest member</p></section>
     ${weekends ? `<section class="balance-levels-section" data-weekend-refinement aria-labelledby="balance-weekend-title">
       <h3 id="balance-weekend-title">Weekend duties</h3>
       <p>${esc(weekends.swaps)} weekend exchange(s) ${done ? "made" : "proposed"}. These exchanges preserve each person's duty total, recorded hours and extra-duty credits. The table includes any further improvement from joint night balancing.</p>
-      <div class="table-scroll"><table class="balance-table"><caption>Weekend-duty count gaps within each call level</caption>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Duty comparison table"><table class="balance-table"><caption>Weekend-duty count gaps within each call level</caption>
       <thead><tr><th scope="col">Call level</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th></tr></thead>
-      <tbody>${weekends.levels.map(level => `<tr><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.weekend.gap ?? level.after_gap)}</td></tr>`).join("")}</tbody></table></div>
+      <tbody>${weekends.levels.map(level => `<tr data-balance-comparison-level="${esc(level.call_level)}"><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.weekend.gap ?? level.after_gap)}</td></tr>`).join("")}</tbody></table></div>
       <p>The search is bounded. Remaining gaps need review; this is not proof that a better allocation is impossible.</p></section>` : ""}
     ${joint?.levels.length ? `<section class="balance-levels-section" data-joint-night-refinement aria-labelledby="balance-joint-night-title">
       <h3 id="balance-joint-night-title">Further night-duty balancing</h3>
       <p>${esc(joint.changed_rows ?? 0)} duty change(s) ${done ? "made" : "proposed"} in ${esc(joint.accepted_levels ?? 0)} call-level group(s). Individual totals may change. Call-level duty equality, working-hours balance, weekend balance and extra-duty credits do not worsen.</p>
       <p>Each proposed batch must pass the dated eligibility, leave, rest, staffing and individual-limit checks. The search is bounded; an unfinished search does not prove that improvement is impossible.</p>
-      <ul>${joint.levels.map(row => `<li>${esc(levelName(row))}: ${row.accepted && row.before && row.after ? `night gap ${esc(row.before.night.gap)} to ${esc(row.after.night.gap)}` : "No further safe change found within the search limits."}</li>`).join("")}</ul>
+      <ul>${joint.levels.map(row => `<li data-balance-comparison-level="${esc(row.call_level)}">${esc(levelName(row))}: ${row.accepted && row.before && row.after ? `night gap ${esc(row.before.night.gap)} to ${esc(row.after.night.gap)}` : "No further safe change found within the search limits."}</li>`).join("")}</ul>
     </section>` : ""}
     ${nights ? `<section class="balance-levels-section" data-night-refinement aria-labelledby="balance-night-title">
       <h3 id="balance-night-title">Night and 24-hour duties</h3>
       <p>${esc(nights.swaps)} count-preserving night-duty exchange(s) ${done ? "made" : "proposed"}. These exchanges preserve individual duty totals, weekend totals and extra-duty credits. The table includes any further improvement from joint night balancing.</p>
-      <div class="table-scroll"><table class="balance-table"><caption>Night-duty gaps within each call level</caption>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Duty comparison table"><table class="balance-table"><caption>Night-duty gaps within each call level</caption>
       <thead><tr><th scope="col">Call level</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th></tr></thead>
-      <tbody>${nights.levels.map(level => `<tr><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_night_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.night.gap ?? level.after_night_gap)}</td></tr>`).join("")}</tbody></table></div>
+      <tbody>${nights.levels.map(level => `<tr data-balance-comparison-level="${esc(level.call_level)}"><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_night_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.night.gap ?? level.after_night_gap)}</td></tr>`).join("")}</tbody></table></div>
       <p>The search is bounded. Remaining differences need review; a better allocation may still be possible.</p></section>` : ""}
     ${hours ? `<section class="balance-levels-section" data-hours-refinement aria-labelledby="balance-hours-title">
       <h3 id="balance-hours-title">Working hours</h3>
       <p>${esc(hours.swaps)} working-hours exchange(s) ${done ? "made" : "proposed"}. These exchanges preserve each person's duty total, weekend total and extra-duty credits. The table includes any further hours improvement from the night-duty exchanges.</p>
-      <div class="table-scroll"><table class="balance-table"><caption>Working-hours gaps within each call level</caption>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Duty comparison table"><table class="balance-table"><caption>Working-hours gaps within each call level</caption>
       <thead><tr><th scope="col">Call level</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th></tr></thead>
-      <tbody>${hours.levels.map(level => `<tr><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_hour_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.minutes ? finalJoint(level.call_level)!.minutes.gap / 60 : nights?.levels.find(row => row.call_level === level.call_level)?.after_hour_gap ?? level.after_hour_gap)}</td></tr>`).join("")}</tbody></table></div>
+      <tbody>${hours.levels.map(level => `<tr data-balance-comparison-level="${esc(level.call_level)}"><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_hour_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.minutes ? finalJoint(level.call_level)!.minutes.gap / 60 : nights?.levels.find(row => row.call_level === level.call_level)?.after_hour_gap ?? level.after_hour_gap)}</td></tr>`).join("")}</tbody></table></div>
       <p>Each exchange must pass the safety checks. The search is bounded; remaining differences need review.</p></section>` : ""}
+    ${!weekends || !hours || !nights ? `<p data-balance-burden-coverage>Not recorded in this report: ${[!weekends ? "weekend-duty comparison" : "", !hours ? "working-hours comparison" : "", !nights ? "night and 24-hour-duty comparison" : ""].filter(Boolean).join(", ")}. Missing comparisons do not mean zero burden.</p>` : ""}
     ${movesHtml(source.moves, source.members, levels, done)}
     ${membersHtml(source.members, levels, month, done, source.summary.allocation_mode)}`;
 }
@@ -410,6 +414,16 @@ function balancedLevelsHtml(status: BalanceStatus | null): string {
 export async function openBalanceDuties(month: string, onApplied: () => void): Promise<void> {
   const dialog = workspaceDialog("Balance duties", "compute-workspace extra-duty-workspace balance-workspace");
   const lifetime = new AbortController();
+  let comparisonLevel = "";
+  const printDetails = new Map<HTMLDetailsElement, boolean>();
+  const beforePrint = () => dialog.querySelectorAll<HTMLDetailsElement>("details.balance-members").forEach(details => {
+    if (!printDetails.has(details)) printDetails.set(details, details.open);
+    details.open = true;
+  });
+  const afterPrint = () => { for (const [details, open] of printDetails) if (details.isConnected) details.open = open; printDetails.clear(); };
+  window.addEventListener("beforeprint", beforePrint);
+  window.addEventListener("afterprint", afterPrint);
+  dialog.addEventListener("close", () => { window.removeEventListener("beforeprint", beforePrint); window.removeEventListener("afterprint", afterPrint); printDetails.clear(); }, {once:true});
   let closed = false;
   let busy: "" | "load" | "apply" | "undo-check" | "undo" = "";
   let status: BalanceStatus | null = null;
@@ -491,10 +505,28 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
 
   function render(focus?: string) {
     if (closed) return;
-    dialog.innerHTML = `<header class="mw-header"><div><h2>Balance duties</h2><p>${esc(formatMonth(month))} · Equal duties within each call level.${applied ? "" : " Nothing is saved until you apply."}</p></div>
+    dialog.innerHTML = `<header class="mw-header"><div><h2>Balance duties</h2><p>${esc(formatMonth(month))} · Compare duties within each call level.${applied ? "" : " Nothing is saved until you apply."}</p></div>
       <button type="button" data-close aria-label="Close balance duties" ${busy === "apply" || busy === "undo" ? "disabled" : ""}>Close</button></header>
       <div class="mw-content extra-duty-content balance-content" tabindex="0" role="region" aria-label="Balance report">${content()}</div>
       <footer class="mw-footer extra-duty-footer balance-footer">${footer()}</footer>`;
+    const filter = dialog.querySelector<HTMLSelectElement>("[data-balance-comparison-filter]");
+    if (filter) {
+      if (![...filter.options].some(option => option.value === comparisonLevel)) comparisonLevel = "";
+      filter.value = comparisonLevel;
+      const update = () => {
+        comparisonLevel = filter.value;
+        dialog.querySelectorAll<HTMLElement>("[data-balance-level], [data-balance-comparison-level], [data-balance-group]").forEach(row => {
+          const level = row.dataset.balanceLevel ?? row.dataset.balanceComparisonLevel ?? row.dataset.balanceGroup;
+          row.hidden = !!comparisonLevel && level !== comparisonLevel;
+        });
+        const source = applied ?? preview;
+        const members = source?.members.filter(member => !comparisonLevel || member.call_level === comparisonLevel) ?? [];
+        const population = dialog.querySelector<HTMLElement>("[data-balance-comparison-population]");
+        if (population) population.textContent = `${plural(members.length, "member")} shown in this report${comparisonLevel ? `: ${filter.selectedOptions[0].textContent}` : ` across ${source?.levels.length ?? 0} call levels`}. Proposal and summary unchanged.`;
+      };
+      filter.addEventListener("change", update);
+      update();
+    }
     const target = focus ? dialog.querySelector<HTMLElement>(focus) : null;
     const start = dialog.querySelector<HTMLElement>("[data-balance-notice]") ?? dialog.querySelector<HTMLElement>(".mw-content");
     (target ?? start)?.focus({ preventScroll: true });
