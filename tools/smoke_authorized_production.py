@@ -1,5 +1,6 @@
 """Authenticated HTTPS smoke check; no Apply, generation, publish or policy writes."""
 from datetime import datetime, timezone
+import argparse
 import hashlib
 import json
 import ssl
@@ -21,7 +22,10 @@ TLS = ssl.create_default_context(cafile=certifi.where())
 
 
 def main():
-    output = ROOT/'docs/allocation-progress/production-authorized-https-smoke.json'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--receipt', type=Path, default=ROOT/'docs/allocation-progress/production-authorized-https-smoke.json')
+    args = parser.parse_args()
+    output = args.receipt
     assert not output.exists()
     variables = json.loads(sys.stdin.read())
     engine = create_engine(variables['DATABASE_PUBLIC_URL'].replace('postgresql://','postgresql+psycopg://',1),

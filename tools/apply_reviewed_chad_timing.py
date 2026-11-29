@@ -19,6 +19,7 @@ from app.services.rota_rules import read_phase_one_rules
 from app.services.rota_rules_admin import rules_revision
 from app.services.scheduling_inputs import lock_inputs
 from app.services.scheduling_snapshot import capture
+from production_backup_checkpoint import verified_manifest
 
 
 def sha(value):
@@ -101,9 +102,7 @@ def main():
                 # The production write requires a completed full restore-verified backup.
                 common = ROOT/'.git/production-backup-checkpoint.json'
                 checkpoint = json.loads(common.read_text())
-                manifest = json.loads((Path(checkpoint['backup'])/'manifest.json').read_text())
-                assert manifest['status'] == 'backup_verified'
-                assert manifest['restore_verified']['all_table_hashes_match']
+                verified_manifest(checkpoint['backup'], checkpoint['manifest_sha256'])
                 db.commit()
                 result['status'] = 'committed'
             else:

@@ -22,3 +22,8 @@ due backup failure. Other clones need the same hook installation.
 Deployment/testing permission does not authorize clearing the database or
 silently generating, publishing or replacing the institute rota. Use read-only
 checks first and reviewed, attributable repair workflows when writes are needed.
+
+The checkpoint rechecks retained manifest and archive checksums and exact-content
+restore evidence even when fewer than 50 commits have elapsed. Divergent or merged
+side-branch checkpoints require a new verified backup; failed checks never advance
+the trusted checkpoint. Hook installation preflights both hooks before writing.
