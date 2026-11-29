@@ -1,0 +1,39 @@
+{
+  "scope": "Frontend programme package4: saved/draft allocation policy presentation. Not a full100-item certificate.",
+  "status": "verification pending",
+  "changes": [
+    "Target explanation now follows the policy returned with target rows, rather than the unsaved selector.",
+    "Saved form version, target response approach and unsaved selection have separate visible identities.",
+    "A refreshed table with a different policy explicitly retains the form snapshot and edits.",
+    "Disabled Save limits explains its prerequisite; Confirm and save describes its existing live prerequisite status."
+  ],
+  "unchanged": [
+    "Backend and API contracts",
+    "Settings payload and base-version concurrency protection",
+    "Clinical allocation/safety policy meaning",
+    "Authorization, existing save/reset/confirm/restore logic"
+  ],
+  "evidence_pending": [
+    "docs/allocation-progress/policy-settings-lifecycle.json",
+    "Debug/fourth30-policy-full-mocked-frozen.log"
+  ],
+  "retained_failures": [
+    "docs/allocation-progress/policy-settings-lifecycle-failed-harness-guard.json",
+    "docs/allocation-progress/policy-settings-lifecycle-failed-hmr-context.json",
+    "Debug/fourth30-policy-full-mocked-failed-copy-contract.log",
+    "Debug/fourth30-policy-full-mocked-final.log"
+  ],
+  "limitations": [
+    "No physical-device, real screen-reader or production-write testing.",
+    "Actual proposal generation/Apply is outside this settings helper certificate.",
+    "The initial borrowed read-only harness blocked its own synthetic settings writes; that setup error was fixed without changing an application assertion.",
+    "A separate run completed one real save/readback but failed at axe after a concurrent source reload; the failure remains retained.",
+    "An existing mocked target-empty test matched loading copy prematurely; readiness now waits explicitly for the intended empty-state message."
+  ],
+  "source_hashes": {
+    "frontend/src/limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "frontend/tests/limits.browser.mjs": "09ff1e6da9b1e45cecca4297907ac4b974193fec6bb93ca3958c55cfd1d51279",
+    "frontend/tests/policy-settings-lifecycle.browser.mjs": "ecbcf2b6add3eafed1504a2cd6769971a50595f469d573480b8c040875c6aac7"
+  },
+  "full100_complete": false
+}

@@ -273,6 +273,20 @@ html[data-table-density="comfortable"] :where(.table-panel, .table-scroll) :wher
 .rota-calendar-key li { display: inline-flex; align-items: center; gap: 7px; }
 .rota-calendar-key__swatch { flex: 0 0 16px; inline-size: 16px; block-size: 16px; border: 2px solid var(--color-border); border-radius: 4px; }
 .rota-day-card .rota-day-state { font-weight: 650; }
+.review-status-key { margin-block-start: 14px; color: var(--color-text-secondary); }
+.review-status-key p { margin-block: 0 8px; }
+.review-status-key ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 20px; margin: 0; padding: 0; list-style: none; }
+.review-status-key li { line-height: 1.6; }
+@media print {
+  .analysis-chart .chart-data { display: block !important; }
+  .analysis-chart .chart-data > :not(summary) { display: block !important; }
+  .analysis-chart .chart-data summary { display: none !important; }
+  .analysis-chart .chart-data__scroll { overflow: visible; }
+}
 @media (forced-colors: active) {
   .rota-calendar-key__swatch { border-color: CanvasText; }
 }
+
+/* Keep the selected leave date visible after closing its detail dialog. */
+.leave-date-selected { outline: 2px solid var(--color-focus); outline-offset: -3px; }
+@media (forced-colors: active) { .leave-date-selected { outline-color: Highlight; } }

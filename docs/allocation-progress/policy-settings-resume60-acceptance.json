@@ -1,0 +1,63 @@
+{
+  "status": "passed",
+  "recorded_at": "2026-11-29T13:54:48.211341+00:00",
+  "scope": "Frontend policy settings lifecycle; no production settings writes",
+  "real_api": {
+    "receipt": "docs/allocation-progress/policy-settings-lifecycle-resume60.json",
+    "status": "passed",
+    "cases": 4,
+    "isolated_saves": 4,
+    "api_response_mocks": 0,
+    "completed_at": "2026-11-29T13:49:56.418Z",
+    "source_unchanged_during_run": true,
+    "limitations": [
+      "Chromium390/1440 emulation; no physical-device or screen-reader certificate",
+      "Real isolated settings writes only; proposal generation and failed-save injection verified separately"
+    ]
+  },
+  "mocked_errors_and_concurrency": {
+    "status": "passed",
+    "exit_code": 0,
+    "checks": 230,
+    "log": "Debug/policy-broad-resume60-dom.log",
+    "coverage": [
+      "Non-superadmin gating and view-only",
+      "403 save denial preserves edits",
+      "422 field errors and recovery",
+      "409 stale version: load theirs and keep my edits",
+      "Reset cancel and confirm",
+      "History and restore confirmation",
+      "Exact existing PUT payload and base_version_id",
+      "Double-click makes one PUT",
+      "Both fairness approaches; 320/390/1280 viewport coverage",
+      "Saved form, refreshed table policy and unsaved draft remain distinct",
+      "Axe serious/critical and horizontal overflow assertions"
+    ]
+  },
+  "preserved_failure": {
+    "log": "Debug/policy-broad-resume60.log",
+    "reason": "Initial full-load navigation timeout before application bootstrap; DOM-readiness navigation plus existing mount/control assertions passed on rerun"
+  },
+  "source_notes": [
+    "Real API cases finished before subsequent unrelated main.ts/interface-upgrade.css changes; its recorded whole-source identity remains historical.",
+    "Broad suite ran through those changes and passed, but lacks a frozen whole-source manifest.",
+    "Later test-harness changes add API request bounds and check-count logging only; all application assertions were retained."
+  ],
+  "current_owned_hashes": {
+    "frontend/src/limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "frontend/tests/limits.browser.mjs": "b653a6a1275c319658af04179713f4b253fa6c7ee7b2544cfff2b86286d22fc1",
+    "frontend/tests/policy-settings-lifecycle.browser.mjs": "ee58fec3e88bfc6dead97728074823de313b5178097ee806e579eeeed9189e1d"
+  },
+  "post_real_changed_paths": [
+    "frontend/src/interface-upgrade.css",
+    "frontend/src/main.ts"
+  ],
+  "manual_visual_review": [
+    "Debug/policy-settings-lifecycle/390-light.png: saved/table policy labels and target wording readable; long-page viewport emulation only"
+  ],
+  "remaining_limits": [
+    "No physical device or screen-reader certification",
+    "No production policy change or proposal generation performed",
+    "Full 100-item frontend programme remains separately incomplete"
+  ]
+}

@@ -17,10 +17,14 @@ import AxeBuilder from "@axe-core/playwright";
 
 const base = process.env.MEMBER_TEST_URL || "http://127.0.0.1:5185";
 const shots = process.env.LIMITS_SHOTS || "";
+// Loading web fonts is independent of a mounted settings form. Bound navigation
+// to DOM readiness; the existing visible-control assertions still await the UI.
+const navigate = (page, url) => page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.MEMBER_TEST_BROWSER || chromium.executablePath() });
 let checks = 0;
-const ok = (value, message) => { assert.ok(value, message); checks++; };
-const eq = (a, b, message) => { assert.deepEqual(a, b, message); checks++; };
+const checked = () => { checks++; if (checks % 25 === 0) console.log(`limits UI: ${checks} checks completed`); };
+const ok = (value, message) => { assert.ok(value, message); checked(); };
+const eq = (a, b, message) => { assert.deepEqual(a, b, message); checked(); };
 
 const FIELDS = [
   {path:'fairness_rules.allocation_mode',section:'fairness_rules',label:'Duty fairness approach',help:'Availability-based fairness gives fewer duties to people available fewer days. Saving changes new proposals only.',example:'30 versus 15 available days: 10 versus 5 duties, or similar totals in equal mode.',kind:'choice',hard_or_soft:'guide',options:[{value:'availability',label:'Availability-based fairness'},{value:'equal_counts',label:'Equal duty counts'}]},
@@ -155,7 +159,7 @@ if (!process.env.FAIRNESS_MODES_ONLY) {
 // 1. Gating: no "Limits" for other roles; a direct link falls back to Overview.
 for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   const { ctx, p, pageErrors } = await appPage({ role });
-  await p.goto(base + "/#view=limits");
+  await navigate(p, base + "/#view=limits");
   await p.locator("#sidebar").waitFor();
   await p.waitForTimeout(300);
   eq(await p.locator('#sidebar [data-view="limits"]').count(), 0, `no Limits nav item for ${role}`);
@@ -167,7 +171,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
 // 2. Superadmin: nav under Admin tools, cards, settings.
 {
   const { ctx, p, pageErrors, server } = await appPage({});
-  await p.goto(base + "/");
+  await navigate(p, base + "/");
   await p.locator('#sidebar [data-view="limits"]').waitFor();
   const navOrder = await p.locator("#sidebar button[data-view]").evaluateAll(bs => bs.map(b => b.dataset.view));
   eq(navOrder.indexOf("limits"), navOrder.indexOf("rota-rules") + 1, "Limits sits after Rota Rules in Admin tools");
@@ -202,7 +206,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   eq(targetRows.length, 3, "three call levels");
   ok(/3rd call\s+64\s+12\s+5\.33\s+5 or 6 duties each/.test(targetRows[1].replace(/\s+/g, " ")), "3rd call target row");
   ok(/2nd call.*6 duties each/.test(targetRows[0].replace(/\s+/g, " ")), "exact target in words");
-  ok(/allowed gap applies to the selected fairness measure/.test(await p.locator(".limits-targets__head").innerText()), "selected policy gap explained");
+  ok(/allowed gap applies to the saved fairness measure/.test(await p.locator(".limits-targets__head").innerText()), "saved policy gap explained");
   await p.locator("[data-targets-month]").fill("2026-07");
   await p.locator("#lim-targets-title", { hasText: "Targets for July 2026" }).waitFor();
   await p.waitForFunction(() => document.querySelectorAll(".limits-targets tbody tr").length === 1);
@@ -210,7 +214,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   ok(/Based on 62 covered of 90 planned duties/.test(await p.locator(".limits-targets tbody").innerText()), "covered targets distinguish unfilled template demand");
   ok(/Average reference: 6\u20137/.test(await p.locator(".limits-targets tbody").innerText()), "availability range is an average rather than equal personal counts");
   await p.locator("[data-targets-month]").fill("2026-08");
-  await p.locator(".limits-targets__empty").waitFor();
+  await p.getByText("No targets for August 2026 yet.", { exact: false }).waitFor();
   ok(/No targets for August 2026 yet/.test(await p.locator(".limits-targets__empty").innerText()), "empty targets explained");
   await p.locator("[data-targets-month]").fill("2026-06");
   await p.waitForFunction(() => document.querySelectorAll(".limits-targets tbody tr").length === 3);
@@ -256,7 +260,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   await p.locator('[data-limit-switch="rest_rules.post_24hr_blocks_next_day_elective"]').click();
   await input(p, "fairness_rules.max_gap_within_call_level").fill("2");
   eq((await p.locator("[data-limits-unsaved]").innerText()).trim(), "3 unsaved changes", "unsaved count");
-  ok(/allowed gap applies to the selected fairness measure/.test(await p.locator(".limits-targets__head").innerText()), "selected policy explanation remains after gap edit");
+  ok(/allowed gap applies to the saved fairness measure/.test(await p.locator(".limits-targets__head").innerText()), "selected policy explanation remains after gap edit");
   eq(await p.locator(".limits-setting.is-changed").count(), 3, "three changed markers");
   ok(/1 change/.test(await p.locator('[data-card-flags="rest_rules"]').innerText()), "card change flag");
   eq(await p.evaluate(() => { const e = new Event("beforeunload", { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; }), true, "unload guard with edits");
@@ -402,7 +406,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
 // 9. 390 px, dark: layout, focus order, dialog.
 {
   const { ctx, p, pageErrors } = await appPage({ width: 390, scheme: "dark" });
-  await p.goto(base + "/#view=limits");
+  await navigate(p, base + "/#view=limits");
   await p.locator(".limits-page").waitFor();
   await noSideways(p, "limits 390");
   await axeClean(p, "limits 390");
@@ -449,7 +453,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   const server = makeServer();
   server.getQueue.push([{ detail: "Superadmin role required" }, 403]);
   const { ctx, p } = await appPage({ server });
-  await p.goto(base + "/#view=limits");
+  await navigate(p, base + "/#view=limits");
   await p.getByText("Only a superadmin can open Limits").waitFor();
   await ctx.close();
   const s2 = makeServer();
@@ -483,7 +487,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
   };
   for (const width of [1280, 390]) {
     const { ctx, p, pageErrors } = await appPage({ width, publish });
-    await p.goto(base + "/#view=rota-publish");
+    await navigate(p, base + "/#view=rota-publish");
     await p.locator("#publish-checklist-title").waitFor();
     const blocker = p.locator(".publish-check.is-blocked").filter({ hasText: "Call level mismatches" });
     eq(await blocker.count(), 1, "call level blocker");
@@ -518,7 +522,7 @@ for (const role of ["computer_admin", "rota_board_member", "hod"]) {
 // Both fairness modes: persisted settings, review, responsive layout and accessibility.
 for (const width of [1280, 390, 320]) {
   const {ctx,p,server,pageErrors}=await appPage({width});
-  await p.goto(base+'/#view=limits');
+  await navigate(p, base+'/#view=limits');
   const choice=p.locator('[data-limit-choice="fairness_rules.allocation_mode"]');
   await choice.waitFor();
   eq(await choice.inputValue(),'availability','default preserves availability fairness');
@@ -530,7 +534,8 @@ for (const width of [1280, 390, 320]) {
   ok(/at most two/.test(await setting(p,'fairness_rules.max_gap_within_call_level').innerText()),'equal-count gap above two is refused before save');
   ok(await p.locator('[data-limits-save]').isDisabled(),'oversized equal-count target cannot be saved');
   await fairnessGap.fill('1');
-  ok(/Equal counts: aim for similar duty totals/.test(await p.locator('.limits-targets__head').innerText()),'equal-count target explanation');
+  ok(/Availability mode:/.test(await p.locator('[data-targets-policy]').innerText()),'target explanation retains saved policy');
+  ok(/Unsaved selection: Equal duty counts/.test(await p.locator('[data-draft-policy]').innerText()),'draft policy explicitly separate');
   await p.locator('[data-limits-save]').click();
   const dialog=p.locator('dialog[open]');
   await dialog.locator('.limits-impact').waitFor();
@@ -542,7 +547,13 @@ for (const width of [1280, 390, 320]) {
   await choice.waitFor();
   eq(await choice.inputValue(),'equal_counts','policy survives reload');
   await choice.selectOption('availability');
-  ok(/raw totals can differ by more than two/.test(await p.locator('.limits-targets__head').innerText()),'availability explanation restored');
+  ok(/Equal counts:/.test(await p.locator('[data-targets-policy]').innerText()),'saved equal-count explanation retained');
+  ok(/Unsaved selection: Availability-based fairness/.test(await p.locator('[data-draft-policy]').innerText()),'unsaved availability selection explicit');
+  server.limits.fairness_rules.allocation_mode='availability';
+  await p.locator('[data-targets-month]').fill('2026-07');
+  await p.waitForFunction(()=>document.querySelector('[data-targets-policy]')?.textContent?.includes('Table approach: Availability-based fairness'));
+  ok(/Saved approach: Equal duty counts/.test(await p.locator('[data-saved-policy]').innerText()),'form snapshot retained when another saved policy is read');
+  ok(/different saved approach/.test(await p.locator('[data-targets-policy]').innerText()),'refreshed table identifies returned policy separately');
   await axeClean(p,`fairness modes ${width}`);
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'no horizontal overflow');
   eq(pageErrors,[],`fairness mode page errors ${width}`);

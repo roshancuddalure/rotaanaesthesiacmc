@@ -1,0 +1,329 @@
+{
+  "created_at_utc": "2026-11-29T14:02:40.833977+00:00",
+  "scope": "Read-only audit of original frontend100 items51-60 and71-80 against their short stated actions. No app edits, tracker edits, clinical-rule changes or production writes.",
+  "recommend_verified_ids": [
+    75,
+    76,
+    77
+  ],
+  "full100_complete": false,
+  "acceptance_basis": [
+    "Existing supported behaviour can satisfy a stated frontend action when directly demonstrated.",
+    "No extra requirement to prove every hypothetical state is invented. A missing specific assertion or unreviewed visual property is recorded as a proof gap, not a product failure.",
+    "These recommendations do not certify clinical allocation, leave arithmetic, physical devices, or a deployment."
+  ],
+  "items": [
+    {
+      "id": 51,
+      "action": "Rota header month scope coverage status",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Month and included-unit names are explicit in the toolbar; assigned/open coverage cards and generation readiness exist. Existing matrix proves renders, but this audit has not verified the combined header context directly.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "docs/allocation-progress/rota-context-integrated-verification.json"
+      ]
+    },
+    {
+      "id": 52,
+      "action": "Readable rota dates units duties people",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Date/unit/duty/person typography and table context are implemented; actual rota render matrix and narrow sticky-context checks support readability. This audit does not add a populated dense rota visual review.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/interface-upgrade.css",
+        "docs/allocation-progress/rota-context-integrated-verification.json"
+      ]
+    },
+    {
+      "id": 53,
+      "action": "Consistent call-level labels",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_partial",
+      "reason": "A concrete inconsistency remains: main renders 1ST_CALL as 1st Call, shared codeLabel as 1st call, proposal range labels as 1ST CALL. Unknown values must remain preserved.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/ui.ts",
+        "frontend/src/proposal-fairness.ts"
+      ]
+    },
+    {
+      "id": 54,
+      "action": "Labelled stable duty colours",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Stable semantic status colours with labels are established. The requested duty-family palette is not implemented; do not confuse safe/review/error colours with duty categories.",
+      "evidence": [
+        "docs/frontend-upgrade/rota-colour-inventory.json"
+      ]
+    },
+    {
+      "id": 55,
+      "action": "Rota duty-colour legend",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Five-state rota status key is implemented and tested. A literal duty-category colour key remains absent because there is no duty-category palette.",
+      "evidence": [
+        "frontend/src/rota-calendar-key.ts",
+        "docs/allocation-progress/frontend-third30-calendar-fairness.json",
+        "docs/frontend-upgrade/rota-colour-inventory.json"
+      ]
+    },
+    {
+      "id": 56,
+      "action": "Visible unassigned duties",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Open-slot cards explicitly state Open slot and No saved member assignment yet; template/review/publish expose Open slots counts. Review test injects an open response but lacks a focused assertion of its visible open-slot wording.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "docs/allocation-progress/review-slot-lifecycle-verification.json",
+        "docs/allocation-progress/rota-context-integrated-verification.json"
+      ]
+    },
+    {
+      "id": 57,
+      "action": "Distinct excluded slots",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Monthly excluded units are labelled Included/Excluded and counted. This audit did not establish a separate rendered excluded-slot state or equate an excluded unit with an allocated slot.",
+      "evidence": [
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "id": 58,
+      "action": "Ordinary Extra manual assignment identity",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Manual assignment and returned sources are visible; Extra-duty stage and ledger exist. Actual Review variant checks Manual assignment. Ordinary/Extra/manual identity as one coherent presentation is not yet directly verified.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/extra-duty.ts",
+        "docs/allocation-progress/review-slot-lifecycle-verification.json"
+      ]
+    },
+    {
+      "id": 59,
+      "action": "Readable assignment details",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Actual nested Review details have accepted/unknown labels, missing safety figures and keyboard focus tests at390/1440. This supports the detailed modal subcase; no new dense-content visual readability assessment was performed here.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "docs/allocation-progress/review-slot-lifecycle-verification.json"
+      ]
+    },
+    {
+      "id": 60,
+      "action": "Distinct Preview Review Apply Undo controls",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Preview, Apply and Undo states and guarded controls are present in balance/extra-duty workflows. Current UI audit lacks a terminal lifecycle proof of all four named controls together. This is not a claim their server safeguards fail.",
+      "evidence": [
+        "frontend/src/balance-duties.ts",
+        "frontend/src/extra-duty.ts",
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "id": 71,
+      "action": "Member identity posting call presentation",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Member identity/effective-call/date helpers and populated member screen renders exist. Profile identity/posting/call content has not been newly inspected by this audit.",
+      "evidence": [
+        "frontend/src/member-presentation.ts",
+        "frontend/src/member-workspace.ts",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ]
+    },
+    {
+      "id": 72,
+      "action": "Clear searchable resettable filters",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Labelled member leave filters and clear controls have existing1440/390/320 browser proof; mobile panels have their own actual integration tests. Those bounded proofs do not establish one consistent reset/search interaction across the requested interface.",
+      "evidence": [
+        "frontend/src/member-leave-filters.ts",
+        "frontend/src/member-workspace.ts",
+        "docs/allocation-progress/n21-leave-filter-browser.json",
+        "docs/allocation-progress/frontend-mobile-filter-integration-final.json"
+      ]
+    },
+    {
+      "id": 73,
+      "action": "Scannable member profile sections",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Named profile tabs/section headings and restyled panels are present. No additional profile-section scannability review was performed by this read-only audit.",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/interface-upgrade.css"
+      ]
+    },
+    {
+      "id": 74,
+      "action": "Readable effective dated postings",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Postings retain date-range labels, unit context and edit affordances. No new focused populated posting-period display evidence was found in this bounded audit.",
+      "evidence": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/main.ts"
+      ]
+    },
+    {
+      "id": 75,
+      "action": "Labelled leave request states",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "recommend_verified_for_stated_action",
+      "reason": "Actual Leave page response variants display Approved, Requested, Imported Pending Review, Rejected and Cancelled; calendar day details and mobile request cards have text, not colour alone. Source retains a humanized fallback for custom status strings. This verifies labelled request states, not clinical absence classification.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "docs/allocation-progress/leave-day-session-lifecycle-verification.json",
+        "frontend/tests/leave-day-session-lifecycle.browser.mjs"
+      ]
+    },
+    {
+      "id": 76,
+      "action": "Clear full and half-day leave",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "recommend_verified_for_stated_action",
+      "reason": "Full day, Half day - morning (AM), Half day - afternoon (PM) are explicit in actual selected-day details and list/card source; returned0.5 remains0.5 in the table. Two focused unit tests also verify unknown/missing sessions are not labelled full days. No leave-day arithmetic is changed or certified.",
+      "evidence": [
+        "frontend/src/leave-session-label.ts",
+        "frontend/tests/leave-session-label.test.mjs",
+        "Debug/leave-session-label-audit-resume60.log",
+        "docs/allocation-progress/leave-day-session-lifecycle-verification.json"
+      ]
+    },
+    {
+      "id": 77,
+      "action": "Mobile leave calendar selected-day details",
+      "tracker_status_at_audit": "partial",
+      "decision": "recommend_verified_for_stated_action",
+      "reason": "Actual390/768 light/dark cases open selected-day details with Enter, preserve month, expose aria-current/expanded state, contain focus, close with Escape and restore opener focus. Empty-day details and Day list opener are tested; no writes or page errors. This directly satisfies mobile selected-day detail behaviour on emulated viewports.",
+      "evidence": [
+        "frontend/src/main.ts",
+        "frontend/src/leave-calendar-focus.ts",
+        "docs/allocation-progress/leave-day-session-lifecycle-verification.json"
+      ]
+    },
+    {
+      "id": 78,
+      "action": "Import accepted problems action summary",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Import source has accepted/review/invalid/skip summaries, returned-mode authority and corrective instructions. Existing import workflows exist, but this audit did not establish a fresh terminal accepted/problems/action-summary proof.",
+      "evidence": [
+        "frontend/src/import-review-presentation.ts",
+        "frontend/src/import-report.ts",
+        "frontend/tests/import-review.browser.mjs"
+      ]
+    },
+    {
+      "id": 79,
+      "action": "Readable history audit dates and events",
+      "tracker_status_at_audit": "existing_supported",
+      "decision": "retain_existing_supported",
+      "reason": "Shared audit timestamp formatting and import/member history events are present; import history explicitly formats Asia/Kolkata. No new rendered history-date/event audit was performed here.",
+      "evidence": [
+        "frontend/src/audit-time.ts",
+        "frontend/src/member-import-history.ts"
+      ]
+    },
+    {
+      "id": 80,
+      "action": "Consistent unit reference recycle-bin layouts",
+      "tracker_status_at_audit": "partial",
+      "decision": "retain_partial",
+      "reason": "Units, mappings/reference and recycle-bin have shared style coverage and actual matrix renders. This audit did not inspect those screenshots to establish their visual consistency.",
+      "evidence": [
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/reference-workspace.ts",
+        "frontend/src/recycle-bin.ts",
+        "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json"
+      ]
+    }
+  ],
+  "leave_receipt_summary": {
+    "status": "passed",
+    "cases": 4,
+    "declared_checks": 88,
+    "widths": [
+      390,
+      768
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "explicit_response_variants": true,
+    "injected_read_failure": 503,
+    "operational_writes": 0,
+    "note": "Receipt api_response_mocks=1 denotes explicit variant injection; calendar/requests are modified and a503 is injected. This is not an unmocked end-to-end API certificate.",
+    "current_main_matches_receipt": true
+  },
+  "focused_test": {
+    "command": "node --test frontend/tests/leave-session-label.test.mjs",
+    "status": "passed",
+    "tests": 2,
+    "exit_code": 0,
+    "log": "Debug/leave-session-label-audit-resume60.log"
+  },
+  "necessary_small_improvement_not_implemented": {
+    "item": 53,
+    "finding": "Call-level label formatting is inconsistent between main and proposal fairness views.",
+    "recommendation": "Use one presentation-only call-level formatter for known codes while preserving unknown returned values and leaving eligibility normalization unchanged.",
+    "example": [
+      "main:1st Call",
+      "shared:1st call",
+      "proposal:1ST CALL"
+    ],
+    "files": [
+      "frontend/src/main.ts",
+      "frontend/src/ui.ts",
+      "frontend/src/proposal-fairness.ts"
+    ]
+  },
+  "other_bounded_gap": {
+    "item": 49,
+    "finding": "Member profile Previous/Next disabled at list boundaries have no linked reason; add explicit first/last context in a later coordinated change.",
+    "implemented": false
+  },
+  "evidence_sha256": {
+    "Debug/leave-session-label-audit-resume60.log": "64f467f61380e9501eb0a79e73559eeed389c8e78de9ec3e1dbcf24f250490fb",
+    "docs/allocation-progress/frontend-mobile-filter-integration-final.json": "0b819a7bb7bc76200bcdb0d8a2e810826f3c066777b330b0bb5e4d03fb74469b",
+    "docs/allocation-progress/frontend-third30-calendar-fairness.json": "8130be471f194c9f6a425bfb358df9f96b8e0cdda13a436b1ba2d86950e547ae",
+    "docs/allocation-progress/frontend-upgrade-matrix-final-delta.json": "d3f1d693b5fb05f8381fe3a77f6bd8286f4483975ee68622c8009e07bb656cc4",
+    "docs/allocation-progress/leave-day-session-lifecycle-verification.json": "eb3d2bd954fce8303bf0ef0c087880e6a895384ffcc669de2b5115bde7d3b978",
+    "docs/allocation-progress/n21-leave-filter-browser.json": "3b8ba5e21b543c55cd412bbfb78a1b6734bbb8b51de161380476262957a21954",
+    "docs/allocation-progress/review-slot-lifecycle-verification.json": "b9ea7d41798bc8f76793ff1702c360824609b8a85a0afc68aac776afcb32d3f8",
+    "docs/allocation-progress/rota-context-integrated-verification.json": "6d10c3738cd3d5317cf43ff6c63e467ee3c6b9ef30197cfe81ab41f481e78516",
+    "docs/frontend-upgrade/rota-colour-inventory.json": "8d590a272fce2aeecdead93390963b5b2b56e1da75e394f0eb964513d5d7d45d",
+    "frontend/src/audit-time.ts": "136542cb2daec343417532d372f2e8ce01a0e6103ef6c62a7a4a8017ac8a6d15",
+    "frontend/src/balance-duties.ts": "3a121f99bf7e2e326e23f38985dd530e6693b707b62d93749af84dfd725fe271",
+    "frontend/src/extra-duty.ts": "f165d988ea005be75f196becbce6a37886954bdf051e8b9638a2b9ee50a4cb33",
+    "frontend/src/import-report.ts": "e33b0081d3f42286b4838160bb73f0dfcba0f77b493271e3fa8ce6a466b68a38",
+    "frontend/src/import-review-presentation.ts": "4371d8a267480de774dbe32232cdeead69c041d8803bdcc9d9b24d5c7d13f8a9",
+    "frontend/src/interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281",
+    "frontend/src/leave-calendar-focus.ts": "93bc00fb0c753ef342412e2f58730126d17918c09edfd6f3e58f72b43d1cc2b3",
+    "frontend/src/leave-session-label.ts": "158ba13efc266192fecccd1144b6a86a4223b53ae6aed4837cb208ca7892c338",
+    "frontend/src/main.ts": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3",
+    "frontend/src/member-import-history.ts": "7a97dcafc17024d438d2c4c0353c0d6f5073a87bb02e0933b853de1a7f13a762",
+    "frontend/src/member-leave-filters.ts": "d82898fc5d67f0f5c7d554409f13d63300c7b66acd838ecffb1afd49f4e91acd",
+    "frontend/src/member-presentation.ts": "71c8c8f7b1eadd1d02e84e3a997f3c636a3b7edb04b4bf527b19bdde223c5f60",
+    "frontend/src/member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "frontend/src/proposal-fairness.ts": "6be206883cb2fc113af903d59a464846d31928798adfc1cc21983966aea38cda",
+    "frontend/src/recycle-bin.ts": "8d8cf469c4262444e0d4fbd3bb9764177bd0e7fe09076edeca03b583a531a03a",
+    "frontend/src/reference-workspace.ts": "91133b6913c3e7c5a493bbf19436ca06ba5ad9d1813a13974c70d0d6473a434a",
+    "frontend/src/rota-calendar-key.ts": "baa19fe40877fa5650b68ed65edee2d5f2481ab28cf4b4aa2a444d3b9e730d27",
+    "frontend/src/ui.ts": "680d7830bca8826b46b6f1dc2c0d064d2a3a2e16fb41188d2c323de6bccf85b2",
+    "frontend/tests/import-review.browser.mjs": "0c758d1ebaafe9af426caf1d089fa3b64ff3d96c067e9bb3d4e22376b10fee91",
+    "frontend/tests/leave-day-session-lifecycle.browser.mjs": "66a658ce271a6d0b0847871ad36a1432fb6a73898c266e5375d47cd56375a356",
+    "frontend/tests/leave-session-label.test.mjs": "af19938e361d4557918537016b074feca9fba4a3365e640b3f4b8fe9c0f345fe"
+  },
+  "missing_evidence_paths": []
+}

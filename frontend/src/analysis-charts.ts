@@ -104,9 +104,18 @@ export function installDeferredAnalysisCharts(root: Document = document): void {
       if (figure) hydrate(figure);
     }
   });
+  const printDetails = new Map<HTMLDetailsElement, boolean>();
   view.addEventListener("beforeprint", () => {
     scan();
     [...pending].forEach(hydrate);
+    root.querySelectorAll<HTMLDetailsElement>('details.chart-data').forEach(details => {
+      if (!printDetails.has(details)) printDetails.set(details, details.open);
+      details.open = true;
+    });
+  });
+  view.addEventListener('afterprint', () => {
+    for (const [details, wasOpen] of printDetails) if (details.isConnected) details.open = wasOpen;
+    printDetails.clear();
   });
   scan();
 }

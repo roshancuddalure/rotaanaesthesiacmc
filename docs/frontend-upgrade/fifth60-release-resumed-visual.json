@@ -1,0 +1,1633 @@
+{
+  "started_at": "2026-11-29T14:26:43.368Z",
+  "status": "passed",
+  "scope": {
+    "views": [
+      "overview",
+      "members",
+      "rota-template"
+    ],
+    "widths": [
+      390,
+      1440
+    ],
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ]
+  },
+  "fixture": "Real FastAPI TestClient with synthetic in-memory SQLite; API forwarding only, no response mocks",
+  "api_response_mocks": 0,
+  "api_request_count": 313,
+  "api_failures": [],
+  "physical_devices": false,
+  "source_hashes": {
+    "admin-delete.ts": "7a3eb13237272ad8b44f523bea5483ebeae60fc9c8b58d92035fe15c74528979",
+    "admin-preview.ts": "6f6b041bdff47a07f5b02ae932d9a8cebafb14c173dcdcd69d10b190237227ae",
+    "analysis-charts.ts": "263a62042c0dd00949564d0fb675615d01b985618a80ae4f8d012916da71af38",
+    "api-errors.ts": "55d90faf3f364b3a7835fe5dd465f6b3633e05942bd6f71e37d89fb7b7f8b94d",
+    "assistant-ot-reference.ts": "be25fecb48564b9a11b7a99e4f601b22bedc9b52fa08b5404352fa6e508e58de",
+    "assistant-reference.ts": "67dce77f4f24271e4843c196c06f3824f5b000809265c7c140bb06d13977d9e1",
+    "audit-time.ts": "136542cb2daec343417532d372f2e8ce01a0e6103ef6c62a7a4a8017ac8a6d15",
+    "balance-duties.ts": "3a121f99bf7e2e326e23f38985dd530e6693b707b62d93749af84dfd725fe271",
+    "component-reference.css": "46ed291bfdd2463fdc470392a12207bf37fca0478587c24a5019b82e6f7262ee",
+    "component-reference.ts": "447301a478bda5d726865baaf7ca604999f562943689d863aea1ff8935aec27b",
+    "compute-conflict.ts": "154baeae48668b47ca88744a8c8ddec8b597668d6ac03865a766f083e780ca1b",
+    "compute-device.ts": "386a4d1187ab6377c8f5ca7a10c5492b0c8140970cd7cb62bacec538cbd8c076",
+    "compute-protocol.ts": "d9dff1ad6ddda42e63da02dc6dd3d322f3cdc17fe824698e578a38cfcc57e1a5",
+    "compute-worker.ts": "f67f75b98cbc72932e706167253d1e4df1f5234fe6346aa0d94191ff31a3fe7b",
+    "connection-status.ts": "bb8080819c5d9aac5c5caf402565256bf2df0129a08367cdb6a41fadc2311007",
+    "data-sync.ts": "8408ff9eb6369d486126b7471ffc15a45fbe7f6fe5decd73b231f1dbf07c2f02",
+    "decorative-icons.ts": "7e2d11356114e96f242435a2cd7cb7bc24cdc1787142e864e1cf053f92c373d7",
+    "diagnostics-summary.ts": "2ff6394f8659735796af81a155592034537507b69c380a6351292c5d6f44e5e7",
+    "extra-duty.ts": "f165d988ea005be75f196becbce6a37886954bdf051e8b9638a2b9ee50a4cb33",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93",
+    "frontend-runtime.ts": "45efce04e229e0bdcbc84de4c9570dd9c04877b2adb869269a6e40ff68b12a01",
+    "generation-comparison.ts": "a331e6a20880b4535401262a3da35f2a98d38af93061552867e6f71d0d18115e",
+    "generation-reversal-scope.ts": "4f5ce7136076e2b9ab3f07f91405083a7955425f19ebc7b8cdd1e6e22108e2af",
+    "history-filter.ts": "9f4540aabab34b3eb4732b28f415f40281f393d92e49c988c77b9e57d4e5310e",
+    "import-report.ts": "e33b0081d3f42286b4838160bb73f0dfcba0f77b493271e3fa8ce6a466b68a38",
+    "import-review-presentation.ts": "4371d8a267480de774dbe32232cdeead69c041d8803bdcc9d9b24d5c7d13f8a9",
+    "interface-experience.ts": "4c85f71da2edf924ee09095864af399ffcb2cb7b6bf55a512c8214af3179ea37",
+    "interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281",
+    "leave-approval.ts": "8ce8f7c7728f6de08ded64d1201fc3946cd36788cc350b34a87e27f33338809f",
+    "leave-calendar-focus.ts": "93bc00fb0c753ef342412e2f58730126d17918c09edfd6f3e58f72b43d1cc2b3",
+    "leave-counting-basis.ts": "da76459fdbe529cd338e3dc11ac2bfe136979bef96affdcf4df1e1cf86886cd8",
+    "leave-day-selection.ts": "91bcc0b5d45b1147a72dc32e283427b8eaef4dee61ecdf1304a702d001831152",
+    "leave-impact-view.ts": "85ed85e8a193c12cfa6f00a04ba7af9e245e6a18f05eb3f8308959ad21714878",
+    "leave-repair.ts": "f47987d91afbf7b9541089128e3bb9e73b985debeb349137d4478764c9b67ca4",
+    "leave-session-label.ts": "158ba13efc266192fecccd1144b6a86a4223b53ae6aed4837cb208ca7892c338",
+    "limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "list-pagination.ts": "f2c34b4ef31800f71d207f317cbfed9d07521e2eb0e9488187bb4351561ba184",
+    "main.ts": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3",
+    "mapping-reference-details.ts": "1f903b142cea375127e1a8e61cba8fdf8442708fc71061ef2f7eb74477f4eca9",
+    "member-bulk.ts": "8ae7cf7d899a528027d9362c6f4c895d0cb9f8b14fdb2a3458acc090617f378d",
+    "member-duplicates.ts": "f43e871e219a6652bad3fa027b2566448ed69ef51a833f185821cbfa0b70f4c5",
+    "member-import-history.ts": "7a97dcafc17024d438d2c4c0353c0d6f5073a87bb02e0933b853de1a7f13a762",
+    "member-import.ts": "d985f4aefa5bfdd71b6f0a53995a8c63b3c827639158ec584b97e72f14ced061",
+    "member-leave-cancel.ts": "0b33a1133b7500e7c8bb13399f3debab3e8a6ad22cb188a8470935c47e1382cf",
+    "member-leave-filters.ts": "d82898fc5d67f0f5c7d554409f13d63300c7b66acd838ecffb1afd49f4e91acd",
+    "member-leave-history.ts": "335fb67938394aca867b95cee4e0e03782e96864694b94ea19314e1e04f0eaa1",
+    "member-leave-statistics.ts": "a6f13d593108106fa51b9e484d0b82d98c40020fda34c53458bca034dfa8d8a3",
+    "member-presentation.ts": "71c8c8f7b1eadd1d02e84e3a997f3c636a3b7edb04b4bf527b19bdde223c5f60",
+    "member-profile.ts": "6874284e2437402f0cb00d57841f0d4170d8ecc6f2067ad2a156e38c3b0b69f2",
+    "member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "mobile-filter-panel.css": "36c081ee1ef4a16623d2d7c42070b7ad7ad643245b758dd74e00fcba49dc6318",
+    "mobile-filter-panel.ts": "2949db946d0c737c98d8fe28e23a2295118dea91fcecc0c0d5cdb99558abaa3e",
+    "navigation-history.ts": "1927c9196352c92e46619fa4cbd8075bcabd34febb2b0e84403d536e5623988e",
+    "objective-basis.ts": "932ada51f990809da5a5f4423db3fb698d55686ac61fc0ff4c33ab045cd3e319",
+    "operational-import.ts": "a9cbf7c803917c1a466eb94430977ad87f73f9c9a8ba8e9450f56751a59da205",
+    "ot-calendar-model.ts": "9526fd0597b7c69e294fec5c7bc8241ef4a81129feb55451d1588b4c47a1a630",
+    "ot-calendar-transfer.ts": "e2fb28be6b4342655c8109cac3fa7b9d9f557ff12f8b0f20ecef917aa09e3c7b",
+    "ot-calendar.css": "0f5500352d03a7d3fb93a33d3738abd29d1e22920adb2017c5fecd8f590b414a",
+    "ot-calendar.ts": "264cbbda92c34a328d9ee6ea8c2071923f79b482dc86cb0c8f839f1aef776d3c",
+    "ot-month-capacity.ts": "aeca9fb822cf5e9b0507f2177d02ed22e5190f911d50fbcfd6233d53b0defc0a",
+    "past-duties.ts": "479c959954b1ffd85d574a662ae4d185cab170ed742618934306646340624e6e",
+    "premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "proposal-fairness.ts": "6be206883cb2fc113af903d59a464846d31928798adfc1cc21983966aea38cda",
+    "record-workspace.ts": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2",
+    "recycle-bin.ts": "8d8cf469c4262444e0d4fbd3bb9764177bd0e7fe09076edeca03b583a531a03a",
+    "reference-workspace.ts": "91133b6913c3e7c5a493bbf19436ca06ba5ad9d1813a13974c70d0d6473a434a",
+    "review-presentation.ts": "fb40b389ba7958b3678ed45855574b342f05e32a4391b627f627e353baed9a6d",
+    "review-slot-accessibility.ts": "43c37d8fa48f1c75d26600bd7dc05382b12502cef2f7a6347584c5e64461f01c",
+    "rota-calendar-key.ts": "baa19fe40877fa5650b68ed65edee2d5f2481ab28cf4b4aa2a444d3b9e730d27",
+    "rota-compute.ts": "4fbe01ec80e3a07f79deb6adc45d0736dfc16c3d7d9403ecb7b86abc458f1cf5",
+    "rota-intelligence.ts": "bfacae8e45fc325c6dc310784fffeeb069b7a7190a820b919727273fb537d8e9",
+    "rota-rules.ts": "ebf2734ccfe81a8ff3b3530a5f94213a77b2f5c9faf052e02faa3222aa7756ea",
+    "rota-table-context.css": "6e831eabb0ceb0a58298589256eb9b5da3104989da581da2f79489d066773548",
+    "rota-table-context.ts": "54f6f59974eb28758e597340ff1da1f564b0cca3683886b1e8d76702774365c1",
+    "services/api.ts": "d068a3a6db5b9cd60f32d56205ff246f4c6085220ca5a2e5200bf0db110b33ae",
+    "session-role.ts": "bb13b581f4d2320d7010ca754567ed2aa7a504abd4ec3eaae6bfbc830306fb1b",
+    "shell-accessibility.ts": "c27487b6da104ea7ff500de32d188b52e07cb914f0957fe74dca9c6b0b7d67c2",
+    "styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "superadmin.ts": "55e7a34e8bcae001b7d8b805241ada151edb5e890ecf2efeed2cd326019bb636",
+    "ui-feedback.ts": "af25aa3329afbe97de610ecfd83a00c70991863b2cba8ba5e301c205230f19da",
+    "ui.ts": "680d7830bca8826b46b6f1dc2c0d064d2a3a2e16fb41188d2c323de6bccf85b2",
+    "unit-board-filters.ts": "1c01b57eace54e99d01205fc07273bacbfe1649c4db576763bb55768d0d33766",
+    "unit-member-lists.ts": "54810229ccec2d2000aa71eb6e0740529be5286b78b0701adce6b309070d01dc",
+    "unit-modal-accessibility.ts": "f24dc45dd7b548ac66311252cb03c74430a117949e7b76bc72c0a3c652f6b147",
+    "unit-settings-recovery.ts": "9e899c32f81c23b2fbedbe164e188880c21cc7dad5021a57f6cac9fe98e38679",
+    "vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "workflow-import-history.ts": "b04102c7dd2578e3ccc417920c83d6ff67a8f483059f17ae157e52ce5ff34b18",
+    "workspace-load-state.ts": "cdd0e323d7e83e6e668a381bbfcc37cad4726b1193ac5de31d5f14e03eecd9c6",
+    "workspace-orientation.ts": "9ce0d4f3491be38357d1728d02faef8ef601273cf66d696a8884ce582ec610f6"
+  },
+  "frozen_assets": {
+    "assets/compute-worker-COt4ss8Q.js": "6af6aa40077c9200b165777348a4e7b8fa3ece3ff75e5b289f5a10b3107473d7",
+    "assets/index-C2NX_RWj.js": "d2fcfaa727cebc36a84aaf89d2d5330bc2cac06c0e09a46200a80d2013f9478f",
+    "assets/index-Z9u6PBCz.css": "165de6585b937827a5da12fdd61de151eee8102de778cfbca89ce84a25228c37",
+    "assets/leave-repair-D-bw9mse.js": "08c889328969c428d55beaac7c6f4d1840c7fd6f790551aa1262113a469f7c2b",
+    "assets/member-duplicates-KiSc286K.js": "1a8fa30433f6a76a249886e89bd4e50657f8adfaf159b73b580671d900953388",
+    "assets/recycle-bin-COv_AXfz.js": "e5153d83d6fecc5aa9d6722ed7b49d3aa91b33e343a8d97ef44a02583a0240dd",
+    "assets/rota-intelligence-ClEP-8tP.js": "1ccaaed05f97b476e9408f60bcd93bb6a09a96a73c96797166231c3f4340ddea",
+    "frontend-bootstrap.js": "a7b977d63f9f82ad6416a652de74adfe817044372217c8e0ddbce4259c4904b1",
+    "index.html": "698e087220a92486be9875de375dbfc7be4825ff0dc830642b5e8a6681a2527d",
+    "templates/department-members-example.csv": "d4275d8ad0a33b939ea14a3085412153022b582aeb480be9b727d733fc238b3f",
+    "templates/department-members.csv": "244db6bb506854b1adfc66bb2e9157686447ef71f7d5e6da9a5df878ca80d2c7",
+    "templates/leave-records-example.csv": "f8a70ccef35f3c5b1cd25172fc9c0084c1a4c0c82b1e4ca940cbf0a88cc34e5e",
+    "templates/leave-records.csv": "1a8b6acfe3825236e70eb795879a396f036eae70b723ee6bbee010ea1da54221",
+    "templates/unitwise-assignments-example.csv": "5050d3e89a917135145a956c3ebacc33cfd2d67ca11c6e64cc99fa733f548bb7",
+    "templates/unitwise-assignments.csv": "12d155f631c6a6f1a5e4760dca770c9b833f7dbefdc1477765a0b244f849628c"
+  },
+  "run_directory": "D:\\Coding\\Duty Rota software\\Debug\\critical-visual-2026-11-29T14-26-36-741Z",
+  "context_isolation": "Fresh context per baseline and per later candidate; no shared cookies/cache/storage beyond explicit synthetic token/month",
+  "baseline_reused": true,
+  "baseline_directory": "D:\\Coding\\Duty Rota software\\Debug\\critical-visual-2026-11-29T14-01-15-649Z\\immutable-baseline",
+  "baseline_policy": "Unique immutable baseline created with exclusive writes; later candidate uses independent contexts; no overwrite/update switch",
+  "baseline_cases": [
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "chromium-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "af0ff718cb1c5f4322db26f44069cc54eca59e0cc253a5c7d21bcef651a3005f",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "chromium-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8406996b6ee0838efdf7ee9ea273a32ab9107496991023018846675200d0cc2b",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "chromium-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b8533c35061b2ba4d2dbdf113249c71027b2b0649e9ee6eb42924e7565790845",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "chromium-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "99cfc4e3fe87c787627dac878dc40f4ac8cb665f64f2912cc157386adb2594be",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "chromium-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "6ea2a08afcbcba3efac71ab9c9714002de8df318fad0c22f025ef286097c20bd",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "chromium-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "726e73b45d17e6a201772ec85ceb32e9975ce8c3a30bd1f0305a30e2394d4889",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "chromium-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "9741e39bda0d2a06b7df8444f2cfda5e6b09976b8d33aa6effb0eeef5c7a5ef7",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "chromium-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b4496487c9497b6000c0bfb823dd93eb1233a62319649885c0982231d7c97d01",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "chromium-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "17ff2c88dfe69873553dbf5056fd8b05349532de82ac2d92bc04aff52a2c971a",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "chromium-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "75db3c3525a40bfe49d538a946b475d03d92cd9bd4e75b2a8d4d73d17c93aa28",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "chromium-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "beebabf27ba0b0439926ee9183959d5a46159ac8f4a2025301b9dedd689818a8",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "chromium-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "eb1b65390ff8532b69aa2abb8854a64d96b1ff1ee8688267afcc1d832a146d53",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "firefox-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8de681ec4a7ccb9ce63d1367cd93b27a4b1ead952d4c6a6e0090a5d6f7d442e0",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "firefox-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "bfe30b32449696bec1e955be4dab2c0cefb9a0cf10e536892753072906039f9a",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "firefox-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2575d85d890314225f9d7c0335a21bb1f0796f22e20f839e2d9a32800473965c",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "firefox-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c9c8097c5c711e0c8b42380445e3ab6233d7bf38ce87806ba435643f7f9d4a3f",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "firefox-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "241d41e1f6153fcc4078094f1e3fb8444ccf0e048006e3139fabd346b8b2e11d",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "firefox-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b50602609068208bf90c290eeb15c2fad416af2f8a511b1e233573a4f61b6b1d",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "firefox-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "33e0d4d967c852348efb467b476b4b941913c8577baf84c52524159ed99182bd",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "firefox-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "4b70be0165b8a665173010ab7ce12dda72f9f4d815010ea9d0b02d3e4473add9",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "firefox-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "56ca217f932707a868813ce60e6414b76652256b9b2af37fa8ff2662c7e1772c",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "firefox-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "f20118794bb66cd42155b178aeb781ae568072d4135442749d9e107173c84167",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "firefox-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8fbee8a930444d41c10b421881552699326a6953526786b797905ebf64da496c",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "firefox-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "7d2a0b5da509ff10b33fd2a73c3e0122ee45e08ab9d936dc255f6070ae8c7208",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "webkit-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c9dda30cef063d5842ee2c1325c9a5cafd00ccdedba64ec0ad20a22e4a10b9ce",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "webkit-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2344d52cf8dad4aad0c77138794989c79d52792d39bd82045199772bf44906fa",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "webkit-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "321cb64dd69b419aab92317c756d56c437c3bd9523ecea06003d1bc598a91c70",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "webkit-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "4e5d5c1fcbb0de571cf2b57d4abc2c53d2ae2c2b1b4e51291e1c7991e94221a2",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "webkit-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "1a8977290bcf7cec012fb4cafd91b2468a01529bfda7126738a3cf17bb42b94d",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "webkit-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "82b8818339613be2dc112a611fed8b0b890caf1b46e860dd4bce96367bf8557f",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "webkit-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2e8bb74bdb3ceed60991db5c76636e02fa29b9acc8ea5bac93571a8d5a5150ad",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "webkit-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "51bd54df781d769a61f170c1aba67f209d823e23211a7124743c3b27655c5829",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "webkit-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "dfbc44cc81e547ba1a99a623117863e01f060cd9c6049e1d735f6f502792a731",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "webkit-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "0c94086927e30935d419eae2560f5ed8b254e302180afebb7d47513f31c659ff",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "webkit-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c337666f87be8572f68c07606d3b8616cb4b4f0583c7821363256edce2e5eb18",
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "webkit-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "ca7bfd5e381f242c09422fa93c5e5156acb197067042d3de7bce8485b12c29f7",
+      "capture_attempts": 2
+    }
+  ],
+  "cases": [
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "chromium-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "af0ff718cb1c5f4322db26f44069cc54eca59e0cc253a5c7d21bcef651a3005f",
+      "baseline_sha256": "af0ff718cb1c5f4322db26f44069cc54eca59e0cc253a5c7d21bcef651a3005f",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "chromium-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8406996b6ee0838efdf7ee9ea273a32ab9107496991023018846675200d0cc2b",
+      "baseline_sha256": "8406996b6ee0838efdf7ee9ea273a32ab9107496991023018846675200d0cc2b",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "chromium-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b8533c35061b2ba4d2dbdf113249c71027b2b0649e9ee6eb42924e7565790845",
+      "baseline_sha256": "b8533c35061b2ba4d2dbdf113249c71027b2b0649e9ee6eb42924e7565790845",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "chromium-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "99cfc4e3fe87c787627dac878dc40f4ac8cb665f64f2912cc157386adb2594be",
+      "baseline_sha256": "99cfc4e3fe87c787627dac878dc40f4ac8cb665f64f2912cc157386adb2594be",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "chromium-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "6ea2a08afcbcba3efac71ab9c9714002de8df318fad0c22f025ef286097c20bd",
+      "baseline_sha256": "6ea2a08afcbcba3efac71ab9c9714002de8df318fad0c22f025ef286097c20bd",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "chromium-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "726e73b45d17e6a201772ec85ceb32e9975ce8c3a30bd1f0305a30e2394d4889",
+      "baseline_sha256": "726e73b45d17e6a201772ec85ceb32e9975ce8c3a30bd1f0305a30e2394d4889",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "chromium-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "9741e39bda0d2a06b7df8444f2cfda5e6b09976b8d33aa6effb0eeef5c7a5ef7",
+      "baseline_sha256": "9741e39bda0d2a06b7df8444f2cfda5e6b09976b8d33aa6effb0eeef5c7a5ef7",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "chromium-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b4496487c9497b6000c0bfb823dd93eb1233a62319649885c0982231d7c97d01",
+      "baseline_sha256": "b4496487c9497b6000c0bfb823dd93eb1233a62319649885c0982231d7c97d01",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "chromium-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "17ff2c88dfe69873553dbf5056fd8b05349532de82ac2d92bc04aff52a2c971a",
+      "baseline_sha256": "17ff2c88dfe69873553dbf5056fd8b05349532de82ac2d92bc04aff52a2c971a",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "chromium-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "75db3c3525a40bfe49d538a946b475d03d92cd9bd4e75b2a8d4d73d17c93aa28",
+      "baseline_sha256": "75db3c3525a40bfe49d538a946b475d03d92cd9bd4e75b2a8d4d73d17c93aa28",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "chromium-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "beebabf27ba0b0439926ee9183959d5a46159ac8f4a2025301b9dedd689818a8",
+      "baseline_sha256": "beebabf27ba0b0439926ee9183959d5a46159ac8f4a2025301b9dedd689818a8",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "chromium",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "chromium-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "eb1b65390ff8532b69aa2abb8854a64d96b1ff1ee8688267afcc1d832a146d53",
+      "baseline_sha256": "eb1b65390ff8532b69aa2abb8854a64d96b1ff1ee8688267afcc1d832a146d53",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "firefox-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8de681ec4a7ccb9ce63d1367cd93b27a4b1ead952d4c6a6e0090a5d6f7d442e0",
+      "baseline_sha256": "8de681ec4a7ccb9ce63d1367cd93b27a4b1ead952d4c6a6e0090a5d6f7d442e0",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "firefox-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "bfe30b32449696bec1e955be4dab2c0cefb9a0cf10e536892753072906039f9a",
+      "baseline_sha256": "bfe30b32449696bec1e955be4dab2c0cefb9a0cf10e536892753072906039f9a",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "firefox-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2575d85d890314225f9d7c0335a21bb1f0796f22e20f839e2d9a32800473965c",
+      "baseline_sha256": "2575d85d890314225f9d7c0335a21bb1f0796f22e20f839e2d9a32800473965c",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "firefox-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c9c8097c5c711e0c8b42380445e3ab6233d7bf38ce87806ba435643f7f9d4a3f",
+      "baseline_sha256": "c9c8097c5c711e0c8b42380445e3ab6233d7bf38ce87806ba435643f7f9d4a3f",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "firefox-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "241d41e1f6153fcc4078094f1e3fb8444ccf0e048006e3139fabd346b8b2e11d",
+      "baseline_sha256": "241d41e1f6153fcc4078094f1e3fb8444ccf0e048006e3139fabd346b8b2e11d",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "firefox-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "b50602609068208bf90c290eeb15c2fad416af2f8a511b1e233573a4f61b6b1d",
+      "baseline_sha256": "b50602609068208bf90c290eeb15c2fad416af2f8a511b1e233573a4f61b6b1d",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "firefox-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "33e0d4d967c852348efb467b476b4b941913c8577baf84c52524159ed99182bd",
+      "baseline_sha256": "33e0d4d967c852348efb467b476b4b941913c8577baf84c52524159ed99182bd",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "firefox-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "4b70be0165b8a665173010ab7ce12dda72f9f4d815010ea9d0b02d3e4473add9",
+      "baseline_sha256": "4b70be0165b8a665173010ab7ce12dda72f9f4d815010ea9d0b02d3e4473add9",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "firefox-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "56ca217f932707a868813ce60e6414b76652256b9b2af37fa8ff2662c7e1772c",
+      "baseline_sha256": "56ca217f932707a868813ce60e6414b76652256b9b2af37fa8ff2662c7e1772c",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "firefox-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "f20118794bb66cd42155b178aeb781ae568072d4135442749d9e107173c84167",
+      "baseline_sha256": "f20118794bb66cd42155b178aeb781ae568072d4135442749d9e107173c84167",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "firefox-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "8fbee8a930444d41c10b421881552699326a6953526786b797905ebf64da496c",
+      "baseline_sha256": "8fbee8a930444d41c10b421881552699326a6953526786b797905ebf64da496c",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "firefox",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "firefox-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "7d2a0b5da509ff10b33fd2a73c3e0122ee45e08ab9d936dc255f6070ae8c7208",
+      "baseline_sha256": "7d2a0b5da509ff10b33fd2a73c3e0122ee45e08ab9d936dc255f6070ae8c7208",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "overview",
+      "key": "webkit-390-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c9dda30cef063d5842ee2c1325c9a5cafd00ccdedba64ec0ad20a22e4a10b9ce",
+      "baseline_sha256": "c9dda30cef063d5842ee2c1325c9a5cafd00ccdedba64ec0ad20a22e4a10b9ce",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "members",
+      "key": "webkit-390-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2344d52cf8dad4aad0c77138794989c79d52792d39bd82045199772bf44906fa",
+      "baseline_sha256": "2344d52cf8dad4aad0c77138794989c79d52792d39bd82045199772bf44906fa",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "webkit-390-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "321cb64dd69b419aab92317c756d56c437c3bd9523ecea06003d1bc598a91c70",
+      "baseline_sha256": "321cb64dd69b419aab92317c756d56c437c3bd9523ecea06003d1bc598a91c70",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "webkit-390-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "4e5d5c1fcbb0de571cf2b57d4abc2c53d2ae2c2b1b4e51291e1c7991e94221a2",
+      "baseline_sha256": "4e5d5c1fcbb0de571cf2b57d4abc2c53d2ae2c2b1b4e51291e1c7991e94221a2",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "members",
+      "key": "webkit-390-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "1a8977290bcf7cec012fb4cafd91b2468a01529bfda7126738a3cf17bb42b94d",
+      "baseline_sha256": "1a8977290bcf7cec012fb4cafd91b2468a01529bfda7126738a3cf17bb42b94d",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 390,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "webkit-390-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "82b8818339613be2dc112a611fed8b0b890caf1b46e860dd4bce96367bf8557f",
+      "baseline_sha256": "82b8818339613be2dc112a611fed8b0b890caf1b46e860dd4bce96367bf8557f",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "overview",
+      "key": "webkit-1440-light-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "2e8bb74bdb3ceed60991db5c76636e02fa29b9acc8ea5bac93571a8d5a5150ad",
+      "baseline_sha256": "2e8bb74bdb3ceed60991db5c76636e02fa29b9acc8ea5bac93571a8d5a5150ad",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "members",
+      "key": "webkit-1440-light-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "51bd54df781d769a61f170c1aba67f209d823e23211a7124743c3b27655c5829",
+      "baseline_sha256": "51bd54df781d769a61f170c1aba67f209d823e23211a7124743c3b27655c5829",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "light",
+      "view": "rota-template",
+      "key": "webkit-1440-light-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "dfbc44cc81e547ba1a99a623117863e01f060cd9c6049e1d735f6f502792a731",
+      "baseline_sha256": "dfbc44cc81e547ba1a99a623117863e01f060cd9c6049e1d735f6f502792a731",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "overview",
+      "key": "webkit-1440-dark-overview.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress.",
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "CMC Anaesthesia rota board",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "0c94086927e30935d419eae2560f5ed8b254e302180afebb7d47513f31c659ff",
+      "baseline_sha256": "0c94086927e30935d419eae2560f5ed8b254e302180afebb7d47513f31c659ff",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "members",
+      "key": "webkit-1440-dark-members.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Open a rota stage to check progress."
+      ],
+      "overflow": false,
+      "heading": "Department members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "c337666f87be8572f68c07606d3b8616cb4b4f0583c7821363256edce2e5eb18",
+      "baseline_sha256": "c337666f87be8572f68c07606d3b8616cb4b4f0583c7821363256edce2e5eb18",
+      "equal": true,
+      "capture_attempts": 2
+    },
+    {
+      "browser": "webkit",
+      "width": 1440,
+      "scheme": "dark",
+      "view": "rota-template",
+      "key": "webkit-1440-dark-rota-template.png",
+      "fonts": "loaded",
+      "workflow": [
+        "Checklist checked for this month.",
+        "Checklist checked for this month."
+      ],
+      "overflow": false,
+      "heading": "Steps 2–3 · Build the template and assign members",
+      "no_visible_skeleton": true,
+      "page_errors": [],
+      "png_sha256": "ca7bfd5e381f242c09422fa93c5e5156acb197067042d3de7bce8485b12c29f7",
+      "baseline_sha256": "ca7bfd5e381f242c09422fa93c5e5156acb197067042d3de7bce8485b12c29f7",
+      "equal": true,
+      "capture_attempts": 2
+    }
+  ],
+  "browsers": [
+    {
+      "name": "chromium",
+      "version": "156.0.8078.4",
+      "immutable_manifest_sha256": "cc6537baa9aca099f0f92abafef5601a97aea30048753700b3ef58cf91f87e0d"
+    },
+    {
+      "name": "firefox",
+      "version": "157.0",
+      "immutable_manifest_sha256": "6b5a2b95a7f042cfc665a111228c2c452043c30b3a4df5abf94fcd2cc6c3f7bc"
+    },
+    {
+      "name": "webkit",
+      "version": "27.2",
+      "immutable_manifest_sha256": "635a520d7ab94906eaeefd801fb152c9ed9d39afceb1e946b8ad38107533ebdf"
+    }
+  ],
+  "negative_controls": [
+    {
+      "browser": "chromium",
+      "isolated_change": "Fixed 64px magenta square injected only into candidate DOM after normal comparison",
+      "detected": true,
+      "baseline_image_unchanged": true,
+      "baseline_manifest_unchanged": true,
+      "changed_png_sha256": "ea9f260398beaee251804d65a75e24eac623d92117529cd7a392f70607b3d332"
+    },
+    {
+      "browser": "firefox",
+      "isolated_change": "Fixed 64px magenta square injected only into candidate DOM after normal comparison",
+      "detected": true,
+      "baseline_image_unchanged": true,
+      "baseline_manifest_unchanged": true,
+      "changed_png_sha256": "ad4a53a6e981353bce5cdfbc1c4e23df8dbe7d1bf68fc503bfbb5a0ffbe0a410"
+    },
+    {
+      "browser": "webkit",
+      "isolated_change": "Fixed 64px magenta square injected only into candidate DOM after normal comparison",
+      "detected": true,
+      "baseline_image_unchanged": true,
+      "baseline_manifest_unchanged": true,
+      "changed_png_sha256": "f7853059568207182f27d720c0f21fdd2fa725ef2c9e5c85c4de1ffde84a3721"
+    }
+  ],
+  "limitations": [
+    "New frozen-build repeatability baseline, not a historical or owner-approved visual design certificate.",
+    "Desktop engines and emulated widths do not prove physical iOS/Android or native browser zoom.",
+    "Exact bytes are compared only within the same browser engine/version, viewport, theme, fixture and frozen build."
+  ],
+  "fixture_launcher_pid": 5532,
+  "baseline_images_still_match_manifest": true,
+  "source_hashes_after": {
+    "admin-delete.ts": "7a3eb13237272ad8b44f523bea5483ebeae60fc9c8b58d92035fe15c74528979",
+    "admin-preview.ts": "6f6b041bdff47a07f5b02ae932d9a8cebafb14c173dcdcd69d10b190237227ae",
+    "analysis-charts.ts": "263a62042c0dd00949564d0fb675615d01b985618a80ae4f8d012916da71af38",
+    "api-errors.ts": "55d90faf3f364b3a7835fe5dd465f6b3633e05942bd6f71e37d89fb7b7f8b94d",
+    "assistant-ot-reference.ts": "be25fecb48564b9a11b7a99e4f601b22bedc9b52fa08b5404352fa6e508e58de",
+    "assistant-reference.ts": "67dce77f4f24271e4843c196c06f3824f5b000809265c7c140bb06d13977d9e1",
+    "audit-time.ts": "136542cb2daec343417532d372f2e8ce01a0e6103ef6c62a7a4a8017ac8a6d15",
+    "balance-duties.ts": "3a121f99bf7e2e326e23f38985dd530e6693b707b62d93749af84dfd725fe271",
+    "component-reference.css": "46ed291bfdd2463fdc470392a12207bf37fca0478587c24a5019b82e6f7262ee",
+    "component-reference.ts": "447301a478bda5d726865baaf7ca604999f562943689d863aea1ff8935aec27b",
+    "compute-conflict.ts": "154baeae48668b47ca88744a8c8ddec8b597668d6ac03865a766f083e780ca1b",
+    "compute-device.ts": "386a4d1187ab6377c8f5ca7a10c5492b0c8140970cd7cb62bacec538cbd8c076",
+    "compute-protocol.ts": "d9dff1ad6ddda42e63da02dc6dd3d322f3cdc17fe824698e578a38cfcc57e1a5",
+    "compute-worker.ts": "f67f75b98cbc72932e706167253d1e4df1f5234fe6346aa0d94191ff31a3fe7b",
+    "connection-status.ts": "bb8080819c5d9aac5c5caf402565256bf2df0129a08367cdb6a41fadc2311007",
+    "data-sync.ts": "8408ff9eb6369d486126b7471ffc15a45fbe7f6fe5decd73b231f1dbf07c2f02",
+    "decorative-icons.ts": "7e2d11356114e96f242435a2cd7cb7bc24cdc1787142e864e1cf053f92c373d7",
+    "diagnostics-summary.ts": "2ff6394f8659735796af81a155592034537507b69c380a6351292c5d6f44e5e7",
+    "extra-duty.ts": "f165d988ea005be75f196becbce6a37886954bdf051e8b9638a2b9ee50a4cb33",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93",
+    "frontend-runtime.ts": "45efce04e229e0bdcbc84de4c9570dd9c04877b2adb869269a6e40ff68b12a01",
+    "generation-comparison.ts": "a331e6a20880b4535401262a3da35f2a98d38af93061552867e6f71d0d18115e",
+    "generation-reversal-scope.ts": "4f5ce7136076e2b9ab3f07f91405083a7955425f19ebc7b8cdd1e6e22108e2af",
+    "history-filter.ts": "9f4540aabab34b3eb4732b28f415f40281f393d92e49c988c77b9e57d4e5310e",
+    "import-report.ts": "e33b0081d3f42286b4838160bb73f0dfcba0f77b493271e3fa8ce6a466b68a38",
+    "import-review-presentation.ts": "4371d8a267480de774dbe32232cdeead69c041d8803bdcc9d9b24d5c7d13f8a9",
+    "interface-experience.ts": "4c85f71da2edf924ee09095864af399ffcb2cb7b6bf55a512c8214af3179ea37",
+    "interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281",
+    "leave-approval.ts": "8ce8f7c7728f6de08ded64d1201fc3946cd36788cc350b34a87e27f33338809f",
+    "leave-calendar-focus.ts": "93bc00fb0c753ef342412e2f58730126d17918c09edfd6f3e58f72b43d1cc2b3",
+    "leave-counting-basis.ts": "da76459fdbe529cd338e3dc11ac2bfe136979bef96affdcf4df1e1cf86886cd8",
+    "leave-day-selection.ts": "91bcc0b5d45b1147a72dc32e283427b8eaef4dee61ecdf1304a702d001831152",
+    "leave-impact-view.ts": "85ed85e8a193c12cfa6f00a04ba7af9e245e6a18f05eb3f8308959ad21714878",
+    "leave-repair.ts": "f47987d91afbf7b9541089128e3bb9e73b985debeb349137d4478764c9b67ca4",
+    "leave-session-label.ts": "158ba13efc266192fecccd1144b6a86a4223b53ae6aed4837cb208ca7892c338",
+    "limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "list-pagination.ts": "f2c34b4ef31800f71d207f317cbfed9d07521e2eb0e9488187bb4351561ba184",
+    "main.ts": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3",
+    "mapping-reference-details.ts": "1f903b142cea375127e1a8e61cba8fdf8442708fc71061ef2f7eb74477f4eca9",
+    "member-bulk.ts": "8ae7cf7d899a528027d9362c6f4c895d0cb9f8b14fdb2a3458acc090617f378d",
+    "member-duplicates.ts": "f43e871e219a6652bad3fa027b2566448ed69ef51a833f185821cbfa0b70f4c5",
+    "member-import-history.ts": "7a97dcafc17024d438d2c4c0353c0d6f5073a87bb02e0933b853de1a7f13a762",
+    "member-import.ts": "d985f4aefa5bfdd71b6f0a53995a8c63b3c827639158ec584b97e72f14ced061",
+    "member-leave-cancel.ts": "0b33a1133b7500e7c8bb13399f3debab3e8a6ad22cb188a8470935c47e1382cf",
+    "member-leave-filters.ts": "d82898fc5d67f0f5c7d554409f13d63300c7b66acd838ecffb1afd49f4e91acd",
+    "member-leave-history.ts": "335fb67938394aca867b95cee4e0e03782e96864694b94ea19314e1e04f0eaa1",
+    "member-leave-statistics.ts": "a6f13d593108106fa51b9e484d0b82d98c40020fda34c53458bca034dfa8d8a3",
+    "member-presentation.ts": "71c8c8f7b1eadd1d02e84e3a997f3c636a3b7edb04b4bf527b19bdde223c5f60",
+    "member-profile.ts": "6874284e2437402f0cb00d57841f0d4170d8ecc6f2067ad2a156e38c3b0b69f2",
+    "member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "mobile-filter-panel.css": "36c081ee1ef4a16623d2d7c42070b7ad7ad643245b758dd74e00fcba49dc6318",
+    "mobile-filter-panel.ts": "2949db946d0c737c98d8fe28e23a2295118dea91fcecc0c0d5cdb99558abaa3e",
+    "navigation-history.ts": "1927c9196352c92e46619fa4cbd8075bcabd34febb2b0e84403d536e5623988e",
+    "objective-basis.ts": "932ada51f990809da5a5f4423db3fb698d55686ac61fc0ff4c33ab045cd3e319",
+    "operational-import.ts": "a9cbf7c803917c1a466eb94430977ad87f73f9c9a8ba8e9450f56751a59da205",
+    "ot-calendar-model.ts": "9526fd0597b7c69e294fec5c7bc8241ef4a81129feb55451d1588b4c47a1a630",
+    "ot-calendar-transfer.ts": "e2fb28be6b4342655c8109cac3fa7b9d9f557ff12f8b0f20ecef917aa09e3c7b",
+    "ot-calendar.css": "0f5500352d03a7d3fb93a33d3738abd29d1e22920adb2017c5fecd8f590b414a",
+    "ot-calendar.ts": "264cbbda92c34a328d9ee6ea8c2071923f79b482dc86cb0c8f839f1aef776d3c",
+    "ot-month-capacity.ts": "aeca9fb822cf5e9b0507f2177d02ed22e5190f911d50fbcfd6233d53b0defc0a",
+    "past-duties.ts": "479c959954b1ffd85d574a662ae4d185cab170ed742618934306646340624e6e",
+    "premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "proposal-fairness.ts": "6be206883cb2fc113af903d59a464846d31928798adfc1cc21983966aea38cda",
+    "record-workspace.ts": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2",
+    "recycle-bin.ts": "8d8cf469c4262444e0d4fbd3bb9764177bd0e7fe09076edeca03b583a531a03a",
+    "reference-workspace.ts": "91133b6913c3e7c5a493bbf19436ca06ba5ad9d1813a13974c70d0d6473a434a",
+    "review-presentation.ts": "fb40b389ba7958b3678ed45855574b342f05e32a4391b627f627e353baed9a6d",
+    "review-slot-accessibility.ts": "43c37d8fa48f1c75d26600bd7dc05382b12502cef2f7a6347584c5e64461f01c",
+    "rota-calendar-key.ts": "baa19fe40877fa5650b68ed65edee2d5f2481ab28cf4b4aa2a444d3b9e730d27",
+    "rota-compute.ts": "4fbe01ec80e3a07f79deb6adc45d0736dfc16c3d7d9403ecb7b86abc458f1cf5",
+    "rota-intelligence.ts": "bfacae8e45fc325c6dc310784fffeeb069b7a7190a820b919727273fb537d8e9",
+    "rota-rules.ts": "ebf2734ccfe81a8ff3b3530a5f94213a77b2f5c9faf052e02faa3222aa7756ea",
+    "rota-table-context.css": "6e831eabb0ceb0a58298589256eb9b5da3104989da581da2f79489d066773548",
+    "rota-table-context.ts": "54f6f59974eb28758e597340ff1da1f564b0cca3683886b1e8d76702774365c1",
+    "services/api.ts": "d068a3a6db5b9cd60f32d56205ff246f4c6085220ca5a2e5200bf0db110b33ae",
+    "session-role.ts": "bb13b581f4d2320d7010ca754567ed2aa7a504abd4ec3eaae6bfbc830306fb1b",
+    "shell-accessibility.ts": "c27487b6da104ea7ff500de32d188b52e07cb914f0957fe74dca9c6b0b7d67c2",
+    "styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "superadmin.ts": "55e7a34e8bcae001b7d8b805241ada151edb5e890ecf2efeed2cd326019bb636",
+    "ui-feedback.ts": "af25aa3329afbe97de610ecfd83a00c70991863b2cba8ba5e301c205230f19da",
+    "ui.ts": "680d7830bca8826b46b6f1dc2c0d064d2a3a2e16fb41188d2c323de6bccf85b2",
+    "unit-board-filters.ts": "1c01b57eace54e99d01205fc07273bacbfe1649c4db576763bb55768d0d33766",
+    "unit-member-lists.ts": "54810229ccec2d2000aa71eb6e0740529be5286b78b0701adce6b309070d01dc",
+    "unit-modal-accessibility.ts": "f24dc45dd7b548ac66311252cb03c74430a117949e7b76bc72c0a3c652f6b147",
+    "unit-settings-recovery.ts": "9e899c32f81c23b2fbedbe164e188880c21cc7dad5021a57f6cac9fe98e38679",
+    "vite-env.d.ts": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5",
+    "workflow-import-history.ts": "b04102c7dd2578e3ccc417920c83d6ff67a8f483059f17ae157e52ce5ff34b18",
+    "workspace-load-state.ts": "cdd0e323d7e83e6e668a381bbfcc37cad4726b1193ac5de31d5f14e03eecd9c6",
+    "workspace-orientation.ts": "9ce0d4f3491be38357d1728d02faef8ef601273cf66d696a8884ce582ec610f6"
+  },
+  "source_hashes_unchanged": true,
+  "finished_at": "2026-11-29T14:33:09.870Z"
+}

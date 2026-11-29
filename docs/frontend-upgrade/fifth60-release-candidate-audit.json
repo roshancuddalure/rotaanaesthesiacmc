@@ -1,0 +1,412 @@
+{
+  "created_at_utc": "2026-11-29T14:14:21.426819+00:00",
+  "scope": "Read-only candidate audit and explicit staging suggestions. Does not stage, commit, deploy or certify still-running tests.",
+  "baseline_commit": "2cd65ba766fe7d8e4b9c952da65ae736a598628c",
+  "status": "source_review_pass_runtime_gates_pending",
+  "backend_app_changed_paths": [],
+  "api_service_changed_paths": [],
+  "domain_assessment": "No backend application or API-service changes vs live baseline. Presentation adapters retain source values and payload contracts. This is source-diff evidence, not an allocation clinical safety certificate.",
+  "shared_escape_review": {
+    "single_cancellable_request": true,
+    "native_default_prevented": true,
+    "respects_child_default_prevented": true,
+    "draft_busy_cancel_listeners_preserved": true,
+    "focus_return_logic_unchanged": true,
+    "runtime_cross_engine_lifecycle_required": true,
+    "notes": "Changed workspace handler intercepts Escape and dispatches one cancellable cancel event. Existing listeners retain dismissal veto. Child-consumed Escape now returns early. Parent must retain terminal real-editor runtime receipt before release."
+  },
+  "browser_security_review": {
+    "new_app_network_destinations": false,
+    "new_auth_or_storage_mechanisms": false,
+    "tls_or_csp_relaxation": false,
+    "dynamic_code_evaluation_added": false,
+    "new_navigation_or_popup_capability": false,
+    "tests_route_only_isolated_api": true,
+    "notes": "Review inert/focus helper restores prior inert state. New text adapters escape external unit/labels or use textContent. Browser fixtures may replace explicitly labelled responses and use synthetic credentials; those are test-only."
+  },
+  "privacy_scan": {
+    "files_scanned": 240,
+    "candidate_findings": [],
+    "excluded_unrelated_sensitive_file": "docs/allocation-progress/revision19-unresolved-member-proposal-reproducer.json",
+    "limitations": "Heuristic secret and identity-field scan plus manual source/evidence-structure review; cannot certify arbitrary unnamed free-text identifiers. No values printed."
+  },
+  "curated_paths": {
+    "source": [
+      "frontend/src/analysis-charts.ts",
+      "frontend/src/interface-experience.ts",
+      "frontend/src/interface-upgrade.css",
+      "frontend/src/limits.ts",
+      "frontend/src/main.ts",
+      "frontend/src/member-workspace.ts",
+      "frontend/src/record-workspace.ts",
+      "frontend/src/leave-day-selection.ts",
+      "frontend/src/leave-session-label.ts",
+      "frontend/src/review-presentation.ts",
+      "frontend/src/review-slot-accessibility.ts"
+    ],
+    "tests": [
+      "frontend/tests/interface-experience.test.mjs",
+      "frontend/tests/limits.browser.mjs",
+      "frontend/tests/critical-visual-regression.browser.mjs",
+      "frontend/tests/leave-day-session-lifecycle.browser.mjs",
+      "frontend/tests/leave-session-label.test.mjs",
+      "frontend/tests/native-editor-lifecycle.browser.mjs",
+      "frontend/tests/overview-empty-history.browser.mjs",
+      "frontend/tests/policy-settings-lifecycle.browser.mjs",
+      "frontend/tests/record-save-focus.browser.mjs",
+      "frontend/tests/reduced-motion.browser.mjs",
+      "frontend/tests/review-chart-print.browser.mjs",
+      "frontend/tests/review-presentation.test.mjs",
+      "frontend/tests/review-slot-lifecycle.browser.mjs",
+      "frontend/tests/working-month-history.browser.mjs",
+      "frontend/tests/record-save-edit-lock.browser.mjs"
+    ],
+    "public_evidence_and_reports": [
+      "docs/allocation-progress/leave-day-session-lifecycle-verification.json",
+      "docs/allocation-progress/native-editor-diagnostic-awaited-confirm.json",
+      "docs/allocation-progress/native-editor-diagnostic.json",
+      "docs/allocation-progress/native-editor-discard-dom.json",
+      "docs/allocation-progress/native-editor-discard-events.json",
+      "docs/allocation-progress/native-editor-escape-fix-diagnostic.json",
+      "docs/allocation-progress/native-editor-lifecycle-initial-failed.json",
+      "docs/allocation-progress/native-editor-lifecycle-record-reproduction.json",
+      "docs/allocation-progress/native-editor-lifecycle-save-focus-failed.json",
+      "docs/allocation-progress/native-editor-lifecycle.json",
+      "docs/allocation-progress/overview-empty-history-verification.json",
+      "docs/allocation-progress/policy-settings-lifecycle-failed-harness-guard.json",
+      "docs/allocation-progress/policy-settings-lifecycle-failed-hmr-context.json",
+      "docs/allocation-progress/policy-settings-lifecycle-resume60.json",
+      "docs/allocation-progress/policy-settings-lifecycle.json",
+      "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+      "docs/allocation-progress/record-save-focus-verification.json",
+      "docs/allocation-progress/record-save-focus-webkit1440.json",
+      "docs/allocation-progress/review-chart-print-fixture-context-failure.json",
+      "docs/allocation-progress/review-chart-print-verification.json",
+      "docs/allocation-progress/review-slot-lifecycle-verification.json",
+      "docs/allocation-progress/working-month-history-harness-seed-failure.json",
+      "docs/allocation-progress/working-month-history-verification.json",
+      "docs/frontend-upgrade/FOURTH30_REPORT.txt",
+      "docs/frontend-upgrade/RELEASE_REPORT.txt",
+      "docs/frontend-upgrade/THIRD30_REPORT.txt",
+      "docs/frontend-upgrade/acceptance.txt",
+      "docs/frontend-upgrade/action-tracker.json",
+      "docs/frontend-upgrade/chart-accessibility-inventory.json",
+      "docs/frontend-upgrade/critical-visual-preflight-ready.json",
+      "docs/frontend-upgrade/critical-visual-preflight.json",
+      "docs/frontend-upgrade/critical-visual-regression.txt",
+      "docs/frontend-upgrade/crossbrowser-final-performance.json",
+      "docs/frontend-upgrade/crossbrowser-final-visual-regression.json",
+      "docs/frontend-upgrade/crossbrowser-performance-initial-failed.json",
+      "docs/frontend-upgrade/crossbrowser-performance-preintegration-readiness-incomplete.json",
+      "docs/frontend-upgrade/crossbrowser-performance-second-failed.json",
+      "docs/frontend-upgrade/crossbrowser-performance.json",
+      "docs/frontend-upgrade/fifth60-critical-visual.json",
+      "docs/frontend-upgrade/fifth60-independent-acceptance-audit.json",
+      "docs/frontend-upgrade/fifth60-production-backup-receipt.json",
+      "docs/frontend-upgrade/fourth30-policy-settings-audit.json",
+      "docs/frontend-upgrade/fourth30-visual-resumed.json",
+      "docs/frontend-upgrade/reduced-motion-verification.json",
+      "docs/frontend-upgrade/release-manifest.json",
+      "docs/frontend-upgrade/remaining-work-packages.json",
+      "docs/frontend-upgrade/rota-colour-inventory.json",
+      "docs/frontend-upgrade/third30-acceptance-audit.json",
+      "docs/frontend-upgrade/fifth60-api-call-parity.json",
+      "docs/frontend-upgrade/fifth60-release-candidate-audit.json",
+      "docs/allocation-progress/record-save-edit-lock.json",
+      "docs/frontend-upgrade/fifth60-api-call-parity-printer-format-finding.json"
+    ]
+  },
+  "do_not_stage": [
+    "backups/",
+    "cred/",
+    "Debug/",
+    "Review/",
+    "docs/allocation-progress/revision19-unresolved-member-proposal-reproducer.json",
+    "Unrelated tools/allocation* and revision19/revision20 audit utilities",
+    "Any source/test/evidence changed by unrelated work outside this curated list"
+  ],
+  "source_sha256": {
+    "frontend/src/analysis-charts.ts": "263a62042c0dd00949564d0fb675615d01b985618a80ae4f8d012916da71af38",
+    "frontend/src/interface-experience.ts": "4c85f71da2edf924ee09095864af399ffcb2cb7b6bf55a512c8214af3179ea37",
+    "frontend/src/interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281",
+    "frontend/src/limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "frontend/src/main.ts": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3",
+    "frontend/src/member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "frontend/src/record-workspace.ts": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2",
+    "frontend/src/leave-day-selection.ts": "91bcc0b5d45b1147a72dc32e283427b8eaef4dee61ecdf1304a702d001831152",
+    "frontend/src/leave-session-label.ts": "158ba13efc266192fecccd1144b6a86a4223b53ae6aed4837cb208ca7892c338",
+    "frontend/src/review-presentation.ts": "fb40b389ba7958b3678ed45855574b342f05e32a4391b627f627e353baed9a6d",
+    "frontend/src/review-slot-accessibility.ts": "43c37d8fa48f1c75d26600bd7dc05382b12502cef2f7a6347584c5e64461f01c",
+    "frontend/tests/interface-experience.test.mjs": "e8549282d0f6bd4cc2c7d6394c889b30ad374bfd19d97eb390ce49afe901403a",
+    "frontend/tests/limits.browser.mjs": "b653a6a1275c319658af04179713f4b253fa6c7ee7b2544cfff2b86286d22fc1",
+    "frontend/tests/critical-visual-regression.browser.mjs": "a1ba24770fd42b6db71d4cabba5fe22871e6b38a2c7320a321de7557195e5b31",
+    "frontend/tests/leave-day-session-lifecycle.browser.mjs": "66a658ce271a6d0b0847871ad36a1432fb6a73898c266e5375d47cd56375a356",
+    "frontend/tests/leave-session-label.test.mjs": "af19938e361d4557918537016b074feca9fba4a3365e640b3f4b8fe9c0f345fe",
+    "frontend/tests/native-editor-lifecycle.browser.mjs": "4000022429f032060102a6d0995ccd46cb2a314eaa075f7e9c0b3a53c14698dd",
+    "frontend/tests/overview-empty-history.browser.mjs": "004d927a577239a4c0168088506a1cbe129d5cd872a9b2a91386200f01d75534",
+    "frontend/tests/policy-settings-lifecycle.browser.mjs": "ee58fec3e88bfc6dead97728074823de313b5178097ee806e579eeeed9189e1d",
+    "frontend/tests/record-save-focus.browser.mjs": "7401679275d59e4f275c1932a2328827b0047f4de2e9345d291c116a5c3cdcb4",
+    "frontend/tests/reduced-motion.browser.mjs": "22c600e1323fc04bb00baa6dd424838d507909f7866177e45bd0b89c8e3f932b",
+    "frontend/tests/review-chart-print.browser.mjs": "947f7c747f4ee04bed13d06ba7da9b862dbb8ab832f87420b8788fbce4bd328a",
+    "frontend/tests/review-presentation.test.mjs": "1980fcc81c4cecf1a0998f1a267bf23501cca26f830bde6281e6ed03c2fb8a1b",
+    "frontend/tests/review-slot-lifecycle.browser.mjs": "c984f9148b1d7a4ab57c794dd01f0378afe689a1f7eff9e1e710705c4581e321",
+    "frontend/tests/working-month-history.browser.mjs": "84e1a63e92049c822b49eb484b6b4b2563f0b9a48d37badd05b310494b4db18b",
+    "frontend/tests/record-save-edit-lock.browser.mjs": "c7db9f316f040e33e74c9d682ce1a47f7ee69f90677090f551f2fc9621d0e3f0"
+  },
+  "evidence_status_at_audit": {
+    "docs/frontend-upgrade/action-tracker.json": {
+      "status": "not_explicit",
+      "sha256": "522658b822912c232b2b6d19bdf79f89a851186bc2683f24cb232bfa21804ee4"
+    },
+    "docs/frontend-upgrade/release-manifest.json": {
+      "status": "not_explicit",
+      "sha256": "0dcb6b0804594e088f480aa4a8a244061fdfa4a27d6905204a2a80d4d0290d09"
+    },
+    "docs/frontend-upgrade/third30-acceptance-audit.json": {
+      "status": "not_explicit",
+      "sha256": "2a541b36d9865254562c18670b5f83de419d5c1103d38ff3b74f1b6e95cdcb1e"
+    },
+    "docs/frontend-upgrade/chart-accessibility-inventory.json": {
+      "status": "inventory_complete_source_review_gaps_remain",
+      "sha256": "b5b437e9e7037fe0eda15573dd2fe63638db2d1c1bf64b3bf72efdd2a084bf05"
+    },
+    "docs/frontend-upgrade/critical-visual-preflight-ready.json": {
+      "status": "passed",
+      "sha256": "f027eb01d474ab4f1f49a826c61afbd23760dde238f61fd10c62ce22e1bc4701"
+    },
+    "docs/frontend-upgrade/critical-visual-preflight.json": {
+      "status": "failed",
+      "sha256": "a4491dfa76550a0efd6c306d4b8de1e1a1e72dd927d9ea8e50740a6bcd12f04a"
+    },
+    "docs/frontend-upgrade/crossbrowser-final-performance.json": {
+      "status": "findings",
+      "sha256": "7b932a4f1972ce4acba2ef45f6e7442891f72e25d91b3dccd072cea9ab20544e"
+    },
+    "docs/frontend-upgrade/crossbrowser-final-visual-regression.json": {
+      "status": "failed",
+      "sha256": "e8a40e114a84b982f65dc572b003b5114b7b0f2caf55ee3b7a145288881994f8"
+    },
+    "docs/frontend-upgrade/crossbrowser-performance-initial-failed.json": {
+      "status": "failed",
+      "sha256": "662ee2a27ccb1d0dfbeaef4fd53fb3cd49950cf76fd6bd303fdbfbf3dfa1fce6"
+    },
+    "docs/frontend-upgrade/crossbrowser-performance-preintegration-readiness-incomplete.json": {
+      "status": "running",
+      "sha256": "80bf95cc82bbc02cfb162e3e5c39f0738ee3415b1a55d1420fb9fa00b56a0b48"
+    },
+    "docs/frontend-upgrade/crossbrowser-performance-second-failed.json": {
+      "status": "failed",
+      "sha256": "015afbfb0e7138d103d3afcf51a4c58ccfcc9366b681fb188c837927233b1430"
+    },
+    "docs/frontend-upgrade/crossbrowser-performance.json": {
+      "status": "running",
+      "sha256": "80bf95cc82bbc02cfb162e3e5c39f0738ee3415b1a55d1420fb9fa00b56a0b48"
+    },
+    "docs/frontend-upgrade/fifth60-critical-visual.json": {
+      "status": "findings",
+      "sha256": "c597272172f12099d1823e887e4a30e2a8677d65d44edc91c827ac45c3077b35"
+    },
+    "docs/frontend-upgrade/fifth60-independent-acceptance-audit.json": {
+      "status": "not_explicit",
+      "sha256": "1af719e0764379e5aeda646ec5199a2f8d66cfc00f5b4527572dcf33fb6d3149"
+    },
+    "docs/frontend-upgrade/fifth60-production-backup-receipt.json": {
+      "status": "backup_verified",
+      "sha256": "d02292db38da311374fc3f226f762fbf9803c44d407cbe01558a8b3e8944c89e"
+    },
+    "docs/frontend-upgrade/fourth30-policy-settings-audit.json": {
+      "status": "verification pending",
+      "sha256": "4ecf9be71e7185b18b564d02203cf4de3e417630f7653a3ac7edc2202c456f3a"
+    },
+    "docs/frontend-upgrade/fourth30-visual-resumed.json": {
+      "status": "passed",
+      "sha256": "7bf7740e19556d1443f4ade99225f18eef66c820cb507b3f7494ee26cf195451"
+    },
+    "docs/frontend-upgrade/reduced-motion-verification.json": {
+      "status": "passed",
+      "sha256": "3b8aa2190b319e53f52f0fb77f8d03130fcc95b0e8f53637348a867b42f53f42"
+    },
+    "docs/frontend-upgrade/remaining-work-packages.json": {
+      "status": "not_explicit",
+      "sha256": "88dae3b501be5cd4be9fe06077d9ac0cf8465f3b7ea3eeb16d5b072bed3b7e86"
+    },
+    "docs/frontend-upgrade/rota-colour-inventory.json": {
+      "status": "inventory_complete_with_gaps",
+      "sha256": "8d590a272fce2aeecdead93390963b5b2b56e1da75e394f0eb964513d5d7d45d"
+    },
+    "docs/allocation-progress/leave-day-session-lifecycle-verification.json": {
+      "status": "passed",
+      "sha256": "eb3d2bd954fce8303bf0ef0c087880e6a895384ffcc669de2b5115bde7d3b978"
+    },
+    "docs/allocation-progress/native-editor-diagnostic-awaited-confirm.json": {
+      "status": "failed",
+      "sha256": "99af98582ccedc1cbcae86a7aa90ce9a93fb341ea3f85ca421c05d7537138ce0"
+    },
+    "docs/allocation-progress/native-editor-diagnostic.json": {
+      "status": "failed",
+      "sha256": "cf81a6cd6901a761ce9cbee062ebb2ab3130f12bb872ee7931e80546837ea7cd"
+    },
+    "docs/allocation-progress/native-editor-discard-dom.json": {
+      "status": "failed",
+      "sha256": "e9db55c136ce58afee412f14a53bbd58ca5ecfb93a8c8c9ae38c3b0248af7688"
+    },
+    "docs/allocation-progress/native-editor-discard-events.json": {
+      "status": "failed",
+      "sha256": "f9fbde33fec91d7c903a3db01b8da2079011248293657c12c3be04b78eed8017"
+    },
+    "docs/allocation-progress/native-editor-escape-fix-diagnostic.json": {
+      "status": "pass",
+      "sha256": "8cc8bc8934e38fd5f7dcb37035fe00b8f698dd854f5cbecc25a493b94be4fca2"
+    },
+    "docs/allocation-progress/native-editor-lifecycle-initial-failed.json": {
+      "status": "failed",
+      "sha256": "dfdbadebddab79bac3b3cd934ba59a6a542cc267704e3996943107f5185f1279"
+    },
+    "docs/allocation-progress/native-editor-lifecycle-record-reproduction.json": {
+      "status": "failed",
+      "sha256": "9c37967d858277a57ea175b6cb1cea499c5db6a623603871455105e89c47221e"
+    },
+    "docs/allocation-progress/native-editor-lifecycle-save-focus-failed.json": {
+      "status": "failed",
+      "sha256": "4feff7aaedb0e4a78b2f0f3bb080df1252e03db2d9ca9df601fdad4eb331cbd4"
+    },
+    "docs/allocation-progress/native-editor-lifecycle.json": {
+      "status": "pass",
+      "sha256": "98db076a44c041f3c7428d05ab122bbead80d3c01bcdd0428e7d5691e3e71c0a"
+    },
+    "docs/allocation-progress/overview-empty-history-verification.json": {
+      "status": "passed",
+      "sha256": "7baaa83d4f80c38bf9be2fa72020f36468b05bdfad964b4689753ad8de9a97ae"
+    },
+    "docs/allocation-progress/policy-settings-lifecycle-failed-harness-guard.json": {
+      "status": "failed",
+      "sha256": "092341c2501605023c14ff0612b9e2bc1210aab255f275e339a05ac5f0c72061"
+    },
+    "docs/allocation-progress/policy-settings-lifecycle-failed-hmr-context.json": {
+      "status": "failed",
+      "sha256": "a55852fb71ee18ff6fe1c94f4417f9afab04410a60916cd25c668d6fb147e991"
+    },
+    "docs/allocation-progress/policy-settings-lifecycle-resume60.json": {
+      "status": "passed",
+      "sha256": "44e442dfc2d079c71b2b969a90701e13c28a64a0c6160d50274d1ff20663b620"
+    },
+    "docs/allocation-progress/policy-settings-lifecycle.json": {
+      "status": "running",
+      "sha256": "5499187c3e6ade45634127bc3044344426085c9fcdb0058038499b09ade6d840"
+    },
+    "docs/allocation-progress/policy-settings-resume60-acceptance.json": {
+      "status": "passed",
+      "sha256": "ba861a2472f299b00f5b2fc8d3cbcefeeb7390d2ae5be31ad0687a93d3fe96f4"
+    },
+    "docs/allocation-progress/record-save-focus-verification.json": {
+      "status": "pass",
+      "sha256": "e04db33d8f5b8660e99e60865830a10cc9707178cfa0afc83448e6ff7ee498b8"
+    },
+    "docs/allocation-progress/record-save-focus-webkit1440.json": {
+      "status": "pass",
+      "sha256": "e2ad3b0769583a4c90d813b474d5df56e46948f7ef80912b7f5af50daabe4aed"
+    },
+    "docs/allocation-progress/review-chart-print-fixture-context-failure.json": {
+      "status": "failed",
+      "sha256": "d0644ab38c5958fe48449277cb68f6221c46aad49dcc5c1d34ffd141549447bf"
+    },
+    "docs/allocation-progress/review-chart-print-verification.json": {
+      "status": "passed",
+      "sha256": "562a52339a19be450f3059a5c072fd0992fbc339103f0e709bf3c65e8b2f3d36"
+    },
+    "docs/allocation-progress/review-slot-lifecycle-verification.json": {
+      "status": "passed",
+      "sha256": "b9ea7d41798bc8f76793ff1702c360824609b8a85a0afc68aac776afcb32d3f8"
+    },
+    "docs/allocation-progress/working-month-history-harness-seed-failure.json": {
+      "status": "failed",
+      "sha256": "d89ad80aff367d9d275f17431a0bf14fdd5cb97ae71c52794da743ac9d1eb62d"
+    },
+    "docs/allocation-progress/working-month-history-verification.json": {
+      "status": "passed",
+      "sha256": "3179a1840a8d0e9ff60947ee3ea2334571e733e4702eea32f519cba4c5242698"
+    },
+    "docs/frontend-upgrade/fifth60-api-call-parity.json": {
+      "status": "passed",
+      "sha256": "d648fcd7b6811963862ff8635afd2bf94d1c0fbd99c8f1d58218da0d57dc990b"
+    },
+    "docs/allocation-progress/record-save-edit-lock.json": {
+      "status": "running",
+      "sha256": "7a956fc243bcc1c210e14c7f70a6d730293da325251167e2dd168109bfc05584"
+    },
+    "docs/frontend-upgrade/fifth60-api-call-parity-printer-format-finding.json": {
+      "status": "findings",
+      "sha256": "a56da619ebd8a3414b351e17023939ece10d6d6f65288c20a14af078d4353a32"
+    }
+  },
+  "release_gate": "Keep blocked until final current-source build/unit tests, native editor/record focus and policy lifecycle runtime receipts are terminal, then root may stage curated files and deploy under standing authority. Fresh verified full backup receipt already available.",
+  "full100_complete": false,
+  "api_call_ast_parity": {
+    "scope": "TypeScript AST source parity of every call to imported services/api functions in four changed operational modules vs live2cd65ba. Comments/formatting excluded by recursively comparing AST node kinds, literal/identifier text and children; printer layout flags are excluded. No payload values or credentials recorded.",
+    "created_at": "2026-11-29T14:13:28.791Z",
+    "status": "passed",
+    "files": [
+      {
+        "path": "frontend/src/main.ts",
+        "api_call_count_before": 102,
+        "api_call_count_after": 102,
+        "all_imported_api_calls_and_arguments_ast_equal": true,
+        "current_source_sha256": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3"
+      },
+      {
+        "path": "frontend/src/member-workspace.ts",
+        "api_call_count_before": 7,
+        "api_call_count_after": 7,
+        "all_imported_api_calls_and_arguments_ast_equal": true,
+        "current_source_sha256": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8"
+      },
+      {
+        "path": "frontend/src/record-workspace.ts",
+        "api_call_count_before": 6,
+        "api_call_count_after": 6,
+        "all_imported_api_calls_and_arguments_ast_equal": true,
+        "current_source_sha256": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2"
+      },
+      {
+        "path": "frontend/src/limits.ts",
+        "api_call_count_before": 5,
+        "api_call_count_after": 5,
+        "all_imported_api_calls_and_arguments_ast_equal": true,
+        "current_source_sha256": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095"
+      }
+    ],
+    "limitations": [
+      "Does not prove arbitrary runtime values or clinical allocation results.",
+      "Shared Escape change separately requires editor lifecycle tests; this AST check is API call/argument parity only."
+    ]
+  },
+  "item98_assessment": {
+    "recommendation": "verified_for_original_stated_frontend_contract_action",
+    "basis": [
+      "No backend/app or frontend/src/services diff vs live2cd65ba.",
+      "All120importedAPIcalls and argument ASTs in main/member/record/limits are identical vs live2cd65ba.",
+      "Manual source diff finds permission gates, review token requirements, payload constructors and confirmation logic retained.",
+      "Policy230checks include exact payload/base version,403denial,409stale,422validation and duplicate guarding; four real isolated policy saves/readbacks passed."
+    ],
+    "separate_gates": [
+      "Native editor interaction runtime gate remains separately required before release under items50/83/94.",
+      "No claim about unchanged clinical allocation results or every possible server response."
+    ]
+  },
+  "record_save_lock_review": {
+    "status": "source_and_targeted_runtime_pass_final_focus_followup_pending",
+    "freeze_before_await": true,
+    "previous_disabled_states_preserved": true,
+    "previous_readonly_states_preserved": true,
+    "text_fields_focusable_readonly": true,
+    "unsupported_readonly_input_types_stay_disabled": true,
+    "unlock_before_error_focus": true,
+    "existing_payload_and_review_token_unchanged": true,
+    "notes": "Uses existing lockWorkspaceControls; preserves prior disabled and readOnly snapshots. On failure restores them before showValidation and invalidates reviewed token as before. On success unlock and close are synchronous. This prevents silent loss of text typed while the reviewed request is pending; real reproducer and controlled success/failure runtime gates remain separate evidence.",
+    "targeted_terminal_receipts": [
+      "docs/allocation-progress/record-save-edit-lock.json",
+      "docs/allocation-progress/native-editor-ordinary-locked-save.json"
+    ]
+  },
+  "release_hold": "Final focus rerun8ChromiumPASS thenFirefoxReviewbuttonlocator timeout; isolateddiagnosisactive. Finalvisualretainedbaseline rerunactive. No production deployment."
+}

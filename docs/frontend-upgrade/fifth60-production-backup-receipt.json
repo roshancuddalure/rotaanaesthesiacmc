@@ -1,0 +1,35 @@
+{
+  "created_at_utc": "2026-11-29T13:57:48.222694+00:00",
+  "status": "backup_verified",
+  "scope": "Full consistent production snapshot followed by isolated local PostgreSQL restore and exact per-table row counts/content hashes. Public receipt contains no record data or credentials.",
+  "production_data_changed": false,
+  "snapshot_mode": "repeatable-read read-only exported snapshot",
+  "source_commit": "2cd65ba766fe7d8e4b9c952da65ae736a598628c",
+  "backup_directory": "backups\\production\\2026\\11-November\\2026-11-29_19-22-03_IST_2cd65ba766fe",
+  "archive_bytes": 3789759,
+  "archive_sha256": "6317038d6e032daebd4de702ff5867f9fd91e0a9666ec86e8cdc3252d232750b",
+  "manifest_sha256": "b7df588c740ffd5ab46ce4932c6808dc87c98771d94a8b85065da4cc758dad52",
+  "restore_verified": {
+    "all_table_hashes_match": true,
+    "all_row_counts_match": true,
+    "tables": 52,
+    "application_rows": 8643
+  },
+  "independently_rehashed": true,
+  "prior_attempts": [
+    {
+      "folder": "2026-11-29_18-09-47_IST_2cd65ba766fe",
+      "status": "archive_created_only",
+      "note": "Previous worker no longer running; original snapshot inventory and restore never completed, retained as incomplete."
+    },
+    {
+      "folder": "2026-11-29_19-16-45_IST_2cd65ba766fe",
+      "status": "verification_failed",
+      "error_type": "OperationalError",
+      "note": "Stopped before archive creation. Subsequent read-only SELECT1 confirmed connection recovered; one retry completed."
+    }
+  ],
+  "log": "Debug/frontend-fifth60-predeploy-backup-retry.log",
+  "checkpoint_updated": true,
+  "api_and_backend_app_diff_vs_source_commit": []
+}

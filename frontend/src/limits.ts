@@ -141,6 +141,8 @@ interface State {
   raw: Record<string, Raw>;
   month: string;
   targets: CallLevelTarget[];
+  /** Policy returned with the target rows, independent of an older form draft. */
+  targetsPolicy: string;
   targetsBusy: boolean;
   targetsError: string;
   serverProblems: LimitProblem[];
@@ -418,6 +420,17 @@ function settingHtml(st: State, field: LimitField): string {
 
 function targetsHtml(st: State): string {
   const rows = st.targets;
+  const policyField = fieldBy(st, "fairness_rules.allocation_mode");
+  const savedPolicy = getPath(st.saved, "fairness_rules.allocation_mode");
+  const draftPolicy = st.raw["fairness_rules.allocation_mode"];
+  const policyName = (value: unknown) => policyField ? valueText(policyField, value) : String(value);
+  const policyChanged = String(savedPolicy) !== String(draftPolicy);
+  const targetsPolicy = st.targetsPolicy;
+  const policyExplanation = targetsPolicy === "equal_counts"
+    ? "Equal counts: aim for similar duty totals within each call level."
+    : targetsPolicy === "availability"
+      ? "Availability mode: individual targets are based on duties covered and fractional available posted days; raw totals can differ by more than two. Targets grow as duties are filled."
+      : "The target response uses an unrecognised approach; check the saved rules before using these figures.";
   const body = st.targetsError
     ? `<p class="limits-targets__empty is-error" role="alert">${esc(st.targetsError)} <button type="button" class="quiet-button btn-sm" data-targets-retry>Try again</button></p>`
     : !rows.length
@@ -437,7 +450,9 @@ function targetsHtml(st: State): string {
   return `<section class="limits-targets" aria-labelledby="lim-targets-title" ${st.targetsBusy ? 'aria-busy="true"' : ""}>
       <div class="limits-targets__head">
         <div><h4 id="lim-targets-title">Targets for ${esc(formatMonth(st.month))}</h4>
-          <p>The table shows the saved approach's call-level average. ${st.raw["fairness_rules.allocation_mode"] === "equal_counts" ? "Equal counts: aim for similar duty totals within each call level." : "Availability mode: individual targets are based on duties covered and fractional available posted days; raw totals can differ by more than two. Targets grow as duties are filled."} The allowed gap applies to the selected fairness measure. Safety and coverage come first. Saved changes affect new proposals only.</p></div>
+          <p data-saved-policy><strong>Saved approach: ${esc(policyName(savedPolicy))}.</strong> This is the saved version loaded in this form.</p>
+          <p data-targets-policy><strong>Table approach: ${esc(policyName(targetsPolicy))}.</strong> ${esc(policyExplanation)} The allowed gap applies to the saved fairness measure. Safety and coverage come first.${String(savedPolicy) !== targetsPolicy ? " These targets were refreshed from a different saved approach; the form still retains your loaded version and edits." : ""}</p>
+          ${policyChanged ? `<p data-draft-policy role="status"><strong>Unsaved selection: ${esc(policyName(draftPolicy))}.</strong> This does not change the targets below. Save and generate a new proposal to use it; existing duties and proposals are not changed.</p>` : `<p data-policy-scope>Saving affects new proposals. A proposal is a separate, unsaved plan until it is applied.</p>`}</div>
         <label class="limits-month" for="lim-month"><span>Month</span><input type="month" id="lim-month" value="${esc(st.month)}" data-targets-month /></label>
       </div>
       <div data-targets-body>${st.targetsBusy ? `<p class="limits-targets__empty" role="status">Working out the targets for ${esc(formatMonth(st.month))}…</p>` : body}</div>
@@ -527,8 +542,9 @@ function savebarHtml(st: State): string {
   }
   return `<div class="limits-savebar${changes.length ? " has-changes" : ""}" role="region" aria-label="Save limits">
       <p class="limits-savebar__text"><strong data-limits-unsaved>${changes.length ? plural(changes.length, "unsaved change") : "All limits are saved"}</strong>
-        <span id="lim-save-reason">${changes.length ? esc(what) : esc(reason)}</span>
-        ${changes.length && errors.length ? `<button type="button" class="limits-linkish" data-goto-error>${esc(reason)}</button>` : ""}</p>
+        <span>${changes.length ? esc(what) : ""}</span>
+        <span id="lim-save-reason">${esc(reason)}</span>
+        ${changes.length && errors.length ? `<button type="button" class="limits-linkish" data-goto-error>Go to first problem</button>` : ""}</p>
       <div class="limits-savebar__actions">
         <button type="button" class="quiet-button" data-limits-reset ${changes.length ? "" : "disabled"}>Reset</button>
         <button type="button" class="primary" data-limits-save ${changes.length && !errors.length ? "" : "disabled"} aria-describedby="lim-save-reason">Save limits…</button>
@@ -647,6 +663,7 @@ function applyRead(st: State, read: LimitsRead, keepEdits: boolean): void {
   st.fields = mergeFields(read.fields);
   st.saved = normalizeLimits(read.limits, read.defaults);
   st.targets = Array.isArray(read.targets) ? read.targets : [];
+  st.targetsPolicy = read.limits?.fairness_rules?.allocation_mode ?? read.defaults?.fairness_rules?.allocation_mode ?? "availability";
   st.targetsError = "";
   st.raw = rawFromSaved(st);
   for (const [path, raw] of mine) if (st.fields.some((f) => f.path === path)) st.raw[path] = raw;
@@ -662,6 +679,7 @@ async function reloadTargets(st: State): Promise<void> {
     const read = await getLimits(month);
     if (state !== st || st.month !== month) return;
     st.targets = Array.isArray(read.targets) ? read.targets : [];
+    st.targetsPolicy = read.limits?.fairness_rules?.allocation_mode ?? read.defaults?.fairness_rules?.allocation_mode ?? "availability";
   } catch (error) {
     if (state !== st || st.month !== month) return;
     st.targetsError = isNetwork(error) ? "Could not reach the server to work out the targets." : `Could not work out the targets: ${(error as Error).message || "unknown error"}.`;
@@ -766,9 +784,9 @@ async function openSaveDialog(st: State): Promise<void> {
   }
 
   function footer(): string {
-    return `<p class="limits-dialog__status" role="status" aria-live="polite" data-dialog-status>${esc(missing())}</p>
+    return `<p class="limits-dialog__status" id="lim-confirm-save-reason" role="status" aria-live="polite" data-dialog-status>${esc(missing())}</p>
       <button type="button" data-close ${phase === "saving" ? "disabled" : ""}>Keep editing</button>
-      <button type="button" class="primary" data-confirm-save ${ready() ? "" : "disabled"}>${phase === "saving" ? "Saving…" : "Confirm and save"}</button>`;
+      <button type="button" class="primary" data-confirm-save aria-describedby="lim-confirm-save-reason" ${ready() ? "" : "disabled"}>${phase === "saving" ? "Saving…" : "Confirm and save"}</button>`;
   }
 
   function render(focus?: string): void {
@@ -1162,7 +1180,7 @@ export async function renderLimitsPage(root: HTMLElement, opts: LimitsPageOption
   page.className = "limits-page";
   const st: State = {
     root, page, opts, data: read, fields: [], saved: {} as LimitSections, raw: {}, month,
-    targets: [], targetsBusy: false, targetsError: "", serverProblems: [], status: null, resetConfirm: false, othersChanged: [], forbidden: false, note: "",
+    targets: [], targetsPolicy: "", targetsBusy: false, targetsError: "", serverProblems: [], status: null, resetConfirm: false, othersChanged: [], forbidden: false, note: "",
   };
   applyRead(st, read, false);
   state = st;

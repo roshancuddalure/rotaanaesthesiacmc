@@ -261,7 +261,15 @@ export function workspaceDialog(
     { once: true },
   );
   dialog.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") e.stopPropagation();
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    if (e.defaultPrevented) return;
+    // Keep one cancellable dismissal request. Opening a native confirmation
+    // during Chromium's Escape close request can otherwise produce a second,
+    // non-cancellable cancel event and discard a draft after the user declines.
+    e.preventDefault();
+    if (dialog.dispatchEvent(new Event("cancel", { cancelable: true })))
+      dialog.close();
   });
   dialog.showModal();
   fitViewport();

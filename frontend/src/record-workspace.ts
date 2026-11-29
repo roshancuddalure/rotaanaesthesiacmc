@@ -3,8 +3,9 @@ import { request, type DepartmentMember } from "./services/api";
 import { workspaceDialog } from "./member-workspace";
 import { openUnitRegistry, openReferenceCatalog } from "./reference-workspace";
 import { createMemberInline, type NestedReferenceChange } from "./operational-import";
-import { workspaceLoading, workspaceLoadFailure, protectWorkspaceDraft } from "./workspace-load-state";
+import { workspaceLoading, workspaceLoadFailure, protectWorkspaceDraft, lockWorkspaceControls } from "./workspace-load-state";
 import { dutyImpacts, renderDutyImpact, otImpact, renderOtImpact } from "./leave-impact-view";
+import { watchFormFocus } from "./form-validation";
 
 type Row = Record<string, any>;
 let recordEditorContextSequence = 0;
@@ -399,17 +400,32 @@ export async function openRecordEditor(
         if (busy || !token) return;
         busy = true;
         const save = dialog.querySelector<HTMLButtonElement>("[data-save]")!;
+        const focus = watchFormFocus();
+        save.disabled = true;
+        form.setAttribute("aria-busy", "true");
         save.textContent = "Saving...";
         recordStatus("Saving changes...");
         try {
-          await request(`/api/v1/normalization/records/${kind}/save`, {
-            method: "POST",
-            body: JSON.stringify({
-              identity,
-              values: draft,
-              review_token: token,
-            }),
-          });
+          // Freeze the submitted values until their result. Text fields remain
+          // focusable for reading; a newer draft cannot disappear on success.
+          const readable = [...dialog.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")]
+            .filter(field => field instanceof HTMLTextAreaElement || ["text", "search", "date", "datetime-local", "email", "month", "number", "password", "tel", "time", "url", "week"].includes(field.type))
+            .map(field => ({ field, disabled: field.disabled, readOnly: field.readOnly }));
+          const unlock = lockWorkspaceControls(dialog);
+          for (const state of readable) if (!state.disabled) {
+            state.field.disabled = false;
+            state.field.readOnly = true;
+          }
+          try {
+            await request(`/api/v1/normalization/records/${kind}/save`, {
+              method: "POST",
+              body: JSON.stringify({ identity, values: draft, review_token: token }),
+            });
+          } finally {
+            unlock();
+            for (const state of readable) if (state.field.isConnected)
+              state.field.readOnly = state.readOnly;
+          }
           try { parentLifecycle?.confirmed(); }
           catch { console.warn("The dependent editor change notification could not be delivered."); }
           dirty = false;
@@ -417,14 +433,14 @@ export async function openRecordEditor(
           close();
           saved();
         } catch (error) {
-          dialog.querySelector("[data-error]")!.textContent = (
-            error as Error
-          ).message;
+          showValidation(error, focus.unchanged());
           token = undefined;
           recordStatus("Save not confirmed. Changes may already have saved. Check the records before repeating Save. Your edits remain here; review again before saving.");
           dialog.querySelector<HTMLButtonElement>("[data-save]")!.disabled =
             true;
         } finally {
+          focus.stop();
+          form.removeAttribute("aria-busy");
           busy = false;
           if (save.isConnected) save.textContent = "Save reviewed changes";
         }

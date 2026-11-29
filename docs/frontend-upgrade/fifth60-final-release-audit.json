@@ -1,0 +1,64 @@
+{
+  "created_at_utc": "2026-11-29T14:29:25.647487+00:00",
+  "status": "source_backup_and_terminal_editor_gates_verified_release_visual_and_focus_gates_owned_by_root",
+  "read_only_audit": true,
+  "baseline_commit": "2cd65ba766fe7d8e4b9c952da65ae736a598628c",
+  "final_freeze": {
+    "path": "docs/allocation-progress/frontend-fifth60-source-freeze.json",
+    "source_paths_checked": 89,
+    "mismatched_paths": []
+  },
+  "backup": {
+    "receipt": "docs/frontend-upgrade/fifth60-production-backup-receipt.json",
+    "archive_bytes_match": true,
+    "archive_sha256_match": true,
+    "manifest_sha256_match": true,
+    "restore_verified": {
+      "all_table_hashes_match": true,
+      "all_row_counts_match": true,
+      "tables": 52,
+      "application_rows": 8643
+    },
+    "production_data_changed": false
+  },
+  "terminal_editor_evidence": {
+    "docs/allocation-progress/native-editor-lifecycle.json": {
+      "status": "pass",
+      "cases": 12,
+      "real_lifecycles": 36,
+      "source_hashes_unchanged_within_run": true,
+      "current_source_mismatch": [
+        "frontend\\src\\record-workspace.ts"
+      ]
+    },
+    "docs/allocation-progress/native-editor-ordinary-locked-save.json": {
+      "status": "pass",
+      "cases": 3,
+      "real_lifecycles": 6,
+      "source_hashes_unchanged_within_run": true,
+      "current_source_mismatch": []
+    },
+    "docs/allocation-progress/record-save-edit-lock.json": {
+      "status": "pass",
+      "cases": 24,
+      "real_lifecycles": 0,
+      "source_hashes_unchanged_within_run": true,
+      "current_source_mismatch": []
+    }
+  },
+  "acceptance_assessment": {
+    "83": {
+      "recommendation": "verified_for_stated_shared_dialog_focus_requirement",
+      "basis": "Existing shell focus6 operational +6 edge-case engine tests; Review4 keyboard/inert/focus cases; shared native dialog3 editor types x3 engines x2 widths x2 themes36 real isolated lifecycle checks. Final ordinary+leave6 and controlled Save-lock24 cases support subsequent recordSave change.",
+      "limits": "Not certification of every application dialog, physical devices, screen readers or operating-system zoom."
+    },
+    "50": {
+      "recommendation": "partial_with_editor_scope_verified",
+      "basis": "Existing filter/pagination draft preservation plus36 real native lifecycle checks; final ordinary+leave6 real checks and24 controlled Save-lock cases prove the reproduced draft-loss paths fixed.",
+      "remaining": "Import-specific drafts and every operational navigation/cancellation path have not been independently demonstrated. Do not equate editor mechanism proof with all app workflows."
+    }
+  },
+  "curated_staging": "docs/frontend-upgrade/fifth60-curated-staging-paths.json",
+  "no_backend_or_api_service_source_change": true,
+  "release_gate_note": "Root still owns final frozen visual result, final focus receipt, unit/build evidence and exact commit production verification. No deployment claim made by this audit."
+}

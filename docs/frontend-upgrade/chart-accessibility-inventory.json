@@ -1,0 +1,408 @@
+{
+  "item": 70,
+  "action": "Chart table alternatives and legends",
+  "generated_at_utc": "2026-11-29T12:21:23.734833+00:00",
+  "status": "inventory_complete_source_review_gaps_remain",
+  "item_verified_complete": false,
+  "scope": "Read-only source inventory of runtime frontend graphical data surfaces and relevant related exports. No application changes. This is not a claim that every chart passed accessibility testing.",
+  "method": [
+    "Searched frontend/src TypeScript for chart, bars, inline SVG/canvas, meters, progress and inline width/height geometry; inspected shared CSS patterns and renderer call sites.",
+    "Traced all five runtime renderBarChart surfaces to shared analysis-charts helper.",
+    "Inspected balance ranges, proposal ranges, template distribution, unit monthly coverage, leave meters and status progress independently.",
+    "Excluded decorative navigation SVG icons, CSS loading skeletons, text-only rank lists/category pills, text-only generation comparison tables, and workflow step lists from chart requirements; those still need their own semantics checks.",
+    "Searched related report generator because downloaded self-contained report charts are visible to app users, but kept their server-owned source separate. No frontend canvas chart renderer found in searched source."
+  ],
+  "runtime_and_reference_surfaces": [
+    {
+      "id": "analysis-monthly-24h",
+      "name": "Analysis overview: Monthly 24hr Load",
+      "source_refs": [
+        "frontend/src/main.ts:1955",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ],
+      "exact_alternative": "Eager native table in View chart data details, caption, scoped column/row headers, exact total/weekend/weekday values; decorative columns aria-hidden. Named keyboard-scrollable visual and table regions.",
+      "legend_or_series_identification": "Weekend/weekday written legend, striped/solid differentiation.",
+      "gaps": [
+        "Table details are collapsed by default; no explicit print CSS opens these details. beforeprint hydrates deferred visuals, but does not itself expose the exact table for printed output.",
+        "No screen-reader navigation transcript or per-surface forced-colors print artifact was collected in this inventory."
+      ],
+      "next_steps": [
+        "Verify native screen-reader navigation through summary, caption, rows and values on each actual analysis tab.",
+        "Verify print output for collapsed/open data details; decide and test whether exact tables should automatically print."
+      ],
+      "verification": "Shared helper: 3 unit tests and 18 deferred-browser checks passed earlier this session; that is not a fresh end-to-end test of every analysis tab."
+    },
+    {
+      "id": "analysis-day-pattern",
+      "name": "Analysis overview: Day of Week Pattern",
+      "source_refs": [
+        "frontend/src/main.ts:1969",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ],
+      "exact_alternative": "Eager native table in View chart data details, caption, scoped column/row headers, exact total/weekend/weekday values; decorative columns aria-hidden. Named keyboard-scrollable visual and table regions.",
+      "legend_or_series_identification": "Weekend/weekday written legend; full day names retained in exact table.",
+      "gaps": [
+        "Table details are collapsed by default; no explicit print CSS opens these details. beforeprint hydrates deferred visuals, but does not itself expose the exact table for printed output.",
+        "No screen-reader navigation transcript or per-surface forced-colors print artifact was collected in this inventory."
+      ],
+      "next_steps": [
+        "Verify native screen-reader navigation through summary, caption, rows and values on each actual analysis tab.",
+        "Verify print output for collapsed/open data details; decide and test whether exact tables should automatically print."
+      ],
+      "verification": "Shared helper: 3 unit tests and 18 deferred-browser checks passed earlier this session; that is not a fresh end-to-end test of every analysis tab."
+    },
+    {
+      "id": "analysis-people-month",
+      "name": "Analysis overview: People Active by Month",
+      "source_refs": [
+        "frontend/src/main.ts:2029",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ],
+      "exact_alternative": "Eager native table in View chart data details, caption, scoped column/row headers, exact total/weekend/weekday values; decorative columns aria-hidden. Named keyboard-scrollable visual and table regions.",
+      "legend_or_series_identification": "Single named series; no color key required.",
+      "gaps": [
+        "Table details are collapsed by default; no explicit print CSS opens these details. beforeprint hydrates deferred visuals, but does not itself expose the exact table for printed output.",
+        "No screen-reader navigation transcript or per-surface forced-colors print artifact was collected in this inventory."
+      ],
+      "next_steps": [
+        "Verify native screen-reader navigation through summary, caption, rows and values on each actual analysis tab.",
+        "Verify print output for collapsed/open data details; decide and test whether exact tables should automatically print."
+      ],
+      "verification": "Shared helper: 3 unit tests and 18 deferred-browser checks passed earlier this session; that is not a fresh end-to-end test of every analysis tab."
+    },
+    {
+      "id": "analysis-weekend-month",
+      "name": "Analysis weekends: Weekend 24hr Duties per Month",
+      "source_refs": [
+        "frontend/src/main.ts:2254",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ],
+      "exact_alternative": "Eager native table in View chart data details, caption, scoped column/row headers, exact total/weekend/weekday values; decorative columns aria-hidden. Named keyboard-scrollable visual and table regions.",
+      "legend_or_series_identification": "Single named series; no color key required.",
+      "gaps": [
+        "Table details are collapsed by default; no explicit print CSS opens these details. beforeprint hydrates deferred visuals, but does not itself expose the exact table for printed output.",
+        "No screen-reader navigation transcript or per-surface forced-colors print artifact was collected in this inventory."
+      ],
+      "next_steps": [
+        "Verify native screen-reader navigation through summary, caption, rows and values on each actual analysis tab.",
+        "Verify print output for collapsed/open data details; decide and test whether exact tables should automatically print."
+      ],
+      "verification": "Shared helper: 3 unit tests and 18 deferred-browser checks passed earlier this session; that is not a fresh end-to-end test of every analysis tab."
+    },
+    {
+      "id": "analysis-fifth-call-month",
+      "name": "Analysis fifth call: 5th Call Duties per Month",
+      "source_refs": [
+        "frontend/src/main.ts:2503",
+        "frontend/src/analysis-charts.ts:26",
+        "frontend/src/analysis-charts.ts:41",
+        "frontend/src/analysis-charts.ts:47",
+        "frontend/src/premium-theme.css:717"
+      ],
+      "exact_alternative": "Eager native table in View chart data details, caption, scoped column/row headers, exact total/weekend/weekday values; decorative columns aria-hidden. Named keyboard-scrollable visual and table regions.",
+      "legend_or_series_identification": "Single named series; no color key required.",
+      "gaps": [
+        "Table details are collapsed by default; no explicit print CSS opens these details. beforeprint hydrates deferred visuals, but does not itself expose the exact table for printed output.",
+        "No screen-reader navigation transcript or per-surface forced-colors print artifact was collected in this inventory."
+      ],
+      "next_steps": [
+        "Verify native screen-reader navigation through summary, caption, rows and values on each actual analysis tab.",
+        "Verify print output for collapsed/open data details; decide and test whether exact tables should automatically print."
+      ],
+      "verification": "Shared helper: 3 unit tests and 18 deferred-browser checks passed earlier this session; that is not a fresh end-to-end test of every analysis tab."
+    },
+    {
+      "id": "proposal-fairness",
+      "name": "Compute proposal call-level minimum/maximum ranges",
+      "source_refs": [
+        "frontend/src/proposal-fairness.ts:14",
+        "frontend/src/proposal-fairness.ts:31",
+        "frontend/src/proposal-fairness.ts:40",
+        "frontend/src/rota-compute.ts:352"
+      ],
+      "exact_alternative": "Written min-max, members, raw gap and adjusted gap when availability-based; exact captioned table with scoped headers. Invalid rows withhold range/summary claims.",
+      "legend_or_series_identification": "Named call-level rows and caption explain minimum-maximum; color is decorative and track aria-hidden.",
+      "gaps": [
+        "No manual screen-reader transcript; no physical phone test."
+      ],
+      "next_steps": [
+        "Verify reading order and horizontal data-table navigation in actual compute dialog using a screen reader."
+      ],
+      "verification": "24 browser presentation cases / 240 checks at 390 and 1440, light/dark; zero axe violations, JavaScript errors or writes. Includes plot/table consistency, unknown policy, missing/inconsistent values and over-target gaps. Synthetic responses, not engine certification."
+    },
+    {
+      "id": "balance-before-after",
+      "name": "Balance duties per-call-level before/after or before/now strips",
+      "source_refs": [
+        "frontend/src/balance-duties.ts:218",
+        "frontend/src/balance-duties.ts:228",
+        "frontend/src/balance-duties.ts:245",
+        "frontend/src/balance-duties.ts:362"
+      ],
+      "exact_alternative": "Visible Before/After/Now labels, exact ranges and gaps, fair-share bounds, allowed gap, availability adjustment text; visually-hidden full narrative. Adjacent members table records individual counts.",
+      "legend_or_series_identification": "Visible Fair-share band and Lowest to highest member key at line365, aria-hidden; equivalent goal/range meaning is written per card.",
+      "gaps": [
+        "No new browser/axe/screen-reader coverage of this entire surface in this inventory.",
+        "Uses color and goal-band outline as visual differentiation; forced-colors rules exist, but their final render is unverified here."
+      ],
+      "next_steps": [
+        "Test before/after and completed states, missing goal bounds, both policy modes, print, forced colors and screen-reader narrative.",
+        "Verify written goal/range semantics fully substitute for the aria-hidden legend before certifying item70."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "template-unit-distribution",
+      "name": "Rota template relative slot distribution by included unit",
+      "source_refs": [
+        "frontend/src/main.ts:6553",
+        "frontend/src/main.ts:6564",
+        "frontend/src/main.ts:6949"
+      ],
+      "exact_alternative": "Each unit row includes exact unit name and integer count adjacent to its bar. No dedicated figure caption or distribution data table; allocation Statistics has related tables in another mode.",
+      "legend_or_series_identification": "One uniform series; parent context includes total slots, Units used and Most loaded. No explicit sentence states that widths are relative to the largest unit.",
+      "gaps": [
+        "Decorative track is not explicitly aria-hidden.",
+        "Widths have an 8% minimum for nonzero counts, so bar ratios can exaggerate small shares. Exact numbers are available, but this visual minimum is not disclosed.",
+        "No explicit units/scale legend or table association for this chart."
+      ],
+      "next_steps": [
+        "Add a caption/description stating slots per included unit and relative-to-maximum scaling.",
+        "Mark decorative track aria-hidden; retain every exact count in a semantic list or table.",
+        "Remove the minimum-width distortion or disclose a visual minimum; test zero, small and highly uneven counts without changing underlying allocation."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "unit-monthly-record-bar",
+      "name": "Unit postings monthly leave-record coverage bar",
+      "source_refs": [
+        "frontend/src/main.ts:4492",
+        "frontend/src/main.ts:4503",
+        "frontend/src/main.ts:4509",
+        "frontend/src/main.ts:4579"
+      ],
+      "exact_alternative": "Exact visible counts: without active leave records, assigned, with active leave records, and configured minimum free. Invalid counts render an explicit unavailable state.",
+      "legend_or_series_identification": "Single bar aria-hidden; text describes the monthly record measure. Nearby guidance explicitly says these counts do not establish duty-date/session availability.",
+      "gaps": [
+        "No explicit textual percentage, but exact numerator and denominator are given; percentage is decorative.",
+        "No per-surface screen-reader/forced-colors review in this inventory."
+      ],
+      "next_steps": [
+        "Verify all exact counts and scope warning remain adjacent/readable on narrow viewports and to a screen reader.",
+        "Do not relabel monthly leave-record coverage as staffing safety or duty availability."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "member-monthly-leave-meter",
+      "name": "Member profile approved leave coverage by month",
+      "source_refs": [
+        "frontend/src/member-leave-statistics.ts:45",
+        "frontend/src/member-leave-statistics.ts:84",
+        "frontend/src/member-leave-statistics.ts:88"
+      ],
+      "exact_alternative": "Each month heading followed by exact clock hours and touched calendar dates, or an unknown total with known coverage. Meter only rendered for precise values.",
+      "legend_or_series_identification": "Text says bars show known exact whole-period approved clock hours; unknown months have no bar. Meter has month-specific accessible name.",
+      "gaps": [
+        "No new browser or screen-reader test of meter semantics, month ordering or unknown states here."
+      ],
+      "next_steps": [
+        "Verify that screen-reader meter announcements agree with adjacent exact metric and that unknown months have neither a misleading zero meter nor lost text."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "leave-ot-coverage-meter",
+      "name": "Leave review OT mandatory role-band coverage",
+      "source_refs": [
+        "frontend/src/leave-impact-view.ts:55",
+        "frontend/src/leave-impact-view.ts:60",
+        "frontend/src/leave-impact-view.ts:67"
+      ],
+      "exact_alternative": "Exact covered/required role-band slots, before/after labels, shortage counts, basis and reasons; unknown counts explicitly unavailable rather than zero. Native meter contains a fallback count string.",
+      "legend_or_series_identification": "Meter named for before/after mandatory role-band coverage; text distinguishes modeled role-band counts from distinct people.",
+      "gaps": [
+        "No new browser or screen-reader meter audit in this inventory."
+      ],
+      "next_steps": [
+        "Verify disabled/not-evaluated/zero-demand/shortage/covered states with a screen reader and print.",
+        "Retain explicit non-certification language when coverage is unknown."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "generation-progress",
+      "name": "Compute generation progress indicator",
+      "source_refs": [
+        "frontend/src/rota-compute.ts:348",
+        "frontend/src/rota-compute.ts:349"
+      ],
+      "exact_alternative": "Native named progress element plus explicit processed-of-total slots and proposed/unresolved text; indeterminate when total unknown.",
+      "legend_or_series_identification": "Single progress measure; state text is live and names queued/running/completed.",
+      "gaps": [
+        "Adjacent status indicator, not a distribution chart; included to avoid overlooking graphical numeric displays.",
+        "No new numeric-range validation or screen-reader live-update review in this inventory."
+      ],
+      "next_steps": [
+        "Test determinate/indeterminate transitions and verify progress announcements do not become excessively repetitive."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "conflict-progress",
+      "name": "Blocking proposal progress indicator",
+      "source_refs": [
+        "frontend/src/compute-conflict.ts:16",
+        "frontend/src/compute-conflict.ts:47"
+      ],
+      "exact_alternative": "Native named progress and status text with processed-of-total for paused ordinary generation; balance and queued states use descriptive status text.",
+      "legend_or_series_identification": "Single named progress measure.",
+      "gaps": [
+        "Adjacent status indicator, not a distribution chart.",
+        "Completed, balance and queued text do not always repeat the numeric pair; native progress retains values. Not a failure proven here."
+      ],
+      "next_steps": [
+        "Review readable numeric progress in each state and confirm native accessible values on keyboard/screen reader."
+      ],
+      "verification": "static source inspection only; no new browser or assistive-technology test in this inventory"
+    },
+    {
+      "id": "component-reference-sample",
+      "name": "Development component reference sample fairness ranges",
+      "source_refs": [
+        "frontend/src/component-reference.ts:24"
+      ],
+      "exact_alternative": "Written first/second-call minimum-maximum, member count and gap; explicit sample/illustration labels.",
+      "legend_or_series_identification": "Tracks aria-hidden, named rows and written range meaning.",
+      "gaps": [
+        "Development reference surface only, not a production report or real allocation data."
+      ],
+      "next_steps": [
+        "Retain sample labels and verify future component edits do not introduce color-only information."
+      ],
+      "verification": "Earlier component-reference browser verification exists; no new rerun in this inventory."
+    }
+  ],
+  "related_export_surfaces": [
+    {
+      "name": "Calendar heatmap",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:2471",
+        "backend/app/services/rota_report_360.py:1897",
+        "backend/app/services/rota_report_360.py:2216",
+        "backend/app/services/rota_report_360.py:2231"
+      ],
+      "renderer": "svg_calendar_heatmap",
+      "alternative": "Shared _figure includes Show the data as a table details; drawing exceptions show table fallback. SVG role=img, accessible label and title. Native table captions generated by _table.",
+      "legend": "Every listed call site supplies a written legend via _legend and descriptive subtitle. Legend itself aria-hidden; exact table and subtitle must carry equivalent series meaning.",
+      "status": "Source inspected only; server-generated downloadable HTML is outside frontend source implementation. No new generated-report browser/AT/print verification here.",
+      "next_step": "Run each generated report chart through browser accessibility, keyboard, monochrome/forced-colors and print checks; verify all legend series remain explained in accessible tables/subtitles."
+    },
+    {
+      "name": "Slots filled/open per day",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:2478",
+        "backend/app/services/rota_report_360.py:1897",
+        "backend/app/services/rota_report_360.py:2216",
+        "backend/app/services/rota_report_360.py:2231"
+      ],
+      "renderer": "svg_coverage_by_day",
+      "alternative": "Shared _figure includes Show the data as a table details; drawing exceptions show table fallback. SVG role=img, accessible label and title. Native table captions generated by _table.",
+      "legend": "Every listed call site supplies a written legend via _legend and descriptive subtitle. Legend itself aria-hidden; exact table and subtitle must carry equivalent series meaning.",
+      "status": "Source inspected only; server-generated downloadable HTML is outside frontend source implementation. No new generated-report browser/AT/print verification here.",
+      "next_step": "Run each generated report chart through browser accessibility, keyboard, monochrome/forced-colors and print checks; verify all legend series remain explained in accessible tables/subtitles."
+    },
+    {
+      "name": "Per-member duty distribution by call level",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:2578",
+        "backend/app/services/rota_report_360.py:1897",
+        "backend/app/services/rota_report_360.py:2216",
+        "backend/app/services/rota_report_360.py:2231"
+      ],
+      "renderer": "svg_distribution",
+      "alternative": "Shared _figure includes Show the data as a table details; drawing exceptions show table fallback. SVG role=img, accessible label and title. Native table captions generated by _table.",
+      "legend": "Every listed call site supplies a written legend via _legend and descriptive subtitle. Legend itself aria-hidden; exact table and subtitle must carry equivalent series meaning.",
+      "status": "Source inspected only; server-generated downloadable HTML is outside frontend source implementation. No new generated-report browser/AT/print verification here.",
+      "next_step": "Run each generated report chart through browser accessibility, keyboard, monochrome/forced-colors and print checks; verify all legend series remain explained in accessible tables/subtitles."
+    },
+    {
+      "name": "Slots per unit",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:2713",
+        "backend/app/services/rota_report_360.py:1897",
+        "backend/app/services/rota_report_360.py:2216",
+        "backend/app/services/rota_report_360.py:2231"
+      ],
+      "renderer": "svg_unit_bars",
+      "alternative": "Shared _figure includes Show the data as a table details; drawing exceptions show table fallback. SVG role=img, accessible label and title. Native table captions generated by _table.",
+      "legend": "Every listed call site supplies a written legend via _legend and descriptive subtitle. Legend itself aria-hidden; exact table and subtitle must carry equivalent series meaning.",
+      "status": "Source inspected only; server-generated downloadable HTML is outside frontend source implementation. No new generated-report browser/AT/print verification here.",
+      "next_step": "Run each generated report chart through browser accessibility, keyboard, monochrome/forced-colors and print checks; verify all legend series remain explained in accessible tables/subtitles."
+    },
+    {
+      "name": "Filled slots per month trend",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:2899",
+        "backend/app/services/rota_report_360.py:1897",
+        "backend/app/services/rota_report_360.py:2216",
+        "backend/app/services/rota_report_360.py:2231"
+      ],
+      "renderer": "svg_trend",
+      "alternative": "Shared _figure includes Show the data as a table details; drawing exceptions show table fallback. SVG role=img, accessible label and title. Native table captions generated by _table.",
+      "legend": "Every listed call site supplies a written legend via _legend and descriptive subtitle. Legend itself aria-hidden; exact table and subtitle must carry equivalent series meaning.",
+      "status": "Source inspected only; server-generated downloadable HTML is outside frontend source implementation. No new generated-report browser/AT/print verification here.",
+      "next_step": "Run each generated report chart through browser accessibility, keyboard, monochrome/forced-colors and print checks; verify all legend series remain explained in accessible tables/subtitles."
+    },
+    {
+      "name": "Excel monthly filled/extra-duty column chart",
+      "source_refs": [
+        "backend/app/services/rota_report_360.py:3481"
+      ],
+      "alternative": "Chart series refer to workbook cell ranges; written Filled/Extra duties series names and bottom legend exist.",
+      "status": "Related exported workbook, not app DOM. Excel assistive-technology chart description and source-cell navigation not verified.",
+      "next_step": "Audit workbook chart accessibility in Microsoft Excel, including alternative description and underlying table navigation."
+    }
+  ],
+  "source_sha256": {
+    "backend/app/services/rota_report_360.py": "d696a40f4a70ef8a7a5d987a8ff27a3b09d8014c760ed5475950d03f2ff7c6d8",
+    "frontend/src/analysis-charts.ts": "bf935959f91bdf92b9d30db2dcad589d0775a221cc2b5ccd23fb099193cbbe49",
+    "frontend/src/balance-duties.ts": "3a121f99bf7e2e326e23f38985dd530e6693b707b62d93749af84dfd725fe271",
+    "frontend/src/component-reference.ts": "447301a478bda5d726865baaf7ca604999f562943689d863aea1ff8935aec27b",
+    "frontend/src/compute-conflict.ts": "154baeae48668b47ca88744a8c8ddec8b597668d6ac03865a766f083e780ca1b",
+    "frontend/src/leave-impact-view.ts": "85ed85e8a193c12cfa6f00a04ba7af9e245e6a18f05eb3f8308959ad21714878",
+    "frontend/src/main.ts": "8163ef8f59325b2eb95b48463ec5428f4f9a949ea7ede3fecacf193f5afac7cc",
+    "frontend/src/member-leave-statistics.ts": "a6f13d593108106fa51b9e484d0b82d98c40020fda34c53458bca034dfa8d8a3",
+    "frontend/src/premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "frontend/src/proposal-fairness.ts": "6be206883cb2fc113af903d59a464846d31928798adfc1cc21983966aea38cda",
+    "frontend/src/rota-compute.ts": "4fbe01ec80e3a07f79deb6adc45d0736dfc16c3d7d9403ecb7b86abc458f1cf5"
+  },
+  "remaining_gaps": [
+    "Template unit distribution needs explicit relative-scale description, decorative semantics and review of its minimum-width distortion.",
+    "Printing exact analysis-table alternatives from collapsed details is not guaranteed by current CSS; visuals hydrate beforeprint but exact table exposure was not verified.",
+    "Balance ranges, native meters and generated report charts lack new end-to-end screen-reader/forced-colors/print evidence in this audit.",
+    "No physical-device or manual assistive-technology acceptance is implied by axe/component fixtures."
+  ],
+  "next_priority": [
+    "Fix and browser-test template distribution semantics and scale disclosure.",
+    "Verify or implement explicit print behavior for chart data tables.",
+    "Run actual balance/leave-meter/report surfaces through screen-reader and forced-colors checks."
+  ],
+  "evidence": [
+    "docs/allocation-progress/deferred-analysis-chart-verification.json",
+    "docs/allocation-progress/proposal-fairness-presentation-verification.json"
+  ]
+}

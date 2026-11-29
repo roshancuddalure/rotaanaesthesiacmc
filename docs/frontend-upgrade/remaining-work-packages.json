@@ -1,0 +1,335 @@
+{
+  "scope": "Read-only practical next-work roadmap for the preserved frontend100 programme; five bounded packages, not a replacement100-item plan or a completion certificate.",
+  "basis": {
+    "date": "2026-11-29",
+    "tracker": "docs/frontend-upgrade/action-tracker.json",
+    "verified_items_at_review": [
+      18,
+      26,
+      31,
+      35,
+      37,
+      90,
+      91,
+      93
+    ],
+    "verified_count": 8,
+    "release_context": "Parent reports third30 production release2cd65ba and read-only live checks passed. This roadmap independently inspects current source/tracker; it does not recertify deployment.",
+    "local_unpublished_evidence": [
+      "frontend/tests/overview-empty-history.browser.mjs",
+      "docs/allocation-progress/overview-empty-history-verification.json",
+      "docs/frontend-upgrade/third30-acceptance-audit.json"
+    ],
+    "full100_complete": false
+  },
+  "execution_rules": [
+    "Keep backend, API contracts, permission rules, call-level eligibility, postings, leave and rest calculations unchanged.",
+    "For existing-supported behavior, first run focused current-source tests. Change frontend code only for observed gaps; do not rebuild working safeguards merely to claim implementation.",
+    "Use deterministic synthetic data and an isolated API for create/edit/review tests; never use institute production writes as test fixtures.",
+    "Record exact source hashes, terminal outcomes, widths, themes, engines, response interceptions and proof limitations in each receipt.",
+    "A package can close a named subcase without completing every100-item requirement it touches. Update item completion only when the full stated requirement has corresponding evidence."
+  ],
+  "packages": [
+    {
+      "order": 1,
+      "name": "Deterministic critical-screen visual regression",
+      "primary_ids": [
+        97
+      ],
+      "supporting_ids": [
+        94,
+        95,
+        96,
+        100
+      ],
+      "bounded_scope": "Overview, Members and Rota Template critical screens at390/1440 in light/dark; existing test fixture and three installed desktop browser engines.",
+      "implemented_needs_verification": [
+        "Existing runner captures critical-screen images and compares retained baselines.",
+        "Current functional screens already pass rendering/accessibility checks; a screenshot timeout or checklist-loading mismatch must remain distinct from a confirmed UI regression."
+      ],
+      "missing_implementation_or_repair": [
+        "An explicit stable readiness contract for the asynchronous workflow checklist, fonts and final loading state before capturing or approving a baseline.",
+        "Bounded per-case screenshot timeouts with diagnostic evidence and reliable browser/process cleanup.",
+        "A reviewable immutable baseline identity and an intentionally later candidate comparison; no automatic baseline regeneration on a mismatch."
+      ],
+      "files": [
+        "frontend/tests/interface-release-crossbrowser.browser.mjs",
+        "frontend/tests/interface-upgrade-matrix.browser.mjs",
+        "docs/frontend-upgrade/crossbrowser-final-visual-regression.json",
+        "docs/frontend-upgrade/baseline.json"
+      ],
+      "acceptance_tests": [
+        "Cold-load each target screen and wait for explicit checklist completion, no visible skeleton/busy state and document.fonts.ready; fail with diagnostics if any prerequisite remains unresolved.",
+        "Two repeated captures from independent browser contexts agree for the same frozen fixture/build; preserve all differences as findings.",
+        "Compare an unchanged later candidate to the approved retained baseline, then introduce a deliberate isolated visual change and prove the comparison detects it without modifying the baseline.",
+        "Run Chromium, Firefox and WebKit with recorded versions, no page errors or stuck loading, and retain exact image/source hashes plus every failed-case artifact."
+      ],
+      "completion_boundary": "Closes meaningful reproducible regression coverage for these critical screens only. It does not certify historical pixels that were never retained or physical iOS/Android browsers."
+    },
+    {
+      "order": 2,
+      "name": "Native member and record editor keyboard lifecycle",
+      "primary_ids": [
+        83,
+        50
+      ],
+      "supporting_ids": [
+        45,
+        47,
+        48,
+        81,
+        82,
+        84
+      ],
+      "bounded_scope": "The existing member editor and dated posting/leave record editor; both current native dialogs. Keep all underlying save/review/cancellation behavior.",
+      "implemented_needs_verification": [
+        "Native dialogs, dirty-draft guards, busy states, field validation and focus-return helpers already exist.",
+        "New shell tests cover drawer/More/Profile and isolated edge overlays; they do not prove the native data editors."
+      ],
+      "missing_implementation_or_repair": [
+        "A current focused operational regression matrix linking the existing safeguards to the upgraded desktop/mobile interface.",
+        "Only repair observed missing focus destinations, inaccessible error associations, clipped controls or lost drafts; do not alter clinical values or payload meaning."
+      ],
+      "files": [
+        "frontend/src/member-workspace.ts",
+        "frontend/src/record-workspace.ts",
+        "frontend/src/form-validation.ts",
+        "frontend/src/ui-feedback.ts",
+        "frontend/tests/member-workspace.browser.mjs",
+        "frontend/tests/premium-cancellation158-edit-close-independent.browser.mjs",
+        "frontend/tests/premium-record-validation.browser.mjs"
+      ],
+      "acceptance_tests": [
+        "At390/1440 light/dark, open each editor with the keyboard, verify visible initial focus and forward/reverse Tab containment, then close a pristine editor through Escape/header/footer and assert focus returns to the connected opener.",
+        "Change a field; declining discard preserves the exact value, selected record identity and dates. Accepting discard closes once; a busy review blocks dismissal and duplicate requests.",
+        "Inject a clearly labelled failed review/save response in the isolated API test, retain the draft and expose a labelled error with focus directed to the appropriate summary or field.",
+        "Complete one real isolated synthetic save/readback per editor and verify exact intended payload, precise confirmation and unchanged permission gates; never perform these writes on production.",
+        "Run the lifecycle subset in three desktop engines and record accessibility findings separately from physical screen-reader testing."
+      ],
+      "completion_boundary": "Closes these native editor lifecycles and their named draft/validation subcases; remaining unit, review-slot, import and administrative dialogs still require their own inventory and evidence."
+    },
+    {
+      "order": 3,
+      "name": "Rota Review assignment identity and legend",
+      "primary_ids": [
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "supporting_ids": [
+        51,
+        52,
+        53,
+        60,
+        70
+      ],
+      "bounded_scope": "One populated Rota Review list and its assignment-details dialog, using deterministic examples of assigned, unassigned, excluded, ordinary, Extra and manually adjusted entries supported by the existing response.",
+      "implemented_needs_verification": [
+        "Existing row labels, source badges and review controls already represent many requested states.",
+        "The new Rota Template key explains day-status colours. It must not be treated as an inventory of duty-type colours or all Review/detail states."
+      ],
+      "missing_implementation_or_repair": [
+        "A small documented inventory mapping each coloured Review/detail surface to its actual status or duty meaning and visible text.",
+        "Add an explanatory text/key only where missing; ensure unknown values have explicit neutral wording instead of borrowing a known safe or assigned label.",
+        "Keep Preview/Review/Apply/Undo visually distinguishable while preserving their existing enablement, confirmation and permission logic."
+      ],
+      "files": [
+        "frontend/src/main.ts: renderRotaReview, renderReviewItemsTable and review-slot dialog",
+        "frontend/src/rota-calendar-key.ts",
+        "frontend/src/interface-upgrade.css",
+        "frontend/src/proposal-fairness.ts",
+        "frontend/tests/calendar-fairness-presentation.browser.mjs",
+        "frontend/tests/rota-context-integration.browser.mjs"
+      ],
+      "acceptance_tests": [
+        "Render all fixture states in the actual API-backed Review page and assert each has correct visible text independent of colour; an unassigned row never resembles an excluded row.",
+        "Verify exact duty/call labels, unit/member identities and source badges in the list and opened detail panel; assert long names and narrow screens retain readable context.",
+        "Open details by keyboard, retain the selected working month, close without writes and verify focus restoration.",
+        "At390/1440 light/dark run axe and bounds checks, preserve existing action enablement/payloads, and confirm assigned status never claims a completed safety review."
+      ],
+      "completion_boundary": "Closes Review/detail surface gaps only. Whole-project duty-colour consistency requires extending the same inventory to Publish/export and other coloured surfaces; no allocation or safety classification calculation is changed."
+    },
+    {
+      "order": 4,
+      "name": "Saved versus unsaved allocation-policy settings",
+      "primary_ids": [
+        64,
+        63,
+        49
+      ],
+      "supporting_ids": [
+        44,
+        47,
+        48,
+        61,
+        62,
+        65,
+        69,
+        98
+      ],
+      "bounded_scope": "The existing Admin allocation-policy setting and its interaction with a separately labelled proposal review. Keep the current two policy values and every safety rule.",
+      "implemented_needs_verification": [
+        "The proposal component clearly says proposed/not saved, presents exact call-level statistics and handles unknown/inconsistent measurements.",
+        "Admin persistence and actual proposal-generation pathways have not been certified by component-injected fairness tests."
+      ],
+      "missing_implementation_or_repair": [
+        "Audit whether the saved policy, current unsaved selection and unsaved proposal policy are visibly distinct; add concise labels or help only where the existing form fails that distinction.",
+        "Provide an explicit reason for any disabled save/review action using the existing returned prerequisite or permission state.",
+        "Keep missing saved-versus-proposed statistics explicit. Do not fabricate a before/after comparison or derive new clinical targets in the frontend."
+      ],
+      "files": [
+        "frontend/src/limits.ts: saved/unsaved allocation-policy form and status copy",
+        "frontend/src/main.ts: proposal review integration",
+        "frontend/src/proposal-fairness.ts",
+        "frontend/src/services/api.ts: existing settings/proposal contracts, read only unless a confirmed presentation adapter is needed",
+        "frontend/tests/proposal-fairness-presentation.browser.mjs",
+        "frontend/tests/proposal-fairness.test.mjs",
+        "frontend/tests/limits.browser.mjs"
+      ],
+      "acceptance_tests": [
+        "Load each saved policy from the real isolated API; change the selector without saving and verify saved/unsaved labels differ, navigation protection remains and no premature settings write occurs.",
+        "Save once in the disposable synthetic database, verify exact existing payload/value and precise success message, then reload and confirm persistence.",
+        "Exercise a failed save and read-only user: retain the selection/draft and explain the disabled or failed action without changing permission rules.",
+        "Render an actual isolated server proposal, verify its explicit not-saved identity, returned policy and exact minimum/maximum/gap/population; contradictory or unavailable data cannot produce a success claim.",
+        "Run phone/desktop in both themes; do not Apply a proposal or alter institute records as part of this package."
+      ],
+      "completion_boundary": "Certifies policy-setting presentation and selected real-response paths. It does not establish fairness of the saved institute rota or implement a new before/after distribution algorithm."
+    },
+    {
+      "order": 5,
+      "name": "Mobile leave calendar and selected-day details",
+      "primary_ids": [
+        75,
+        76,
+        77
+      ],
+      "supporting_ids": [
+        33,
+        36,
+        39,
+        40,
+        81,
+        83,
+        88,
+        89
+      ],
+      "bounded_scope": "The existing leave calendar/day-details view with full-day, half-day, pending, approved, rejected/cancelled and empty-day examples where supported by the existing API.",
+      "implemented_needs_verification": [
+        "Leave status badges, session wording, calendar focus helpers and day details already exist.",
+        "Primary-screen rendering passes do not prove selected-day content, session distinction or keyboard return after opening day details."
+      ],
+      "missing_implementation_or_repair": [
+        "Build a deterministic supported-state fixture and verify the current presentation before adding code.",
+        "Correct only missing full/half-day text, inaccessible selected-day indication, clipped controls or focus-return defects discovered in that fixture.",
+        "Preserve the approved half-day count of0.5 and all existing leave eligibility/rest behavior; do not recompute clinical availability in presentation code."
+      ],
+      "files": [
+        "frontend/src/main.ts: leave calendar and leave-day modal",
+        "frontend/src/leave-calendar-focus.ts",
+        "frontend/src/member-leave-filters.ts",
+        "frontend/src/member-leave-history.ts",
+        "frontend/src/leave-impact-view.ts",
+        "frontend/src/interface-upgrade.css",
+        "frontend/tests/leave-approval.browser.mjs",
+        "frontend/tests/member-leave-history.browser.mjs"
+      ],
+      "acceptance_tests": [
+        "At390 and768, select a known day by keyboard and pointer; day details show only that day's correct people, dates, session labels and request states without a colour-only distinction.",
+        "Check a full-day and each supported half-day session, pending/approved states and an empty day. Preserve returned counts and identities exactly.",
+        "Open/close details with keyboard, retain the selected day/month and filters, and restore focus; no operational writes during browsing.",
+        "Explicitly inject a labelled read failure in the isolated test, verify retry retains context and no duplicate writes occur.",
+        "Run light/dark phone/tablet emulator bounds and accessibility checks; record mobile software-keyboard and safe-area/orientation testing as separate physical-device evidence."
+      ],
+      "completion_boundary": "Closes these calendar and session-display workflows. Emulator results do not certify real on-screen keyboard occlusion, device safe areas or all leave approval/write operations."
+    }
+  ],
+  "constraints_and_deferred_proof": [
+    {
+      "ids": [
+        39,
+        40,
+        95
+      ],
+      "type": "physical-device evidence",
+      "constraint": "Desktop Chromium/Firefox/WebKit viewport or touch emulation cannot certify actual iOS/Android software keyboards, physical safe-area handling or mobile browser behavior. Record available-device/manual evidence separately when accessible."
+    },
+    {
+      "ids": [
+        86
+      ],
+      "type": "distinct enlargement tests",
+      "constraint": "CSS-equivalent viewport reflow is not native browser zoom or text-only enlargement. Native desktop200%/400% zoom and text enlargement can be tested separately with available desktop browsers; mobile physical-device proof remains separate."
+    },
+    {
+      "ids": [
+        92
+      ],
+      "type": "historical sequencing deviation",
+      "constraint": "Representative mockups were not produced before broad implementation. Preserve that fact; later screenshots or new mockups cannot retroactively meet the ordering requirement."
+    },
+    {
+      "ids": [
+        97
+      ],
+      "type": "historical visual evidence",
+      "constraint": "No test can reconstruct a missing approved historical pixel baseline. New reproducible baseline coverage is useful but must retain its actual creation date and build identity."
+    },
+    {
+      "ids": [
+        90,
+        99
+      ],
+      "type": "performance scope",
+      "constraint": "The measured1500-entry decorative-chart reduction verifies that mechanism only. It does not prove whole-app latency improvements; broader route comparisons need frozen matching datasets, repeated measurements and reported uncertainty."
+    },
+    {
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        41,
+        42,
+        85
+      ],
+      "type": "remaining design inventory",
+      "constraint": "Many shared styles and labels are already implemented but need systematic operational component/control/state inventory. The five next packages do not silently certify these broad requirements."
+    }
+  ],
+  "handoff": {
+    "next_action": "Start package1 by reproducing and separating the checklist-readiness mismatch from actual pixel changes; retain existing baseline/failure evidence. Packages2 and3 can proceed independently after source/test ownership is assigned.",
+    "implementation_performed_by_this_roadmap": false,
+    "shared_tracker_edited": false,
+    "full100_complete": false
+  },
+  "latest_session_update": {
+    "at": "2026-11-29T14:28:00Z",
+    "verified_count": 39,
+    "full100_complete": false,
+    "package_outcomes": {
+      "critical_visual": "Final frozen baseline36cases/3negativecontrolsPASS; final Save-lock delta comparison active",
+      "native_editors": "36broadlifecyclesPASS pre-lock;24final controllock +6real ordinary/leave lifecyclesPASS; finalfocusrerunactive",
+      "review": "4cases64checksPASS",
+      "policy": "230browserchecks +4real saves/readbacksPASS",
+      "leave": "4cases88checksPASS; items75/76/77verified"
+    },
+    "next_remaining": [
+      "Consistent call-level presentation (isolated patch prepared, unapplied)",
+      "Stable labelled duty-family colours",
+      "Fullchartalternative/legend inventory",
+      "Optional/readonly/disabled-action explanations still partial",
+      "Native browser zoom and physical mobile interaction evidence",
+      "Broader dialog and nested draft workflows beyond proven editors"
+    ],
+    "candidate_deployed": false
+  }
+}

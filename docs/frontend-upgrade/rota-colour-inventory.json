@@ -1,0 +1,453 @@
+{
+  "status": "inventory_complete_with_gaps",
+  "created_at_utc": "2026-11-29T12:21:42.118220+00:00",
+  "scope": "Read-only source inventory for frontend100 items54/55. No app, policy or backend changes. Source evidence is not exhaustive runtime/theme/contrast certification.",
+  "item_assessment": {
+    "54": {
+      "recommended_status": "partial",
+      "verified_complete": false,
+      "reason": "Written duty labels and stable semantic status tokens exist. No explicit stable duty-type-to-colour registry or cross-screen duty-family palette was found. Existing colours mainly describe safety/readiness, not duty type."
+    },
+    "55": {
+      "recommended_status": "partial",
+      "verified_complete": false,
+      "reason": "Five-state month-calendar status key is implemented and independently tested. Reviewed active coloured statuses have direct text or numeric alternatives. A literal duty-family colour key is not implemented because there is no duty-family palette; complete rare-state/theme runtime coverage remains unverified."
+    }
+  },
+  "semantic_palette": {
+    "safe_or_assigned": "success tokens; green family",
+    "needs_review": "warning tokens; amber family",
+    "hard_blocked_or_error": "error tokens; red family",
+    "open_ready_or_information": "info tokens; blue family",
+    "brand_or_nonsemantic_decoration": "violet/teal/blue/gold; must not imply eligibility or safety",
+    "duty_type_to_colour_registry": "not found in reviewed frontend sources"
+  },
+  "surfaces": [
+    {
+      "surface": "Rota month calendar day tiles",
+      "colour_meaning": "Assignment/review safety state, not duty family",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6503,
+          "anchor": "function renderRotaTemplateCalendarDays"
+        },
+        {
+          "path": "frontend/src/rota-calendar-key.ts",
+          "line": 2,
+          "anchor": "const states = ["
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 2313,
+          "anchor": ".rota-day-ready {"
+        }
+      ],
+      "non_colour_explanation": "Each day has a written status and includes that status in its accessible name. Five explicit states cover empty/open/assigned/review/hard-block.",
+      "local_key": "Five-state visible calendar colour key. It explicitly says assignment does not replace safety review.",
+      "gap": null
+    },
+    {
+      "surface": "Calendar preview duty lines",
+      "colour_meaning": "Neutral duty/unit text; dynamic class is safety/template state",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6519,
+          "anchor": "class=\"rota-day-duty"
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 6191,
+          "anchor": ".rota-day-card small, .rota-day-card .rota-day-duty"
+        }
+      ],
+      "non_colour_explanation": "Duty type and unit are printed. Later CSS neutralizes duty-line colours.",
+      "local_key": "Calendar key describes day state only.",
+      "gap": "No duty-type colour mapping exists; these are not coloured duty categories."
+    },
+    {
+      "surface": "Rota day detail duty cards",
+      "colour_meaning": "Template-ready versus warning status",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6975,
+          "anchor": "function renderRotaSlotDetailCard"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6993,
+          "anchor": "slot.template_status === \"ready\" ? \"ok\""
+        }
+      ],
+      "non_colour_explanation": "Duty, unit, call level, assignment count, schedule and template status are printed.",
+      "local_key": "Direct status wording; separate legend unnecessary for decoding each badge.",
+      "gap": null
+    },
+    {
+      "surface": "Slot safety badges and rule reasons",
+      "colour_meaning": "Safe / needs review / hard blocked / not checked",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6177,
+          "anchor": "function renderSlotSafetyCell"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 5951,
+          "anchor": "function safetyStatusClass"
+        }
+      ],
+      "non_colour_explanation": "Status label, available/eligible counts and returned reasons are printed. Missing check is explicitly Not Checked.",
+      "local_key": "Direct labels with rule details, not a separate colour legend.",
+      "gap": null
+    },
+    {
+      "surface": "Candidate suggestion and review cards",
+      "colour_meaning": "Eligibility safety status",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6207,
+          "anchor": "function candidateStatusClass"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6200,
+          "anchor": "function candidateStatusLabel"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6218,
+          "anchor": "function renderCandidateSuggestion"
+        }
+      ],
+      "non_colour_explanation": "Safe, Needs Review or Blocked is written beside each candidate; reasons and call level are printed.",
+      "local_key": "Written summary counts of safe/review/blocked candidates.",
+      "gap": null
+    },
+    {
+      "surface": "Saved assignment holder cards",
+      "colour_meaning": "Neutral identity/source; override has explicit text",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6362,
+          "anchor": "function renderSlotAssignments"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 6379,
+          "anchor": "assignment-source-pill"
+        }
+      ],
+      "non_colour_explanation": "Member, call level, assignment source and override reason are printed. Open assignments have explicit Open slot text.",
+      "local_key": "No duty-family colour key required for neutral text.",
+      "gap": null
+    },
+    {
+      "surface": "Rota day compact list",
+      "colour_meaning": "Unassigned rows use safety/template status; assigned rows are neutral because compactSlotStatus returns assigned and safetyStatusClass has no assigned colour.",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7070,
+          "anchor": "function renderRotaDayCompactList"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7088,
+          "anchor": "assigned || safetyStatusLabel(status)"
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 2462,
+          "anchor": ".rota-day-compact-row em.warning"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7065,
+          "anchor": "function compactSlotStatus"
+        }
+      ],
+      "non_colour_explanation": "Assigned rows print member names with no safety tint. Unassigned rows print safety/status wording. Duty, unit and call level remain written.",
+      "local_key": "Modal aggregate Safe/Review/Hard Blocked counts have explanatory help. No colour-only assigned-row safety signal exists in the current implementation.",
+      "gap": null
+    },
+    {
+      "surface": "Eagle eye day tiles",
+      "colour_meaning": "Neutral duty and unit tiles",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7097,
+          "anchor": "function renderRotaDayEagleView"
+        }
+      ],
+      "non_colour_explanation": "Duty type and unit are printed under duty-group headings.",
+      "local_key": "No duty-type colour key; groups use written names.",
+      "gap": null
+    },
+    {
+      "surface": "Rota Review issue rows and accepted badges",
+      "colour_meaning": "Severity and acceptance status",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7780,
+          "anchor": "const statusLabel = item.accepted ? \"Accepted\""
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7756,
+          "anchor": "function renderReviewAssignments"
+        }
+      ],
+      "non_colour_explanation": "Accepted, Hard Blocked or Needs Review is written; issue reasons and recommended actions are printed.",
+      "local_key": "Direct state labels rather than standalone legend.",
+      "gap": null
+    },
+    {
+      "surface": "Unit/day staffing safety tables",
+      "colour_meaning": "Safety severity status",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 7206,
+          "anchor": "function renderUnitDaySafetyRows"
+        }
+      ],
+      "non_colour_explanation": "Safety badge wording, date, unit, counts, reasons and drill-in review action are printed.",
+      "local_key": "Safety labels and details explain the state.",
+      "gap": null
+    },
+    {
+      "surface": "Publish checklist and blocking summary",
+      "colour_meaning": "Publication readiness and blocker/warning severity",
+      "references": [
+        {
+          "path": "frontend/src/main.ts",
+          "line": 8362,
+          "anchor": "function publishChecklistRows"
+        },
+        {
+          "path": "frontend/src/main.ts",
+          "line": 8390,
+          "anchor": "async function renderRotaPublish"
+        }
+      ],
+      "non_colour_explanation": "Checklist labels, blocker/warning descriptions, approval status and disabled actions describe readiness.",
+      "local_key": "Direct checklist wording; not a duty-family palette.",
+      "gap": null
+    },
+    {
+      "surface": "Extra duty/fill all proposal summaries and ledger",
+      "colour_meaning": "Count severity, fallback, active/void and notices",
+      "references": [
+        {
+          "path": "frontend/src/extra-duty.ts",
+          "line": 326,
+          "anchor": "function decisionRow"
+        },
+        {
+          "path": "frontend/src/extra-duty.ts",
+          "line": 726,
+          "anchor": "extra-duty-badge--active"
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 6763,
+          "anchor": ".extra-duty-chip--warning"
+        }
+      ],
+      "non_colour_explanation": "Counts have labels; fallback source, Active/Void, remaining shortages, overrides and decision reasons are written.",
+      "local_key": "Local badges and headings explain meanings; no universal duty-type key.",
+      "gap": null
+    },
+    {
+      "surface": "Balance duty per-call cards, bars and move badges",
+      "colour_meaning": "Balance target state, before/after ranges, extra/swap/cross-unit changes",
+      "references": [
+        {
+          "path": "frontend/src/balance-duties.ts",
+          "line": 218,
+          "anchor": "function levelCard"
+        },
+        {
+          "path": "frontend/src/balance-duties.ts",
+          "line": 365,
+          "anchor": "balance-legend"
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 7362,
+          "anchor": ".balance-bar__range.is-warn"
+        }
+      ],
+      "non_colour_explanation": "Before/After labels, numeric ranges/gaps, written Balanced/Still uneven badges, fair-share target and reasons. Accessible prose repeats numeric ranges.",
+      "local_key": "Visible fair-share band / lowest-to-highest key (aria-hidden because exact ranges and goals are separately written).",
+      "gap": null
+    },
+    {
+      "surface": "Proposal fairness range graphics and metric accents",
+      "colour_meaning": "Decorative alternating call-row colours, not safety or stable call identity",
+      "references": [
+        {
+          "path": "frontend/src/proposal-fairness.ts",
+          "line": 40,
+          "anchor": "fairness-range-chart"
+        },
+        {
+          "path": "frontend/src/interface-upgrade.css",
+          "line": 191,
+          "anchor": ".fairness-range-chart li:nth-child(3n + 2)"
+        }
+      ],
+      "non_colour_explanation": "Call levels, exact ranges, gaps and table values are printed. Palette repeats by row index.",
+      "local_key": "Figure caption explains the numeric measure; colour has no independent categorical meaning.",
+      "gap": "Do not present index-based violet/teal/blue colours as a stable call-level or duty-type registry."
+    },
+    {
+      "surface": "Rota Rules eligibility/group/unit tags",
+      "colour_meaning": "Included/excluded/missing/pool and edited/inactive rule status",
+      "references": [
+        {
+          "path": "frontend/src/rota-rules.ts",
+          "line": 637,
+          "anchor": "is-level-missing"
+        },
+        {
+          "path": "frontend/src/rota-rules.ts",
+          "line": 638,
+          "anchor": "data-level-pool"
+        },
+        {
+          "path": "frontend/src/styles.css",
+          "line": 6532,
+          "anchor": ".rr-tag.is-excluded"
+        }
+      ],
+      "non_colour_explanation": "Call-level/group/unit names, No call level, Only, Not and pool wording are printed; pool tooltip explains allowed alternatives.",
+      "local_key": "Direct text and tooltip, not duty-family palette.",
+      "gap": null
+    },
+    {
+      "surface": "Admin limits badges",
+      "colour_meaning": "Hard / soft / guide operational rule category",
+      "references": [
+        {
+          "path": "frontend/src/limits.ts",
+          "line": 481,
+          "anchor": "class=\"limits-legend\""
+        }
+      ],
+      "non_colour_explanation": "Each badge has its category name and explanation.",
+      "local_key": "Explicit three-category What the badges mean legend.",
+      "gap": null
+    },
+    {
+      "surface": "Superadmin allocation people and filter chips",
+      "colour_meaning": "Available / different call level / blocked",
+      "references": [
+        {
+          "path": "frontend/src/superadmin.ts",
+          "line": 295,
+          "anchor": "function chips()"
+        },
+        {
+          "path": "frontend/src/superadmin.ts",
+          "line": 300,
+          "anchor": "function personRow"
+        }
+      ],
+      "non_colour_explanation": "Filters and rows show written availability/call-level status, blockers and override details.",
+      "local_key": "Labelled filters explain categories; no duty-family mapping. Inventory does not authorize domain changes.",
+      "gap": null
+    },
+    {
+      "surface": "OT monthly capacity day buttons",
+      "colour_meaning": "Saved capacity assessment status",
+      "references": [
+        {
+          "path": "frontend/src/ot-month-capacity.ts",
+          "line": 45,
+          "anchor": "Colours always have text labels."
+        }
+      ],
+      "non_colour_explanation": "Each day button and accessible name includes status wording; detail pane repeats status and missing area/role explanations.",
+      "local_key": "Written status on every coloured day; capacity is not a saved allocation.",
+      "gap": null
+    },
+    {
+      "surface": "Analysis weekday/weekend stacked charts",
+      "colour_meaning": "Weekday versus weekend series; distinct texture",
+      "references": [
+        {
+          "path": "frontend/src/analysis-charts.ts",
+          "line": 43,
+          "anchor": "class=\"chart-legend\""
+        }
+      ],
+      "non_colour_explanation": "Weekend striped / Weekday solid labels, numeric data and matching tables.",
+      "local_key": "Explicit series legend with text and texture. Not a duty-type mapping.",
+      "gap": null
+    },
+    {
+      "surface": "Legacy person-month/has-duty CSS selectors",
+      "colour_meaning": "Historical duty-presence highlight",
+      "references": [
+        {
+          "path": "frontend/src/styles.css",
+          "line": 3637,
+          "anchor": ".person-month.has-duty {"
+        }
+      ],
+      "non_colour_explanation": "No matching generated person-month markup was found in current frontend TypeScript.",
+      "local_key": "Not classified as an active UI surface without runtime evidence.",
+      "gap": "Retained CSS alone cannot prove a currently rendered duty-colour feature."
+    }
+  ],
+  "gaps": [
+    {
+      "id": "no_stable_duty_type_palette",
+      "priority": "scope clarification for item54",
+      "action": "Decide whether item54 requires a distinct stable colour per duty family. If yes, define a single semantic-free registry and a matching written legend used consistently across rota surfaces. Keep safety colours reserved for safety."
+    },
+    {
+      "id": "runtime_inventory_not_exhaustive",
+      "priority": "verification limitation",
+      "action": "This inventory reviews source mappings and existing receipts. It does not certify every rare state, actual contrast, exported workbook palette or physical-device rendering."
+    }
+  ],
+  "existing_runtime_evidence": [
+    "docs/allocation-progress/frontend-third30-calendar-fairness.json",
+    "docs/allocation-progress/rota-context-integrated-verification.json"
+  ],
+  "source_sha256": {
+    "frontend/src/analysis-charts.ts": "bf935959f91bdf92b9d30db2dcad589d0775a221cc2b5ccd23fb099193cbbe49",
+    "frontend/src/balance-duties.ts": "3a121f99bf7e2e326e23f38985dd530e6693b707b62d93749af84dfd725fe271",
+    "frontend/src/extra-duty.ts": "f165d988ea005be75f196becbce6a37886954bdf051e8b9638a2b9ee50a4cb33",
+    "frontend/src/interface-upgrade.css": "0992957d7f82c92d61d6529e63b60838044f6d4ade07e5bd9989de997ae41bfe",
+    "frontend/src/limits.ts": "9c3db2f2f656444c14329ac93b8005c03799d45e36a72c05c64aa7e5c31f1133",
+    "frontend/src/main.ts": "8163ef8f59325b2eb95b48463ec5428f4f9a949ea7ede3fecacf193f5afac7cc",
+    "frontend/src/ot-month-capacity.ts": "aeca9fb822cf5e9b0507f2177d02ed22e5190f911d50fbcfd6233d53b0defc0a",
+    "frontend/src/proposal-fairness.ts": "6be206883cb2fc113af903d59a464846d31928798adfc1cc21983966aea38cda",
+    "frontend/src/rota-calendar-key.ts": "baa19fe40877fa5650b68ed65edee2d5f2481ab28cf4b4aa2a444d3b9e730d27",
+    "frontend/src/rota-rules.ts": "ebf2734ccfe81a8ff3b3530a5f94213a77b2f5c9faf052e02faa3222aa7756ea",
+    "frontend/src/styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "frontend/src/superadmin.ts": "55e7a34e8bcae001b7d8b805241ada151edb5e890ecf2efeed2cd326019bb636"
+  },
+  "review_corrections": [
+    {
+      "initial_hypothesis": "Assigned compact-row names might express safety by tint without written status.",
+      "result": "Rejected after tracing compactSlotStatus: assigned rows use neutral assigned class. Unassigned coloured rows include status words. No source change required.",
+      "evidence": [
+        "frontend/src/main.ts:7065",
+        "frontend/src/main.ts:5951",
+        "frontend/src/main.ts:7088"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+﻿Critical visual regression — bounded synthetic proof
+
+Runner: frontend/tests/critical-visual-regression.browser.mjs
+
+The runner freezes an already built frontend/dist into a unique run directory,
+then uses real synthetic FastAPI/SQLite responses. No institute records are used.
+The required matrix is Overview, Members and Rota Template, at390/1440 pixels,
+in light/dark, with installed Chromium, Firefox and WebKit desktop engines.
+Environment variables can select a smaller explicitly reported scope.
+
+Readiness requires loaded fonts, no visible skeleton/busy placeholder, and no
+Checking checklist state. Rota Template explicitly requires Checklist checked
+for this month. Screenshot attempts are bounded; failure artifacts and engine
+versions remain in the receipt. Each baseline and candidate use separate browser
+contexts. A fixed browser date and reduced motion remove incidental clock/caret
+variation, without hiding application content.
+
+Every baseline image and per-engine manifest uses an exclusive write. There is
+no update-on-mismatch switch. Retained baseline manifests include exact source,
+built-asset and image hashes. Each later image is verified against its manifest.
+A separate candidate-only magenta square must be detected, while baseline images
+and manifest remain unchanged. The marker is never added to application source.
+
+Create and verify a new, explicitly scoped baseline:
+  cd frontend
+  node tests/critical-visual-regression.browser.mjs
+
+Compare a later build against the retained baseline, with no baseline updates:
+  $env:CRITICAL_VISUAL_BASELINE_DIR='Debug/<retained-run>/immutable-baseline'
+  node tests/critical-visual-regression.browser.mjs
+
+Optional variables: CRITICAL_VISUAL_DIST, CRITICAL_VISUAL_OUT,
+CRITICAL_VISUAL_RECEIPT, CRITICAL_VISUAL_ENGINES, CRITICAL_VISUAL_VIEWS,
+CRITICAL_VISUAL_WIDTHS and CRITICAL_VISUAL_SCHEMES. Browser versions must match
+retained manifests; a version change needs a separately reviewed baseline.
+
+Limits: a new repeatability baseline is not historical design approval. Desktop
+viewport emulation does not certify physical phones or native browser zoom.
+Exact within-engine pixels do not compare Chrome pixels to Firefox pixels.
+The full100-item programme cannot be declared complete from this matrix alone.

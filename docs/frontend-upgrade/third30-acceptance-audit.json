@@ -24,7 +24,7 @@
     "historical_empty_overview_copy": {
       "source": "frontend/src/main.ts: renderOverview",
       "finding": "No analysed months available and explicit warning that historical zero values do not establish absence of scheduled duties in the selected month. Nonempty history describes the displayed analysis period.",
-      "evidence_level": "Current source inspection; the new calendar browser lane does not explicitly assert the historical-empty Overview branch. Do not claim a new rendered empty-state certificate from that lane."
+      "evidence_level": "Rendered actual shell against real synthetic FastAPI: four Chromium viewport/theme cases, 40 assertions; actual returned months array empty; selected month and Review destination retained. Zero response mocks or operational writes. Receipt overview-empty-history-verification.json; main source hash unchanged."
     },
     "calendar_status_key": {
       "source": "frontend/src/rota-calendar-key.ts and main.ts calendar rendering",
@@ -82,6 +82,12 @@
         "Populated person-context horizontal scrolling verified in actual Rota Review at phone widths; date reports were empty in this synthetic fixture and rely on separate populated-date fixture proof.",
         "Rota Template and Publish/Export have no applicable first-column date/person table in this fixture; their rendered state, axe, overflow and JavaScript checks passed."
       ]
+    },
+    {
+      "path": "docs/allocation-progress/overview-empty-history-verification.json",
+      "status": "passed",
+      "coverage": "Four actual empty-history Overview cases at390/1440light/dark;40assertions, actual returned months[], clear historical-zero warning,selectedMay2026retention,Reviewdestination, nooverflow/pageerrors/operationalwrites. Noresponsemocks; mainsourcehashunchanged.",
+      "limits": "Chromium viewport emulation; not a physical-device, all-empty-state or all-loading/error-state certificate."
     }
   ],
   "recommended_tracker_changes": [
@@ -132,7 +138,7 @@
       "from": "partial",
       "to": "partial",
       "verified_complete": false,
-      "reason": "Empty historical copy is materially clearer, but source inspection alone must not be described as rendered empty-state verification."
+      "reason": "Historical-empty Overview branch now explicitly rendered and verified in four actual synthetic API-backed cases with40assertions; keep broader loading/error/empty coverage across all modules open."
     },
     {
       "id": 99,
@@ -168,13 +174,6 @@
     },
     {
       "items": [
-        88,
-        69
-      ],
-      "action": "Add an explicit historical-empty Overview test: preserve working-month context, show the historical-data warning, avoid implying zero saved assignments, and provide the correct Review destination."
-    },
-    {
-      "items": [
         55,
         54,
         53
@@ -202,5 +201,6 @@
     "A current passed set of focused tests does not complete the many all-screen styling, workflow, permission, state and accessibility requirements."
   ],
   "conclusion": "Meaningful tested progress; recommend three additional explicitly scoped verified items18/35/90, bringing the tracker count to8/100 if adopted, and item55 partial. Full100 completion is not demonstrated. No domain-rule, backend or shared-tracker changes were made by this audit.",
-  "recommended_verified_total_if_adopted": 8
+  "recommended_verified_total_if_adopted": 8,
+  "empty_history_gap_closed_at": "2026-11-29T12:15:43.034759+00:00"
 }

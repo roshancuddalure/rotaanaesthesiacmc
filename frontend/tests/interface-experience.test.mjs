@@ -53,3 +53,26 @@ test('blocked storage does not block controls or mutate form values', async () =
     assert.equal(await page.locator('input').inputValue(), 'Draft');
   } finally { await browser.close(); }
 });
+
+test('required indicators support wrapped editor labels without changing optional, read-only or hidden fields', async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.setContent('<div id="view-root"><form><label>Member name<input name="member" required value="Saved draft"></label><label>Session<select name="session" required><option>AM</option></select></label><label>Notes (optional)<textarea name="notes">Untouched</textarea></label><label>Recorded ID<input name="identity" readonly value="fixed"></label><label>Internal<input type="hidden" required value="internal"></label><label>Existing required<input name="marked" required></label></form></div>');
+    await page.evaluate(async url => { window.disposeExperience = (await import(url)).installInterfaceExperience(document); }, moduleUrl);
+    assert.equal(await page.locator('[data-required-indicator]').count(), 2);
+    assert.match(await page.locator('label').filter({has: page.locator('[name="member"]')}).innerText(), /Member name.*required/);
+    assert.match(await page.locator('label').filter({has: page.locator('[name="session"]')}).innerText(), /Session[\s\S]*required/);
+    assert.equal(await page.locator('[name="member"]').inputValue(), 'Saved draft');
+    assert.equal(await page.locator('[name="session"]').inputValue(), 'AM');
+    assert.equal(await page.locator('[name="notes"]').inputValue(), 'Untouched');
+    assert.equal(await page.locator('[name="identity"]').getAttribute('readonly'), '');
+    assert.equal(await page.locator('label').filter({has: page.locator('[name="identity"]')}).locator('[data-required-indicator]').count(), 0);
+    assert.deepEqual(await page.locator('[data-required-indicator]').evaluateAll(nodes => nodes.map(node => node.getAttribute('aria-hidden'))), ['true', 'true']);
+    await page.evaluate(() => document.querySelector('form').append(document.createElement('span')));
+    await page.waitForTimeout(50);
+    assert.equal(await page.locator('[data-required-indicator]').count(), 2);
+    await page.evaluate(() => window.disposeExperience());
+    assert.equal(await page.locator('[data-required-indicator]').count(), 0);
+  } finally { await browser.close(); }
+});

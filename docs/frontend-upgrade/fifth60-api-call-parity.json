@@ -1,0 +1,39 @@
+{
+  "scope": "TypeScript AST source parity of every call to imported services/api functions in four changed operational modules vs live2cd65ba. Comments/formatting excluded by recursively comparing AST node kinds, literal/identifier text and children; printer layout flags are excluded. No payload values or credentials recorded.",
+  "created_at": "2026-11-29T14:13:28.791Z",
+  "status": "passed",
+  "files": [
+    {
+      "path": "frontend/src/main.ts",
+      "api_call_count_before": 102,
+      "api_call_count_after": 102,
+      "all_imported_api_calls_and_arguments_ast_equal": true,
+      "current_source_sha256": "091faaeb9a555f53aa47f42df1eeef93cd416b596c549b592c790c127587c7e3"
+    },
+    {
+      "path": "frontend/src/member-workspace.ts",
+      "api_call_count_before": 7,
+      "api_call_count_after": 7,
+      "all_imported_api_calls_and_arguments_ast_equal": true,
+      "current_source_sha256": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8"
+    },
+    {
+      "path": "frontend/src/record-workspace.ts",
+      "api_call_count_before": 6,
+      "api_call_count_after": 6,
+      "all_imported_api_calls_and_arguments_ast_equal": true,
+      "current_source_sha256": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2"
+    },
+    {
+      "path": "frontend/src/limits.ts",
+      "api_call_count_before": 5,
+      "api_call_count_after": 5,
+      "all_imported_api_calls_and_arguments_ast_equal": true,
+      "current_source_sha256": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095"
+    }
+  ],
+  "limitations": [
+    "Does not prove arbitrary runtime values or clinical allocation results.",
+    "Shared Escape change separately requires editor lifecycle tests; this AST check is API call/argument parity only."
+  ]
+}

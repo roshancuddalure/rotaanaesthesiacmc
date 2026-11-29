@@ -1,0 +1,105 @@
+{
+  "status": "pass",
+  "started_at": "2026-11-29T13:57:39.684Z",
+  "source_hashes": {
+    "member-workspace.ts": "6f68b0f7cdc737aae087539364a3ee62f5918722fa9112cff5d299c309615429",
+    "record-workspace.ts": "9e989b536c211cd775b05b3dc3fc3bc788535ab664b4ba2158a80e1c6ab76f59",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93"
+  },
+  "transport": "real FastAPI TestClient, disposable synthetic in-memory SQLite",
+  "faults": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    }
+  ],
+  "cases": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "width": 390,
+      "theme": "light",
+      "checks": [
+        {
+          "kind": "leave",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        }
+      ],
+      "request_count": 4,
+      "page_errors": []
+    }
+  ],
+  "limitations": [
+    "Desktop browser engines with viewport emulation; no physical device, software keyboard or screen-reader certification.",
+    "Harness imports current production editor modules and shared styles; surrounding application navigation is not covered.",
+    "Injected transient failures and delayed review are explicitly recorded; all successful writes and readbacks use the real isolated API."
+  ],
+  "last_request": {
+    "id": 32,
+    "method": "GET",
+    "path": "/api/v1/normalization/catalog/leave_status",
+    "at": "2026-11-29T13:58:35.215Z"
+  },
+  "discard_dom": {
+    "url": "http://127.0.0.1:5190/__native_editor",
+    "dialogs": [
+      {
+        "open": true,
+        "text": "pay\nMaternity leave\nMedical leave\nOff\nOn duty\nOther\nPaternity leave\nSick leave\nSession\nAfternoon\nCustom\nFull day\nMorning\nNight\nApproval state\nApproved\nCancelled\nImported pending review\nRejected\nRequested\nReason for this leave change (optional)\n\nThis administrative reason is recorded in the change history. Do not include private clinical details.\n\nReview the returned approval state and session before saving. Pending requests are not confirmed absence. Availability depends on the operation; use its returned blocking counts and duty safety checks.\n\nManage labels and mappings\nEffective from\nUntil\nNotes\nReview your changes before saving.\nUnsaved changes. Review before saving.\n\nReview changes before saving this leave record. Cancel closes this editor.\n\nCancel\nReview changes\nSave reviewed changes"
+      }
+    ],
+    "active": "<input name=\"ends_on\" type=\"date\" required=\"\" value=\"2099-01-01\">",
+    "events": [
+      {
+        "event": "cancel",
+        "cancelable": true
+      },
+      {
+        "event": "explicit-close",
+        "stack": "Error\n    at HTMLDialogElement.close (eval at evaluate (:370:30), <anonymous>:1:399)\n    at close (http://127.0.0.1:5190/src/record-workspace.ts:57:12)\n    at HTMLDialogElement.<anonymous> (http://127.0.0.1:5190/src/record-workspace.ts:64:5)\n    at HTMLDialogElement.<anonymous> (http://127.0.0.1:5190/src/member-workspace.ts?t=1795960655762:220:16)"
+      },
+      {
+        "event": "cancel-after",
+        "prevented": true
+      },
+      {
+        "event": "explicit-close",
+        "stack": "Error\n    at HTMLDialogElement.close (eval at evaluate (:370:30), <anonymous>:1:399)\n    at HTMLButtonElement.close (http://127.0.0.1:5190/src/record-workspace.ts:57:12)"
+      },
+      {
+        "event": "cancel",
+        "cancelable": true
+      },
+      {
+        "event": "confirm",
+        "result": false,
+        "message": "Discard unsaved changes?"
+      },
+      {
+        "event": "cancel-after",
+        "prevented": true
+      }
+    ]
+  },
+  "finished_at": "2026-11-29T13:58:44.529Z",
+  "final_source_hashes": {
+    "member-workspace.ts": "6f68b0f7cdc737aae087539364a3ee62f5918722fa9112cff5d299c309615429",
+    "record-workspace.ts": "9e989b536c211cd775b05b3dc3fc3bc788535ab664b4ba2158a80e1c6ab76f59",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93"
+  },
+  "source_hashes_unchanged": true
+}

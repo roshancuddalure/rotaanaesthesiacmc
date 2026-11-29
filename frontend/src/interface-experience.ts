@@ -37,7 +37,9 @@ export function installInterfaceExperience(doc: Document = document): () => void
     }
     // Native `required` remains the source of truth. Do not infer application validation.
     doc.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input[required], select[required], textarea[required]").forEach(field => {
-      if (!field.id || field.type === "hidden") return;
+      // Wrapped native labels are associated without an id (as in member and
+      // posting editors). `labels` covers both those and explicit `for` labels.
+      if (field.type === "hidden") return;
       const label = [...(field.labels ?? [])].find(item => !item.querySelector("[data-required-indicator]"));
       if (!label || /\*|\brequired\b/i.test(label.textContent ?? "")) return;
       const indicator = doc.createElement("span");

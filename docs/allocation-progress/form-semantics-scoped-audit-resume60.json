@@ -1,0 +1,65 @@
+{
+  "recorded_at": "2026-11-29T13:57:19.260950+00:00",
+  "scope": "Items45 and49 scoped audit; not an exhaustive product-state certificate",
+  "requirements": [
+    {
+      "id": 45,
+      "recommendation": "keep partial",
+      "verified": [
+        "Limits numeric field has linked label, help/example/blank/saved descriptors in230-check broad browser suite",
+        "Real4-case settings lifecycle has no serious/critical axe violations",
+        "Wrapped native required labels without ids now receive a visible required marker; actual Chromium fixture verifies select/input labels, unchanged values, optional/read-only/hidden preservation, idempotence and cleanup"
+      ],
+      "source_inventory": {
+        "limits": "controlHtml uses readonly numeric inputs, disabled choices and aria-disabled switches when not editable; visible View only explanation",
+        "record": "Member, posting/leave reference and effective dates use native required; administrative change reason explicitly optional; Notes not explicitly optional",
+        "member": "Identity ID always readonly; Details fields and dated call changes readonly/disabled until editing; visible Edit profile or View only affordance"
+      },
+      "outstanding": [
+        "No exhaustive optional/readonly/disabled field audit across every screen",
+        "No physical-device or screen-reader certificate",
+        "Required markers supplement native semantics; no new application validation rules"
+      ]
+    },
+    {
+      "id": 49,
+      "recommendation": "keep partial",
+      "verified": [
+        "Admin disabled Save button linked to actual visible no-change/error/review reason",
+        "Confirmation button linked to acknowledgement/error/saving reason",
+        "Read-only/403 page explains superadmin restriction and retains edits in broad suite"
+      ],
+      "source_inventory": {
+        "record": "Initial Save reviewed changes disabled; visible Review changes scope instruction; reviewing/saving statuses and failed-save instructions; disabled Save lacks a dedicated aria-describedby reason",
+        "member": "Previous/Next disabled at profile-list boundaries without an explicit boundary explanation; busy Save and Cancel disabled with visible Saving status"
+      },
+      "outstanding": [
+        "Every disabled operation has not been checked",
+        "Member navigation boundary explanation and record-save reason linkage remain opportunities, not claimed complete"
+      ]
+    }
+  ],
+  "required_marker_fix": {
+    "files": [
+      "frontend/src/interface-experience.ts",
+      "frontend/tests/interface-experience.test.mjs"
+    ],
+    "status": "passed",
+    "tests": 3,
+    "exit_code": 0,
+    "log": "Debug/required-wrapped-label-resume60.log",
+    "preserved_failed_test": "Debug/required-wrapped-label-resume60-failed-locator.log",
+    "failure_explanation": "Select label innerText includes line breaks; assertion made whitespace tolerant without removing coverage",
+    "domain_change": false
+  },
+  "policy_evidence": "docs/allocation-progress/policy-settings-resume60-acceptance.json",
+  "current_source_hashes": {
+    "frontend/src/limits.ts": "62ba4191f02beefbdfc386e125e68812880fa077ec3dec61e31358cfbc83c095",
+    "frontend/src/record-workspace.ts": "9e989b536c211cd775b05b3dc3fc3bc788535ab664b4ba2158a80e1c6ab76f59",
+    "frontend/src/member-workspace.ts": "f31db1ee2b893ac598c50f026ef2c955837b82366595dc54f2f0b94bbe8362c2",
+    "frontend/src/interface-experience.ts": "4c85f71da2edf924ee09095864af399ffcb2cb7b6bf55a512c8214af3179ea37",
+    "frontend/tests/limits.browser.mjs": "b653a6a1275c319658af04179713f4b253fa6c7ee7b2544cfff2b86286d22fc1",
+    "frontend/tests/policy-settings-lifecycle.browser.mjs": "ee58fec3e88bfc6dead97728074823de313b5178097ee806e579eeeed9189e1d",
+    "frontend/tests/interface-experience.test.mjs": "e8549282d0f6bd4cc2c7d6394c889b30ad374bfd19d97eb390ce49afe901403a"
+  }
+}

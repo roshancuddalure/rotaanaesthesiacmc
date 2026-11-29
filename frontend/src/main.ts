@@ -2,12 +2,16 @@ import { installInterfaceExperience } from "./interface-experience";
 import { installWorkspaceOrientation } from "./workspace-orientation";
 import { installMobileFilterPanels } from "./mobile-filter-panel";
 import { rotaCalendarKey, rotaCalendarStatusLabel } from "./rota-calendar-key";
+import { reviewState, reportedSafetyCount, reviewStatusKey, unitDistribution } from './review-presentation';
+import { installReviewSlotAccessibility } from './review-slot-accessibility';
 import { installListPagination } from "./list-pagination";
 import { dutyImpacts, otImpact } from "./leave-impact-view";
 import { createMappingReferenceDetails } from "./mapping-reference-details";
 import { saveUnitSettingsWithRecovery } from "./unit-settings-recovery";
 import { bindUnitModalAccessibility } from "./unit-modal-accessibility";
 import { bindLeaveCalendarFocus } from "./leave-calendar-focus";
+import { leaveSessionLabel } from "./leave-session-label";
+import { installLeaveDaySelection } from "./leave-day-selection";
 import { renderLeaveCoverage, renderUnitLeaveBasis, renderLeaveAttributionWarnings, renderUnitLeaveOverview } from "./leave-counting-basis";
 import { decorativeIcon } from "./decorative-icons";
 import { bindConnectionStatus } from './connection-status';
@@ -1437,6 +1441,8 @@ installInterfaceExperience(document);
 installWorkspaceOrientation(document);
 installMobileFilterPanels(document);
 installDeferredAnalysisCharts(document);
+installReviewSlotAccessibility(document);
+installLeaveDaySelection(document);
 
 let connectionStatus: ReturnType<typeof bindConnectionStatus> | null = null;
 let viewRoot = document.querySelector<HTMLDivElement>("#view-root");
@@ -4090,7 +4096,7 @@ function renderLeaveDayList(): string {
     const entries = leaveDayEntries(day);
     days.push(`<li><button type="button" class="leave-agenda-day" data-leave-day="${day}">
       <span class="leave-agenda-day__heading"><strong>${escapeHtml(formatDate(day, { weekday: true }))}</strong><span>${escapeHtml(leaveDayStatusSummary(entries))}</span></span>
-      ${entries.slice(0, 3).map((entry) => `<span class="leave-agenda-day__person"><span>${escapeHtml(entry.person_name)}</span><small>${escapeHtml(leaveStatusLabel(entry.status))} · ${escapeHtml(leaveTypeLabel(entry.leave_slot))}</small></span>`).join("")}
+      ${entries.slice(0, 3).map((entry) => `<span class="leave-agenda-day__person"><span>${escapeHtml(entry.person_name)}</span><small>${escapeHtml(leaveStatusLabel(entry.status))} · ${escapeHtml(leaveSessionLabel(entry.leave_slot))}</small></span>`).join("")}
       ${entries.length > 3 ? `<span class="leave-agenda-day__more">View ${entries.length - 3} more</span>` : ""}
     </button></li>`);
   }
@@ -4123,7 +4129,7 @@ function renderLeaveDayCallGroups(day: string): string {
               <article class="leave-day-person">
                 <strong>${escapeHtml(entry.person_name)}</strong>
                 <small>${escapeHtml(displayUnitName(entry.unit))} / ${escapeHtml(displayPostingLabel(entry.posting_type))}</small>
-                <small>${escapeHtml(leaveTypeLabel(entry.leave_type))} / ${escapeHtml(leaveTypeLabel(entry.leave_slot))} / ${escapeHtml(leaveStatusLabel(entry.status))}</small>
+                <small>${escapeHtml(leaveTypeLabel(entry.leave_type))} / ${escapeHtml(leaveSessionLabel(entry.leave_slot))} / ${escapeHtml(leaveStatusLabel(entry.status))}</small>
               </article>
             `)
             .join("")}
@@ -4173,7 +4179,7 @@ function renderLeaveRows(): string {
           ${isAdminUser() ? `<td class="admin-select-cell">${adminSelectBox("leave", leave.id, `${leave.person.canonical_name}'s leave ${formatDateRange(leave.starts_on, leave.ends_on)}`)}</td>` : ""}
           <td><button type="button" class="member-profile-link" data-open-member="${leave.person.id}" data-profile-tab="leave">${escapeHtml(leave.person.canonical_name)}</button><small>${escapeHtml(callLevelLabel(normalizeCallLevel(leave.person.call_level)))}</small></td>
           <td>${escapeHtml(formatDateRange(leave.starts_on, leave.ends_on))}</td>
-          <td>${escapeHtml(leaveTypeLabel(leave.leave_slot))}</td>
+          <td>${escapeHtml(leaveSessionLabel(leave.leave_slot))}</td>
           <td>${escapeHtml(leaveTypeLabel(leave.leave_type))}</td>
           <td>${leaveStatusBadge(leave.status)}</td>
           <td class="num">${leave.days}</td>
@@ -4194,7 +4200,7 @@ function renderLeaveCards(): string {
             <button type="button" class="member-profile-link" data-open-member="${leave.person.id}" data-profile-tab="leave">${escapeHtml(leave.person.canonical_name)}</button>
             ${leaveRowActions(leave)}
           </div>
-          <p>${escapeHtml(formatDateRange(leave.starts_on, leave.ends_on))} · ${escapeHtml(leaveTypeLabel(leave.leave_type))} · ${escapeHtml(leaveTypeLabel(leave.leave_slot))}</p>
+          <p>${escapeHtml(formatDateRange(leave.starts_on, leave.ends_on))} · ${escapeHtml(leaveTypeLabel(leave.leave_type))} · ${escapeHtml(leaveSessionLabel(leave.leave_slot))}</p>
           ${leaveStatusBadge(leave.status)}
         </article>
       `,
@@ -6555,21 +6561,7 @@ function renderRotaTemplateDistribution(template: RotaTemplateMonth): string {
   if (!counts.length) {
     return `<p class="empty-state">No included units are available for distribution.</p>`;
   }
-  const max = Math.max(...counts.map((item) => item.count), 0);
-  return `
-    <div class="rota-distribution-list">
-      ${counts.map((item) => {
-        const width = max ? Math.max(8, Math.round((item.count / max) * 100)) : 0;
-        return `
-          <div class="rota-distribution-row">
-            <span>${escapeHtml(item.unit)}</span>
-            <div class="rota-distribution-track"><i style="width:${width}%"></i></div>
-            <strong>${item.count}</strong>
-          </div>
-        `;
-      }).join("")}
-    </div>
-  `;
+  return unitDistribution(counts);
 }
 
 function renderAllocationUnitRows(stats: RotaTemplateAllocationStatistics): string {
@@ -7776,8 +7768,8 @@ function renderReviewItemRows(review: RotaReviewMonth, items: RotaReviewMonth["r
     const issues = item.issues ?? [];
     const assignments = item.assignments ?? [];
     const candidates = item.candidates ?? [];
-    const severity = item.severity === "error" ? "error" : "warning";
-    const statusLabel = item.accepted ? "Accepted" : severity === "error" ? "Hard Blocked" : "Needs Review";
+    const state = reviewState(item);
+    const statusLabel = state.label;
     const action = item.recommended_action || "Review this rota slot.";
     return `
       <tr>
@@ -7800,7 +7792,7 @@ function renderReviewItemRows(review: RotaReviewMonth, items: RotaReviewMonth["r
             { label: "Open Rota Day", kind: "open-rota-day", target: item.slot.duty_date, month: review.month, variant: "primary" },
             { label: "Open Unit Management", kind: "navigate", target: "units" },
           ],
-        }, statusLabel, `status ${severity === "error" ? "error" : "warning"} review-status-button`)}</td>
+        }, statusLabel, `status ${state.tone} review-status-button`)}</td>
         <td>
           <div class="review-issue-stack">
             ${issues.map((issue) => `<small>${escapeHtml(issue.message)}${issue.accepted ? ` <strong>Accepted</strong>` : ""}</small>`).join("") || "<small>No details provided.</small>"}
@@ -7901,7 +7893,7 @@ function renderReviewIssueDecisionActions(item: RotaReviewMonth["review_items"][
 function renderRotaReviewSlotModal(slotId: string): string {
   const item = findRotaReviewItem(slotId);
   if (!item?.slot) return "";
-  const statusLabel = item.severity === "error" ? "Hard Blocked" : "Needs Review";
+  const statusLabel = reviewState(item).label;
   return `
     <div class="modal-backdrop" id="rota-review-slot-modal">
       <section class="person-modal review-slot-modal" role="dialog" aria-modal="true" aria-labelledby="review-slot-title" data-review-slot-modal="${escapeHtml(slotId)}">
@@ -7916,8 +7908,8 @@ function renderRotaReviewSlotModal(slotId: string): string {
           <div class="audit-chip-row">
             <span><strong>${escapeHtml(statusLabel)}</strong> status</span>
             <span><strong>${item.assignments.length}</strong> assigned</span>
-            <span><strong>${item.safety?.available_members ?? 0}</strong> available</span>
-            <span><strong>${item.safety?.eligible_members ?? 0}</strong> eligible</span>
+            <span><strong>${reportedSafetyCount(item.safety?.available_members)}</strong> available</span>
+            <span><strong>${reportedSafetyCount(item.safety?.eligible_members)}</strong> eligible</span>
           </div>
           <section class="rota-slot-detail-section">
             <h5>Review Issues</h5>
@@ -8252,6 +8244,7 @@ async function renderRotaReview() {
           <p>Suggestions are loaded only when you open a slot, so this page stays fast on full months.</p>
         </div>
         ${renderRotaReviewFilters(review)}
+        ${reviewStatusKey()}
       </section>
       ${rotaReviewFilter === "all"
         ? [
@@ -10137,7 +10130,7 @@ function bindViewEvents() {
       const current = () => !signal.aborted && Boolean(operator) && currentUser === operator
         && activeView === "leave" && viewSeq === submittedView && renderSeq === submittedRender
         && leaveMonth === submittedMonth && viewRoot === submittedRoot && Boolean(submittedRoot?.isConnected);
-      if (!current() || !confirmAction(`Cancel leave for ${leave.person.canonical_name}?\nFrom: ${formatDate(leave.starts_on, { weekday: false })}\nUntil: ${formatDate(leave.ends_on, { weekday: false })}\nCategory: ${leaveTypeLabel(leave.leave_type)}\nSlot: ${leaveTypeLabel(leave.leave_slot)}\nStatus: ${leaveStatusLabel(leave.status)}\nRecord ID: ${leave.id}\n\nHistory is retained. Existing duties remain assigned and may need review.`)) return;
+      if (!current() || !confirmAction(`Cancel leave for ${leave.person.canonical_name}?\nFrom: ${formatDate(leave.starts_on, { weekday: false })}\nUntil: ${formatDate(leave.ends_on, { weekday: false })}\nCategory: ${leaveTypeLabel(leave.leave_type)}\nSlot: ${leaveSessionLabel(leave.leave_slot)}\nStatus: ${leaveStatusLabel(leave.status)}\nRecord ID: ${leave.id}\n\nHistory is retained. Existing duties remain assigned and may need review.`)) return;
       const cancelParent = createDependentParentLifecycle(
         "Cancellation confirmed. Refreshing this view while retaining unrelated selections and controls.",
       );

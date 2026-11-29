@@ -1,0 +1,209 @@
+{
+  "status": "pass",
+  "started_at": "2026-11-29T14:12:06.761Z",
+  "source_hashes": {
+    "member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "record-workspace.ts": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93",
+    "styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281"
+  },
+  "transport": "real FastAPI TestClient, disposable synthetic in-memory SQLite",
+  "faults": [
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    },
+    {
+      "engine": "chromium",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    },
+    {
+      "engine": "firefox",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    },
+    {
+      "engine": "webkit",
+      "width": 390,
+      "theme": "light",
+      "fault": "record-save"
+    }
+  ],
+  "cases": [
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.4",
+      "width": 390,
+      "theme": "light",
+      "checks": [
+        {
+          "kind": "leave",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        },
+        {
+          "kind": "units",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        }
+      ],
+      "request_count": 8,
+      "page_errors": []
+    },
+    {
+      "engine": "firefox",
+      "version": "157.0",
+      "width": 390,
+      "theme": "light",
+      "checks": [
+        {
+          "kind": "leave",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        },
+        {
+          "kind": "units",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        }
+      ],
+      "request_count": 8,
+      "page_errors": []
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 390,
+      "theme": "light",
+      "checks": [
+        {
+          "kind": "leave",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        },
+        {
+          "kind": "units",
+          "keyboard_open": true,
+          "tab_and_reverse_tab_background_inert": true,
+          "escape_header_close_focus_return": true,
+          "declined_discard_preserves_draft": true,
+          "accepted_discard": true,
+          "failed_save_retains_draft_and_focus": true,
+          "real_save_readback": true,
+          "axe_violations": 0,
+          "bounds": {
+            "width": 390,
+            "scroll": 390,
+            "client": 390
+          }
+        }
+      ],
+      "request_count": 8,
+      "page_errors": []
+    }
+  ],
+  "limitations": [
+    "Desktop browser engines with viewport emulation; no physical device, software keyboard or screen-reader certification.",
+    "Harness imports current production editor modules and shared styles; surrounding application navigation is not covered.",
+    "Injected transient failures and delayed review are explicitly recorded; all successful writes and readbacks use the real isolated API.",
+    "Ordinary 1ST_CALL postings use a freshly created synthetic member without existing postings. This verifies the editor Save/readback and retained unit identity, not every overlap or monthly allocation policy."
+  ],
+  "posting_type": "1ST_CALL",
+  "last_request": {
+    "id": 148,
+    "method": "GET",
+    "path": "/api/v1/normalization/catalog/posting_type",
+    "at": "2026-11-29T14:15:32.234Z"
+  },
+  "synthetic_setup": "Created fresh member through the real isolated API to retain primary-posting overlap safeguards.",
+  "active_case": {
+    "engine": "webkit",
+    "width": 390,
+    "theme": "light",
+    "kind": "units"
+  },
+  "finished_at": "2026-11-29T14:15:36.566Z",
+  "final_source_hashes": {
+    "member-workspace.ts": "04606720e59fe96aad2f2b65db469330e419dda0642ddfee95ddae74aab678b8",
+    "record-workspace.ts": "72e5677066103f8cf9bb62e39a5cd8d17696aa3bd92e1fd245c9877a8ef754e2",
+    "form-validation.ts": "a6d6cfa746f502cf05e5f4f1e1acade1c7ca82b592a497d98b79661854783a93",
+    "styles.css": "727c9409b84f682ae30134972fc353813e29d4fb14e6e0203607a09f134d30b9",
+    "premium-theme.css": "c938cc2bfb0713aca1b37522ac8ad88b5cc9d4593a26e0598fd606bcbdbb089a",
+    "interface-upgrade.css": "c827e0530af6c76d52b00c7dcf79863c8b2d43cb6a8195e7fe7d58caee222281"
+  },
+  "source_hashes_unchanged": true
+}
