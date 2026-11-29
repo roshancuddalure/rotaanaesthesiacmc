@@ -1,6 +1,7 @@
 """Apply only the reviewed CHAD metadata repair; preserve every duty holder."""
 import argparse
 import copy
+import hashlib
 from datetime import date, datetime, timezone
 import json
 from pathlib import Path
@@ -13,11 +14,24 @@ sys.path.insert(0, str(ROOT/'tools'))
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session
 from app.models import DutySlot, RuleSetting, RotaRuleVersion
+from app.db.session import Base
 from app.services.rota_rules import read_phase_one_rules
 from app.services.rota_rules_admin import rules_revision
 from app.services.scheduling_inputs import lock_inputs
 from app.services.scheduling_snapshot import capture
-from prepare_chad_timing_repair_review_readonly import guards, sha
+
+
+def sha(value):
+    return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(',',':'),default=str).encode()).hexdigest()
+
+
+def guards(db):
+    result = {}
+    for name in ('duty_assignments','leave_requests','person_postings','extra_duty_records'):
+        table = Base.metadata.tables[name]
+        rows = [dict(row) for row in db.execute(select(table).order_by(table.c.id)).mappings()]
+        result[name] = dict(rows=len(rows),raw_all_columns_sha256=sha(rows))
+    return result
 
 
 def repair(db, review):
