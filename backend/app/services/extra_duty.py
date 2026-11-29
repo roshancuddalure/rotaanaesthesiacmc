@@ -1869,6 +1869,15 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         "cross_unit": sum(1 for d in assigned if d["action"] == "assign_fallback"),
         "unposted_used": sum(1 for d in assigned if d["tier"] == "unposted"),
     }
+    # The justice-ledger ranking can leave the month unequal. Report the actual
+    # complete proposed counts with current covered-duty personal denominators;
+    # filling every slot alone is not a fairness certificate.
+    from app.services.allocation_refinement import fairness_summary
+    final_fairness = fairness_summary(candidates, {}, {})
+    summary['fairness'] = final_fairness
+    summary['balance_needed'] = any(not row['policy_within_two'] for row in final_fairness)
+    summary['fairness_review'] = ('Review Balance duties before finalising: the selected fairness policy still exceeds a gap of two.'
+                                if summary['balance_needed'] else 'Selected-policy duty gaps are within two.')
     result = {
         "month": month,
         "mode": mode,

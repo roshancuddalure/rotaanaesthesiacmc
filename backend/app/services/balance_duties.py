@@ -206,14 +206,65 @@ def _active(assignment) -> bool:
     return str(assignment.status).lower() in ACTIVE_ASSIGNMENT_STATUSES
 
 
-def _movable(assignment, slot, single_record: bool = False) -> bool:
+def _movable(assignment, slot, single_record: bool = False, ordinary_extra: bool = False) -> bool:
     """``single_record``: the row is backed by exactly one active ledger record of its holder
     (``_single_records``); only then is an extra-duty row movable."""
     if str(assignment.status).lower() not in MOVABLE_STATUSES or slot.template_status == "excluded":
         return False
     if assignment.source in MOVABLE_SOURCES or assignment.source == BALANCE_SOURCE:
         return True
-    return assignment.source == EXTRA_SOURCE and single_record
+    return assignment.source == EXTRA_SOURCE and (single_record or ordinary_extra)
+
+
+def _ordinary_extra_rows(db: Session, assignments: Iterable, period_id: UUID, month: str) -> set[UUID]:
+    """Prove a ledger-free Extra row was an ordinary-safe home assignment.
+
+    A missing/void/duplicate ledger is never repaired by guessing. Only the
+    original applied batch's matching before-image and reviewed decision can
+    establish that no justice credit existed in the first place.
+    """
+    rows = {a.id: a for a in assignments
+            if a.source == EXTRA_SOURCE and not a.override_reason}
+    if not rows:
+        return set()
+    records = set()
+    ids = list(rows)
+    for start in range(0, len(ids), 500):
+        records.update(db.scalars(select(ExtraDutyRecord.assignment_id).where(
+            ExtraDutyRecord.assignment_id.in_(ids[start:start+500]))))
+    proven = Counter()
+    references = Counter()
+    for batch in db.scalars(select(ExtraDutyBatch).where(
+            ExtraDutyBatch.rota_period_id == period_id, ExtraDutyBatch.month == month,
+            ExtraDutyBatch.status == 'applied')):
+        if (batch.summary or {}).get('mode') not in ed.MODES:
+            continue
+        decisions = defaultdict(list)
+        for decision in batch.decisions or []:
+            decisions[decision.get('slot_id')].append(decision)
+        for item in batch.before_image or []:
+            try:
+                aid = UUID(item.get('assignment_id', ''))
+            except (ValueError, TypeError, AttributeError):
+                continue
+            row = rows.get(aid)
+            if row is None or aid in records:
+                continue
+            references[aid] += 1
+            slot = row.duty_slot
+            unit = str(slot.unit_id) if slot.unit_id else None
+            person = str(row.person_id)
+            matching = decisions.get(str(slot.id), [])
+            if len(matching) != 1:
+                continue
+            decision = matching[0]
+            if (item.get('slot_id') == str(slot.id) and item.get('person_id') == person
+                    and item.get('unit_id_before') == unit == item.get('unit_id_after')
+                    and decision.get('person_id') == person and decision.get('action') == 'assign'
+                    and decision.get('home_unit_id') == unit == decision.get('assigned_unit_id')
+                    and decision.get('ledger') is False and decision.get('overridden_rules') == []):
+                proven[aid] += 1
+    return {aid for aid, count in proven.items() if count == 1 and references[aid] == 1}
 
 
 def _single_records(db: Session, assignments: Iterable) -> dict[UUID, ExtraDutyRecord]:
@@ -322,11 +373,12 @@ class _State:
         ]
         # Extra-duty rows with exactly one active ledger record (they move with the record).
         self.records: dict[UUID, ExtraDutyRecord] = _single_records(db, (a for _s, a in active_rows))
+        self.ordinary_extra = _ordinary_extra_rows(db, (a for _s, a in active_rows), period.id, month)
         for slot, a in active_rows:
             self.rows[a.id] = {
                 "slot": slot,
                 "person": a.person_id,
-                "movable": _movable(a, slot, a.id in self.records),
+                "movable": _movable(a, slot, a.id in self.records, a.id in self.ordinary_extra),
                 "source": a.source,
                 "extra": a.id in self.records,
             }
@@ -1816,7 +1868,8 @@ def movable_count(db: Session, month: str) -> int:
 
     pairs = [(slot, a) for slot in template_slots_for_period(db, period.id) for a in slot.assignments]
     records = _single_records(db, (a for _slot, a in pairs if _active(a)))
-    return sum(1 for slot, a in pairs if _movable(a, slot, a.id in records))
+    ordinary_extra = _ordinary_extra_rows(db, (a for _slot, a in pairs if _active(a)), period.id, month)
+    return sum(1 for slot, a in pairs if _movable(a, slot, a.id in records, a.id in ordinary_extra))
 
 
 def _batch_row(batch: ExtraDutyBatch) -> dict[str, Any]:
@@ -1983,8 +2036,10 @@ def apply(db: Session, month: str, token: str, plan_hash: str, user,
             if (
                 assignment is None or slot is None or not _active(assignment)
                 or str(assignment.person_id) != move["from_person_id"]
-                or not _movable(assignment, slot, record is not None)
-                or (not move["extra_duty"] and assignment.source == EXTRA_SOURCE)
+                or not _movable(assignment, slot, record is not None,
+                                assignment.id in state.ordinary_extra)
+                or (not move["extra_duty"] and assignment.source == EXTRA_SOURCE
+                    and assignment.id not in state.ordinary_extra)
             ):
                 raise stale
             if move["extra_duty"] and (

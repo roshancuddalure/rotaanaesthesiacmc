@@ -98,6 +98,8 @@ def revert(db, job, revision, user, dry_run=False):
             if assignment is None:
                 raise HTTPException(409, "An original repaired assignment is unavailable")
             assignment.status = original.get("status", "assigned")
+        from app.services.reviewed_unit_changes import restore_unit_changes
+        restore_unit_changes(db, result.get("unit_changes", []))
     job.status = "reverted"
     job.revision += 1
     job.state = {

@@ -22,7 +22,7 @@ def proposal_export(db, job, revision):
     # without entering its operational mutation branch.
     compute.apply_job(db, job, revision, dry_run=True)
     period, _ = compute.writable_period(db, job.month)
-    saved = compute.open_slots_for_period(db, period.id)
+    saved = compute.open_slots_for_period(db, period.id, include_excluded=True)
     context = candidate_context(db, job.month)
     # Non-template commitments still contribute to a person's monthly workload.
     # Keep them visible in the preview rather than reporting only generated duties.

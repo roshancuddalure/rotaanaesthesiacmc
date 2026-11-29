@@ -385,10 +385,77 @@ def _holidays(db: Session) -> tuple[set[str], bool]:
     return {str(item) for item in row.value.get("dates", []) or []}, True
 
 
-def load_context(db: Session, month: str) -> ReportContext:
+def _scalar_snapshot(model: Any, values: Any) -> Any:
+    """Detached column values for this read-only report, without relationship loaders."""
+    return SimpleNamespace(**dict(zip(model.__table__.columns.keys(), values)))
+
+
+def _load_report_core(db: Session, month: str) -> MonthCore:
+    """Read current report rows without hydrating unrelated member ORM graphs.
+
+    Keep the ORM loader above as the independent/reference path. These snapshots
+    include all mapped columns and the three relationships consumed by sections.
+    No entity or relationship state in the caller's Session is replaced.
+    """
+    start, end = month_bounds(month)
+    period = _choose_period(db, start, end)
+    slots: dict[UUID, Any] = {}
+    active = []
+    models = (DutySlot, Unit, DutyAssignment, Person)
+    widths = [len(model.__table__.columns) for model in models]
+    if period is not None:
+        values = db.execute(select(*(column for model in models for column in model.__table__.columns))
+            .select_from(DutySlot).outerjoin(Unit, Unit.id == DutySlot.unit_id)
+            .outerjoin(DutyAssignment, DutyAssignment.duty_slot_id == DutySlot.id)
+            .outerjoin(Person, Person.id == DutyAssignment.person_id).where(
+                DutySlot.rota_period_id == period.id, DutySlot.duty_date >= start,
+                DutySlot.duty_date <= end).order_by(
+                    DutySlot.duty_date, DutySlot.starts_at, DutySlot.duty_type, DutySlot.slot_label))
+        for row in values:
+            offset = 0
+            snapshots = []
+            for model, width in zip(models, widths):
+                part = row[offset:offset + width]
+                snapshots.append(_scalar_snapshot(model, part) if part[0] is not None else None)
+                offset += width
+            slot, unit, assignment, person = snapshots
+            if (slot.template_status or '') == 'excluded':
+                continue
+            if slot.id not in slots:
+                slot.unit = unit
+                slot.assignments = []
+                slots[slot.id] = slot
+            slot = slots[slot.id]
+            if assignment is not None:
+                assignment.person = person
+                assignment.duty_slot = slot
+                slot.assignments.append(assignment)
+                if _is_active(assignment):
+                    active.append(assignment)
+    posting_width = len(PersonPosting.__table__.columns)
+    postings = []
+    for row in db.execute(select(*PersonPosting.__table__.columns, *Person.__table__.columns)
+        .select_from(PersonPosting).outerjoin(Person, Person.id == PersonPosting.person_id).where(
+            PersonPosting.starts_on <= end,
+            (PersonPosting.ends_on.is_(None)) | (PersonPosting.ends_on >= start),
+            PersonPosting.source == UNIT_BOARD_SOURCE,
+        ).order_by(PersonPosting.starts_on, PersonPosting.posting_type)):
+        posting = _scalar_snapshot(PersonPosting, row[:posting_width])
+        posting.person = (_scalar_snapshot(Person, row[posting_width:])
+                          if row[posting_width] is not None else None)
+        postings.append(posting)
+    return MonthCore(month, start, end, period, list(slots.values()), active, postings)
+
+
+def load_context(db: Session, month: str, *, snapshots: bool = False) -> ReportContext:
     with db.no_autoflush:
-        core = load_month_core(db, month)
+        core = _load_report_core(db, month) if snapshots else load_month_core(db, month)
         units = {unit.id: unit for unit in db.scalars(select(Unit))}
+        # Context callers may reuse a unit in a new ORM duty. Preserve that
+        # relationship identity while slot/assignment snapshots remain read-only.
+        if snapshots:
+            for slot in core.slots:
+                slot.unit = units.get(slot.unit_id)
         ledger = list(
             db.scalars(
                 select(ExtraDutyRecord)
@@ -401,7 +468,10 @@ def load_context(db: Session, month: str) -> ReportContext:
         )
         person_ids = {a.person_id for a in core.active} | {p.person_id for p in core.postings} | {r.person_id for r in ledger}
         persons = (
-            {person.id: person for person in db.scalars(select(Person).where(Person.id.in_(person_ids)))}
+            ({row[0]: _scalar_snapshot(Person, row) for row in db.execute(
+                select(*Person.__table__.columns).where(Person.id.in_(person_ids)))}
+             if snapshots else
+             {person.id: person for person in db.scalars(select(Person).where(Person.id.in_(person_ids)))})
             if person_ids
             else {}
         )
@@ -783,6 +853,13 @@ def _call_level_targets(ctx: ReportContext) -> tuple[list[dict[str, Any]], str |
 
         # The report never writes: saved rules when present, else the defaults.
         rules = _saved_rules(ctx.db) or default_phase_one_rules()
+        # Snapshot slots deliberately have no ORM session. Preserve the same
+        # configured group lookup formerly inferred from object_session(slot).
+        from app.services.rota_eligibility import attached_groups, load_groups_by_key
+        from app.services.rota_rules import attach_groups
+
+        if attached_groups(rules) is None:
+            attach_groups(rules, load_groups_by_key(ctx.db))
         spread = call_level_spread(ctx.db, ctx.core.month, rules,
                                   logical_slots=[slot for slot in ctx.core.slots
                                                  if slot.source == PHASE4_SLOT_SOURCE],
@@ -1433,7 +1510,7 @@ def build_report_data(
     errors: dict[str, str] = {}
     data: dict[str, Any] = {}
     try:
-        ctx: ReportContext | None = load_context(db, month)
+        ctx: ReportContext | None = load_context(db, month, snapshots=True)
     except Exception as exc:  # noqa: BLE001
         ctx = None
         load_error = _reason(exc)

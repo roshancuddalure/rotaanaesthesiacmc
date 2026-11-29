@@ -1185,13 +1185,33 @@ def test_end_to_end_autofill_balance_extra_duty_balance_again(db, user, modes):
     report = {"autofill": spread()}
     timings = {}
     started = perf_counter()
-    first = bd.preview(db, MONTH, user)
+    try:
+        first = bd.preview(db, MONTH, user)
+    except bd.BalanceError as exc:
+        # Ordinary auto-fill now runs this same checked refinement before its
+        # atomic save. A second identical pass may correctly have no work.
+        assert exc.code == 'nothing_to_balance'
+        assert all(row['ok'] for row in spread().values())
+        assert check_month(db, MONTH)['ok']
+        report['balance_1_summary'] = dict(moves=0, swaps=0, cross_unit=0, extra_moves=0)
+    else:
+        result_1 = bd.apply(db, MONTH, first["token"], first["plan_hash"], user)
+        report["balance_1_summary"] = {k: result_1["summary"][k] for k in ("moves", "swaps", "cross_unit", "extra_moves")}
     timings["balance_1_preview"] = perf_counter() - started
-    result_1 = bd.apply(db, MONTH, first["token"], first["plan_hash"], user)
-    report["balance_1_summary"] = {k: result_1["summary"][k] for k in ("moves", "swaps", "cross_unit", "extra_moves")}
     assert check_month(db, MONTH)["ok"]
     assert all(row["ok"] for row in spread().values())
     report["balance_1"] = spread()
+    # New ordinary coverage repair now fills every safely coverable duty.
+    # Reopen a fixed set of generated duties to exercise a later Extra run.
+    reopened = [row for row in db.scalars(select(DutyAssignment))
+                if row.duty_slot.duty_date.day >= 25]
+    assert reopened
+    assert all(row.source in {AUTO, bd.BALANCE_SOURCE} for row in reopened)
+    report["reopened_for_extra"] = len(reopened)
+    for row in reopened:
+        db.delete(row)
+    db.commit()
+    db.expire_all()
     for mode in modes:
         try:
             preview = ed.preview(db, MONTH, user, mode)

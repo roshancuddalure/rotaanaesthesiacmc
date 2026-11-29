@@ -19,7 +19,9 @@
 # Revision14 invalidates earlier proposals after confirmed daytime/24-hour timing corrections.
 # Revision16 repairs existing unattributed individual-limit breaches before fairness.
 # Revision18 adds deterministic, clinically checked multi-row night refinement.
-OPTIMIZER_OBJECTIVE_REVISION = 18
+# Revision19 completes reviewed member drafts with safe holder/unit balancing
+# and closes cross-unit eligibility bypasses. Earlier previews must be rebuilt.
+OPTIMIZER_OBJECTIVE_REVISION = 20
 
 
 def describe_objectives(mode, targets, *, policy='equal_counts', personal_targets=None):

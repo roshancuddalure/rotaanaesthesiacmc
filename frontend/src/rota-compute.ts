@@ -7,12 +7,15 @@ import { conflictsFromError, showProposalConflict } from "./compute-conflict";
 import { retainActionFocus } from "./ui";
 import { generationReversalScope } from "./generation-reversal-scope";
 import { workloadComparison } from "./generation-comparison";
+import { proposalFairnessReview, type ProposalFairness } from "./proposal-fairness";
 
 type Engine = "server" | "local_gpu";
 type Decision = { slot_id: string; date: string; duty: string; unit: string; action: string;
-  person_id: string | null; person_name: string | null; reason: string; score: number | null; forced?: boolean };
+  person_id: string | null; person_name: string | null; reason: string; score: number | null; forced?: boolean;
+  unit_id?: string | null; original_unit_id?: string | null; original_unit?: string };
 interface Burden { members: number; before: Record<string, {min: number; max: number; mean: number}>; after: Record<string, {min: number; max: number; mean: number}> }
 interface Job { burden: Burden; id: string; month: string; status: string; engine: Engine; revision: number;
+  fairness_refinement?: ProposalFairness;
   processed: number; total: number; proposed: number; unresolved: number; decisions: Decision[];
   frame?: { token: string; rows: number[][]; ties: number[];batches?:{rows:number[][];ties:number[]}[] }; error?: string;
   fallback_reason?: string; kind?: "members" | "template" | "intelligent"; requested_engine?: Engine;
@@ -32,7 +35,9 @@ const post = <T>(path: string, data = {}) => request<T>(`/api/v1/rota-compute/${
 const capabilities = (month?: string) => request<Capabilities>(`/api/v1/rota-compute/capabilities${month ? `?month=${encodeURIComponent(month)}` : ""}`, { signal: AbortSignal.timeout(10000) });
 const start = (month: string, engine: Engine, templateOptions?: object) => post<Job>("jobs", { month, engine,
   ...(templateOptions ? { kind: "template", template_options: templateOptions } : {}) });
-const step = (job: Job, extra: object = {}) => post<Job>(`jobs/${job.id}/step`, { revision: job.revision, ...extra });
+const step = (job: Job, extra: object = {}) => request<Job>(`/api/v1/rota-compute/jobs/${job.id}/step`, {
+  method: "POST", body: JSON.stringify({ revision: job.revision, ...extra }), signal: AbortSignal.timeout(180000),
+});
 
 export async function renderComputeSettings(host: HTMLElement) {
   host.innerHTML = '<section class="panel" aria-busy="true" aria-label="Loading compute settings"><h2>Compute Settings</h2><p role="status">Loading compute settings...</p></section>';
@@ -344,8 +349,10 @@ export async function openRotaCompute(month: string, admin: boolean, onApplied: 
       <p>${job.processed} of ${job.total} slots checked · ${job.proposed} proposed · ${job.unresolved} need review</p>
       <p>${job.metrics.gpu_frames_verified || 0} GPU batches verified by the server.</p><p>Planning: ${(job.metrics.planning_ms / 1000).toFixed(2)} s on server; this session: ${(elapsed / 1000).toFixed(2)} s.</p>
       ${job.burden && !isTemplate ? workloadComparison(`Workload comparison across ${job.burden.members} active posted members`, job.burden, workloadOpen) : ""}
+      ${!isTemplate ? proposalFairnessReview(job.fairness_refinement) : ""}
+      ${job.fairness_refinement && job.engine === "local_gpu" ? '<p>GPU candidate rankings were verified; final holder and unit balancing ran on the server.</p>' : ""}
       <div class="table-scroll" tabindex="0" aria-label="Proposed rota changes"><table><thead><tr><th>Date / duty</th><th>Proposal</th><th>Reason</th></tr></thead><tbody>
-      ${job.decisions.map(d => `<tr><td data-label="Date / duty">${escape(d.date)}<small>${escape(d.unit)} · ${escape(d.duty)}</small></td>
+      ${job.decisions.map(d => `<tr><td data-label="Date / duty">${escape(d.date)}<small>${escape(d.unit)} · ${escape(d.duty)}</small>${d.original_unit_id !== undefined && d.unit_id !== d.original_unit_id ? `<small>Unit: ${escape(d.original_unit || "Previously unallocated")} → ${escape(d.unit)}</small>` : ""}</td>
       <td data-label="Proposal">${escape(isTemplate ? d.unit : d.person_name || d.action)}${isTemplate && d.forced === true ? '<small data-forced-allocation><strong>Forced allocation &middot; Review required</strong></small>' : ""}</td><td data-label="Reason">${escape(d.reason)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       ${!job || ["failed", "cancelled", "applied", "reverted"].includes(job.status) ? engineChoice() : ""}
       ${job?.status === "applied" ? `<details data-reversal-review ${reversalOpen ? "open" : ""}><summary>Reverse this generation</summary>${generationReversalScope(job, month, isTemplate ? "template" : "members")}<p>Available only if this draft and its inputs have not changed since apply. Template reversal is blocked after people are assigned.</p><label><input type="checkbox" data-reversal-confirm> I want to reverse this generation after validation</label><button type="button" data-revert disabled>Validate and reverse</button></details>` : ""}

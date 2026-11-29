@@ -96,6 +96,7 @@ def serialize(job):
         "kind": "balance" if state.get('balance_preview') else "template" if state.get("template") else "intelligent" if state.get("intelligence") else "members",
         "requested_engine": state.get("requested_engine", job.engine),
         "allocation_mode": state.get("allocation_mode"),
+        "fairness_refinement": state.get("fairness_refinement"),
         "template": {key: value for key, value in state.get("template", {}).items() if key in {"options", "summary", "plan_hash"}} or None,
         "metrics": state.get("metrics", {}),
         "error": state.get("error"),
@@ -422,6 +423,10 @@ def advance(db, job, revision, selection=None, token=None, fallback=False, batch
             add_provisional_assignment(context, slot, UUID(candidate["person_id"]))
         state["cursor"] += 1
     job.status = "completed" if state["cursor"] == len(state["slots"]) else "running"
+    if job.status == "completed":
+        from app.services.allocation_proposal_fairness import refine_member_proposal
+        state['decisions'], state['fairness_refinement'] = refine_member_proposal(
+            db, context, slots, state['decisions'])
     state["metrics"]["planning_ms"] += round((perf_counter() - started) * 1000, 2)
     state["metrics"]["steps"] += 1
     for name, elapsed in context.timings.items():
@@ -484,13 +489,16 @@ def apply_job(db, job, revision, operator=None, dry_run=False):
                     409, "An original assignment changed. Generate a fresh proposal."
                 )
     proposals = [d for d in job.state["decisions"] if d.get("person_id")]
+    from app.services.reviewed_unit_changes import projected_slots, apply_unit_changes
+
+    final_slots, unit_changes = projected_slots(db, slots, proposals, context)
     if set(originals) - {d["slot_id"] for d in proposals}:
         raise HTTPException(
             409, "A selected repair has no reviewed replacement. Original assignments are retained; "
                  "resolve the uncovered repairs or generate a narrower proposal before applying."
         )
     for d in proposals:
-        slot = slots.get(d["slot_id"])
+        slot = final_slots.get(d["slot_id"])
         person = context.people.get(UUID(d["person_id"]))
         if (
             slot is None
@@ -511,18 +519,18 @@ def apply_job(db, job, revision, operator=None, dry_run=False):
     for d in proposals:
         validation = validate_assignment(
             db,
-            slot=slots[d["slot_id"]],
+            slot=final_slots[d["slot_id"]],
             person=context.people[UUID(d["person_id"])],
             replace_existing=True,
             context=context,
         )
         if validation["status"] != "clear":
             raise HTTPException(409, "The complete proposal no longer passes safety validation.")
-    if intelligence:
+    if intelligence or unit_changes:
         from app.services.rota_optimizer import validate_plan, without_slots
 
         base = without_slots(candidate_context(db, job.month), originals)
-        if validate_plan(db, base, slots, {d["slot_id"]: d["person_id"] for d in proposals}):
+        if validate_plan(db, base, final_slots, {d["slot_id"]: d["person_id"] for d in proposals}):
             raise HTTPException(
                 409,
                 "This proposal would introduce a conflict in a preserved duty. Generate a fresh draft.",
@@ -533,6 +541,7 @@ def apply_job(db, job, revision, operator=None, dry_run=False):
             "validated": True,
             "validation_ms": round((perf_counter() - started) * 1000, 2),
         }
+    apply_unit_changes(slots, unit_changes)
     changed_originals = {
         d["slot_id"]
         for d in proposals
@@ -583,6 +592,7 @@ def apply_job(db, job, revision, operator=None, dry_run=False):
     job.state = {
         **job.state,
         "result": {"assigned": saved, "replaced": len(changed_originals), "published": False,
+                   "unit_changes": unit_changes,
                    "assignment_ids": [str(a.id) for a in created_assignments],
                    "after_context_hash": context_hash(db)},
         "metrics": {

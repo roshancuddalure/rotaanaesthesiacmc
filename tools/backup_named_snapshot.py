@@ -23,10 +23,11 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import make_url
 
 
-def run(source_file, name):
+def run(source_file, name, output_root=None):
     if not name or name in {".", ".."} or any(c in name for c in '<>:"/\\|?*'):
         raise ValueError("Invalid backup name")
-    destination = ROOT / "backups" / name
+    destination = (Path(output_root) if output_root is not None else ROOT / "backups") / name
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.mkdir(exist_ok=False)
     (destination / ".gitignore").write_text("*\n")
     if os.name == "nt":

@@ -48,13 +48,17 @@ class AutoFillOptions:
     )
 
 
-def open_slots_for_period(db: Session, rota_period_id: UUID) -> list[DutySlot]:
+def open_slots_for_period(
+    db: Session, rota_period_id: UUID, *, include_excluded: bool = False
+) -> list[DutySlot]:
+    """Return automatic duty demand; review exports may include excluded history."""
     return list(
         db.scalars(
             select(DutySlot)
             .where(
                 DutySlot.rota_period_id == rota_period_id,
                 DutySlot.source == PHASE4_SLOT_SOURCE,
+                True if include_excluded else DutySlot.template_status != "excluded",
             )
             .options(
                 selectinload(DutySlot.unit),
@@ -180,6 +184,7 @@ def _run_safe_auto_fill(
     review = 0
     blocked = 0
     save_ms = 0.0
+    created_assignment_ids = []
     performance = {
         "load_ms": context.timings["load_ms"] if context else 0,
         "validation_ms": 0,
@@ -216,7 +221,7 @@ def _run_safe_auto_fill(
         candidates = list(candidate_row["candidates"])
         rule = rule_for_slot(slot, context.rules)
         slot_groups = rules_groups(context.rules, slot)
-        # Strict call level (call_level_pool_and_balance_contract §1): the member's level must be
+        # Strict call level (call_level_pool_and_balance_contract Â§1): the member's level must be
         # in the duty's level set; a pool (several levels) is filled normally, and only a duty
         # with no level at all is unresolved and never auto-filled.
         required_calls = required_call_levels(slot, rule, slot_groups)
@@ -312,6 +317,8 @@ def _run_safe_auto_fill(
         if slot is None:
             continue
         assignment = assignment_result["assignment"]
+        if isinstance(assignment, dict):
+            created_assignment_ids.append(UUID(str(assignment['id'])))
         add_event(
             db,
             run=run,
@@ -329,6 +336,52 @@ def _run_safe_auto_fill(
             assignment_id=str(assignment["id"]) if isinstance(assignment, dict) else None,
         )
 
+    from app.services.allocation_proposal_fairness import refine_atomic_auto_fill
+    fairness_refinement, changes = refine_atomic_auto_fill(
+        db, month, created_assignment_ids, eligible_slot_ids=[slot.id for slot in slots])
+    recovered = fairness_refinement.get('coverage_assignments', [])
+    if recovered:
+        prior_outcomes = {}
+        for event in db.scalars(select(RotaAutoFillEvent).where(
+                RotaAutoFillEvent.run_id == run.id,
+                RotaAutoFillEvent.action.in_([ACTION_BLOCKED, ACTION_SKIPPED]))):
+            prior_outcomes.setdefault(event.duty_slot_id, []).append(event)
+        for recovery in recovered:
+            assignment = db.get(DutyAssignment, UUID(recovery['assignment_id']))
+            slot = assignment.duty_slot
+            earlier = prior_outcomes.get(slot.id, [])
+            if earlier:
+                skipped -= 1
+                if any(event.action == ACTION_BLOCKED for event in earlier):
+                    blocked -= 1
+                else:
+                    review -= 1
+                for event in earlier:
+                    event.details = {**(event.details or {}),
+                        'resolved_by_final_coverage': {
+                            'assignment_id': recovery['assignment_id'],
+                            'person_id': recovery['person_id'],
+                            'unit_id': recovery['unit_id'],
+                            'initial_outcome_preserved': True}}
+            assigned += 1
+            add_event(db, run=run, slot=slot, action=ACTION_ASSIGNED, severity='info',
+                reason='Filled through complete-schedule coverage repair and final safety checks.',
+                details={'coverage_recovery': recovery,
+                    'validation': {'status': 'clear', 'issues': [], 'requires_override': False},
+                    'strict_call_level': True},
+                person_id=recovery['person_id'], assignment_id=recovery['assignment_id'])
+    for event in db.scalars(select(RotaAutoFillEvent).where(
+            RotaAutoFillEvent.run_id == run.id, RotaAutoFillEvent.action == ACTION_ASSIGNED)):
+        change = changes.get(event.assignment_id)
+        if change:
+            details = dict(event.details or {})
+            event.person_id = UUID(change['person_id'])
+            event.reason = 'Auto-filled and balanced through the complete final schedule safety checks.'
+            event.details = {**details, 'initial_candidate': details.get('candidate'),
+                'initial_validation': details.get('validation'),
+                'candidate': {'person_id': change['person_id'], 'person_name': change['person_name']},
+                'validation': {'status': 'clear', 'issues': [], 'requires_override': False},
+                'final_balance': change}
     run.assigned_slots = assigned
     run.status = "completed"
     run.skipped_slots = skipped
@@ -345,6 +398,7 @@ def _run_safe_auto_fill(
         "skipped_slots": skipped,
         "review_slots": review,
         "blocked_slots": blocked,
+        "fairness_refinement": fairness_refinement,
     }
     db.commit()
     return auto_fill_run_to_dict(hydrate_auto_fill_run(db, run.id))

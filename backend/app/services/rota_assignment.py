@@ -35,8 +35,6 @@ from app.services.rota_safety import (
     slot_safety,
 )
 from app.services.rota_eligibility import (
-    CODE_CALL_LEVEL,
-    CODE_CALL_LEVEL_UNRESOLVED,
     eligibility,
     eligibility_issue_code,
 )
@@ -394,14 +392,14 @@ def validate_assignment(
                 "This member is not assigned to this unit for the slot date.",
             )
         )
-        # Strict call level (limits_callevel_fairness_contract §1): an override for "not in
-        # unit" must never let a member of another call level through.
+        # A unit override cannot override call level or dated group eligibility.
         other_contexts = [c for c in day_contexts if c.person.id == person.id] or [
             MemberContext(person, slot.unit_id, person.call_level or "", slot.duty_date)
         ]
         groups = rules_groups(rules, slot, other_contexts)
-        decision = eligibility(other_contexts[0], slot, rule, groups)
-        if decision.code in {CODE_CALL_LEVEL, CODE_CALL_LEVEL_UNRESOLVED}:
+        decisions = [eligibility(context, slot, rule, groups) for context in other_contexts]
+        if not any(decision.eligible for decision in decisions):
+            decision = decisions[0]
             validation_issues.append(
                 issue("blocked", eligibility_issue_code(decision), f"{decision.reason}.")
             )

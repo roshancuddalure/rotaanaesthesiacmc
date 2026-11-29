@@ -72,6 +72,8 @@ export interface Decision {
 export type Mode = "standard" | "all_units";
 export type Tier = "home" | "fallback" | "same_campus" | "any_unit" | "outside_scope" | "unposted";
 export interface Summary { filled: number; fallback: number; ledger_records: number; unfilled: number; slots_considered: number;
+  fairness?: {call_level: string; minimum: number; maximum: number; gap: number; adjusted_gap?: number}[];
+  balance_needed?: boolean; fairness_review?: string;
   mode?: Mode; allocation_mode?: "availability" | "equal_counts"; over_limit_people?: number; cross_unit?: number; unposted_used?: number }
 export interface UnfilledCause { cause: string; label: string; count: number; fix: string;
   examples: { slot_id: string; duty_date: string; duty_label?: string; unit_name?: string }[] }
@@ -418,16 +420,22 @@ export async function openExtraDuty(month: string, onApplied: () => void, mode: 
   function chips(summary: Partial<Summary>, done = false, overLimit?: number) {
     const policy = summary.allocation_mode === 'availability' || summary.allocation_mode === 'equal_counts'
       ? `<p class="extra-duty-notice" data-allocation-mode>Fairness approach: <strong>${summary.allocation_mode === 'availability' ? 'Availability-based fairness' : 'Equal duty counts'}</strong>. Extra-duty justice history keeps its existing priority; safety rules remain mandatory.</p>` : '';
+    const fairness = summary.fairness ? `<section data-extra-fairness aria-label="Final call-level count review"><h3>Final duty counts by call level</h3>
+      <p>${summary.allocation_mode === 'availability' ? 'Availability-based targets can produce unequal raw counts. Choose Equal counts in Admin settings for similar raw duty totals.' : 'Equal-count target: a raw gap of at most two within each call level, subject to safety.'}</p>
+      <ul>${summary.fairness.map(row => `<li>${esc(codeLabel(row.call_level))}: ${esc(row.minimum)} to ${esc(row.maximum)} duties; raw gap ${esc(row.gap)}${summary.allocation_mode === 'availability' ? `; adjusted gap ${esc(row.adjusted_gap)}` : ''}.</li>`).join('')}</ul>
+      <p ${summary.balance_needed ? 'role="alert"' : ''}>${esc(summary.fairness_review)}</p>
+      ${done && summary.balance_needed ? '<button type="button" class="primary" data-review-final-balance>Review final Balance proposal</button>' : ''}
+      </section>` : '';
     if (all) {
       const over = summary.over_limit_people ?? overLimit ?? 0;
-      return `${policy}<ul class="extra-duty-chips fill-all-chips" aria-label="Summary">
+      return `${policy}${fairness}<ul class="extra-duty-chips fill-all-chips" aria-label="Summary">
       ${chip(summary.filled ?? 0, done ? "filled" : "to fill", "info")}
       ${chip(summary.cross_unit ?? 0, "from other units", "neutral")}
       ${chip(summary.unposted_used ?? 0, "members without a posting", (summary.unposted_used ?? 0) ? "warning" : "neutral")}
       ${chip(over, "over individual limit", over ? "warning" : "neutral")}
       ${chip(summary.unfilled ?? 0, "cannot be filled", (summary.unfilled ?? 0) ? "danger" : "neutral")}</ul>`;
     }
-    return `${policy}<ul class="extra-duty-chips" aria-label="Summary">
+    return `${policy}${fairness}<ul class="extra-duty-chips" aria-label="Summary">
       ${chip(summary.filled ?? 0, done ? "filled" : "to fill", "info")}
       ${chip(summary.fallback ?? 0, "with a fallback unit", "neutral")}
       ${chip(summary.ledger_records ?? 0, "ledger records", "warning")}
@@ -658,6 +666,19 @@ export async function openExtraDuty(month: string, onApplied: () => void, mode: 
     if (button.matches("[data-close], [data-extra-close]")) { if (busy !== "apply" && busy !== "undo") dialog.close(); return; }
     if (button.matches("[data-extra-apply]")) { void apply(); return; }
     if (button.matches("[data-extra-repreview]")) { if (!busy) void load(); return; }
+    if (button.matches("[data-review-final-balance]")) {
+      if (!busy) void import("./balance-duties").then(async module => {
+        if (closed) return;
+        dialog.close();
+        await module.openBalanceDuties(month, onApplied);
+      }).catch(error => {
+        if (!closed) {
+          notice = {tone: "error", text: errorMessage(error, "Unable to open Balance review. Try again.")};
+          render();
+        }
+      });
+      return;
+    }
     if (button.dataset.extraUndo) { void checkUndo(button.dataset.extraUndo); return; }
     if (button.matches("[data-undo-confirm]")) { void runUndo(); return; }
     if (button.matches("[data-undo-keep]")) { undo = null; render(); return; }

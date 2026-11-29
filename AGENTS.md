@@ -9,3 +9,13 @@ When working on or resuming the user-approved November 2026 allocation goal:
 5. On a handoff, record live process/session handles and the next concrete action. Revalidate them on resume. A dashboard process being alive does not prove implementation is running.
 
 This file adds a resume rule for this goal; it does not authorize unrelated work or change the application's domain rules.
+
+## Standing production operations permission (29 November 2026)
+
+The owner explicitly authorizes adding, committing and pushing project code,
+production deployment and production testing. Do not request that same permission
+again. See `docs/production_operations_authority.md` for the exact operational
+scope and the verified full-database backup/checkpoint procedure. Take a verified
+backup before deployment and every 50 first-parent commits through the installed
+local hooks. Never commit backups, credentials or identifiable review workbooks.
+This authority does not change clinical rules or authorize clearing institute data.

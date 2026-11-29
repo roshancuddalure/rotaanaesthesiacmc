@@ -13,10 +13,17 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--case', choices=['weekend', 'leave', 'hours', 'quota', 'joint'], required=True)
+    parser.add_argument('--case', choices=['weekend', 'leave', 'hours', 'quota', 'joint', 'members', 'members_gpu', 'members_extra', 'members_coverage', 'members_coverage_gpu'], required=True)
+    parser.add_argument('--release-candidate', action='store_true')
     args = parser.parse_args()
-    sys.argv.append({'weekend': '--weekends', 'leave': '--leave-overlap', 'hours': '--hours', 'quota': '--quota', 'joint': '--joint-nights'}[args.case])
-    spec = importlib.util.spec_from_file_location('isolated_fairness_fixture', ROOT/'tools/serve_fairness_integration_fixture.py')
+    if args.case == 'members_extra':
+        sys.argv.append('--extra-postfill')
+    elif args.case.startswith('members_coverage'):
+        sys.argv.append('--coverage-trap')
+    elif args.case not in {'members', 'members_gpu'}:
+        sys.argv.append({'weekend': '--weekends', 'leave': '--leave-overlap', 'hours': '--hours', 'quota': '--quota', 'joint': '--joint-nights'}[args.case])
+    module = 'serve_member_finalisation_fixture.py' if args.case.startswith('members') else 'serve_fairness_integration_fixture.py'
+    spec = importlib.util.spec_from_file_location('isolated_fairness_fixture', ROOT/'tools'/module)
     fixture = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fixture)
     assert fixture.engine.url.get_backend_name() == 'sqlite'
