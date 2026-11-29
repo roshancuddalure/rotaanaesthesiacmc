@@ -8,8 +8,8 @@ const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.Modu
 const ui = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString("base64")}`);
 
 test("stored codes become readable labels", () => {
-  assert.equal(ui.codeLabel("2ND_CALL"), "2nd call");
-  assert.equal(ui.codeLabel("CO_4TH_CALL"), "Co-4th call");
+  assert.equal(ui.codeLabel("2ND_CALL"), "2nd Call");
+  assert.equal(ui.codeLabel("CO_4TH_CALL"), "Co 4th Call");
   assert.equal(ui.codeLabel("UNIT_IV"), "Unit IV");
   assert.equal(ui.codeLabel("UNIT_I"), "Unit I");
   assert.equal(ui.codeLabel("DEPT_OF_CARDIAC_ANAESTHESIA"), "Dept of Cardiac Anaesthesia");

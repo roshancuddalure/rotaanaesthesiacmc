@@ -1,3 +1,4 @@
+import { callLevelDisplayLabel } from "./ui";
 export interface FairnessRow {
   call_level: string; members: number; minimum: number; maximum: number; gap: number;
   adjusted_gap?: number;
@@ -28,7 +29,7 @@ export function proposalFairnessReview(value?: ProposalFairness) {
   const scale = Math.max(1, ...value.after.filter(row => Number.isFinite(row.maximum) && row.maximum >= 0).map(row => row.maximum));
   const ranges = value.after.map(row => {
     const valid = validRow(row);
-    return `<li><span>${escape(row.call_level.replace(/_/g, " "))}</span><span class="fairness-range-track" aria-hidden="true">${valid ? `<i style="left:${row.minimum / scale * 100}%;width:${(row.maximum - row.minimum) / scale * 100}%"></i>` : ""}</span><strong>${valid ? `${number(row.minimum)}–${number(row.maximum)}` : "Not reported"}</strong><small>${number(row.members)} people · gap ${number(row.gap)}</small></li>`;
+    return `<li><span>${escape(callLevelDisplayLabel(row.call_level))}</span><span class="fairness-range-track" aria-hidden="true">${valid ? `<i style="left:${row.minimum / scale * 100}%;width:${(row.maximum - row.minimum) / scale * 100}%"></i>` : ""}</span><strong>${valid ? `${number(row.minimum)}–${number(row.maximum)}` : "Not reported"}</strong><small>${number(row.members)} people · gap ${number(row.gap)}</small></li>`;
   }).join("");
   return `<section data-proposal-fairness aria-label="Call-level fairness review">
     <p class="fairness-state-label">Proposed plan · not saved</p>
@@ -41,7 +42,7 @@ export function proposalFairnessReview(value?: ProposalFairness) {
     <div class="table-scroll" role="region" tabindex="0" aria-label="Proposed counts within each call level"><table>
       <caption>Final proposed monthly duties, including preserved assignments</caption>
       <thead><tr><th scope="col">Call level</th><th scope="col">People</th><th scope="col">Minimum</th><th scope="col">Maximum</th><th scope="col">Raw gap</th>${availability ? '<th scope="col">Adjusted gap</th>' : ''}</tr></thead>
-      <tbody>${value.after.map(row => `<tr><th scope="row">${escape(row.call_level.replace(/_/g, " "))}</th><td data-label="People">${number(row.members)}</td><td data-label="Minimum">${number(row.minimum)}</td><td data-label="Maximum">${number(row.maximum)}</td><td data-label="Raw gap">${number(row.gap)}</td>${availability ? `<td data-label="Adjusted gap">${number(row.adjusted_gap)}</td>` : ''}</tr>`).join("")}</tbody>
+      <tbody>${value.after.map(row => `<tr><th scope="row">${escape(callLevelDisplayLabel(row.call_level))}</th><td data-label="People">${number(row.members)}</td><td data-label="Minimum">${number(row.minimum)}</td><td data-label="Maximum">${number(row.maximum)}</td><td data-label="Raw gap">${number(row.gap)}</td>${availability ? `<td data-label="Adjusted gap">${number(row.adjusted_gap)}</td>` : ''}</tr>`).join("")}</tbody>
     </table></div>
     ${value.after.length ? "" : '<p role="status">No call-level fairness measurements were returned for this proposal.</p>'}
     <p class="fairness-data-note">This section reports the proposed result only. A saved-rota comparison is not included in this response; use the Balance review for its available before-and-after measurements.</p>

@@ -6,7 +6,7 @@ import { openRecordEditor } from "./record-workspace";
 import type { NestedReferenceChange } from "./operational-import";
 import { protectWorkspaceDraft, lockWorkspaceControls, workspaceLoading, workspaceLoadFailure } from "./workspace-load-state";
 import { request, requestMultipartJSON, type DepartmentMember } from "./services/api";
-import { applyBlocker, memberMatch, memberIdentityText, importRecoveryText, updateMemberMatchPending, retainActionFocus, steps, formatCalendarDate, type MemberMatchView } from "./ui";
+import { applyBlocker, memberMatch, memberIdentityText, importRecoveryText, updateMemberMatchPending, retainActionFocus, steps, formatCalendarDate, callLevelDisplayLabel, type MemberMatchView } from "./ui";
 import { formatAuditTimestamp } from "./audit-time";
 import { installFormValidation } from "./form-validation";
 import { filterMemberLeave, leaveFilterError, publicLeaveFields, type LeaveFilter } from "./member-leave-filters";
@@ -46,15 +46,7 @@ const levels = [
   "DRP",
   "NEURO_ICU",
 ];
-const callLabel = (value: unknown): string =>
-  ({
-    "1ST_CALL": "1st Call",
-    "2ND_CALL": "2nd Call",
-    "3RD_CALL": "3rd Call",
-    CO_4TH_CALL: "Co 4th Call",
-    "4TH_CALL": "4th Call",
-    "5TH_CALL": "5th Call",
-  })[String(value)] || String(value || "Unassigned").replace(/_/g, " ");
+const callLabel = callLevelDisplayLabel;
 // Presentation only: an explicitly unassigned effective level must not inherit the base.
 // Preserve unrecognised server values verbatim; callers escape labels when rendering.
 function memberCallPresentation(member: DepartmentMember) {
@@ -348,6 +340,7 @@ export async function openMemberWorkspace(
   let editing = Boolean(proposedStatus && admin);
   if (proposedStatus && admin) draft.active_status = proposedStatus;
   let busy = false;
+  let saveConfirmation = "";
   let preservePreviousName = true;
   const disclosureStates = new Map<string, boolean>();
   const fieldErrors: Record<string, string> = {};
@@ -488,7 +481,7 @@ export async function openMemberWorkspace(
   protectWorkspaceDraft(dialog, () => dirty() || busy);
 
   function designationEditor() {
-    return `<div class="mw-timeline">${draft.designations.map((d, i) => `<fieldset data-designation-row="${i}"><legend>Position ${i + 1}</legend><label>Designation<input data-d="${i}" data-key="designation" required maxlength="100" value="${esc(d.designation)}"></label><label>From<input type="date" required data-d="${i}" data-key="effective_from" value="${esc(d.effective_from)}"></label><label>Until (optional)<input type="date" data-d="${i}" data-key="effective_to" value="${esc(d.effective_to)}"></label><label>Notes<input data-d="${i}" data-key="notes" value="${esc(d.notes)}"></label><button type="button" data-remove-designation="${i}">Remove position</button></fieldset>`).join("")}</div><button type="button" data-add-designation-row>Add position</button>`;
+    return `<div class="mw-timeline">${draft.designations.map((d, i) => `<fieldset data-designation-row="${i}"><legend>Position ${i + 1}</legend><label>Designation<input data-d="${i}" data-key="designation" required maxlength="100" value="${esc(d.designation)}"></label><label>From<input type="date" required data-d="${i}" data-key="effective_from" value="${esc(d.effective_from)}"></label><label>Until (optional)<input type="date" data-d="${i}" data-key="effective_to" value="${esc(d.effective_to)}"></label><label>Notes (optional)<input data-d="${i}" data-key="notes" value="${esc(d.notes)}"></label><button type="button" data-remove-designation="${i}">Remove position</button></fieldset>`).join("")}</div><button type="button" data-add-designation-row>Add position</button>`;
   }
 
   function scheduledCalls() {
@@ -506,7 +499,7 @@ export async function openMemberWorkspace(
         return `<li data-call-change-history="${index}"><article class="mw-history"><h4>Default changes to ${esc(callLabel(change.call_level))}</h4><span class="mw-period-badge">${state}</span><p>Effective from ${recordedDateMarkup(change.effective_from)}</p><p>${esc(change.notes)}</p></article></li>`;
       }).join("")}</ol>` : !Array.isArray(member.call_level_changes) ? "<p data-call-history-unavailable>Dated call-level history was not returned.</p>" : "<p>No dated changes recorded.</p>"}`;
     }
-    return `<h3>Dated default call-level changes</h3><p>A dated change overrides the base default from its effective date. Monthly postings still take precedence.</p>${changes.map((c, i) => `<fieldset><legend>Call-level change ${i + 1}</legend><label>Call level<select data-call-change="${i}" data-key="call_level" ${editing ? "" : "disabled"}>${[...new Set([...levels, c.call_level])].map((level) => `<option ${level === c.call_level ? "selected" : ""} value="${esc(level)}">${esc(callLabel(level))}</option>`).join("")}</select></label><label>Effective from<input type="date" data-call-change="${i}" data-key="effective_from" value="${esc(c.effective_from)}" ${editing ? "" : "readonly"}></label><label>Notes<input maxlength="1000" data-call-change="${i}" data-key="notes" value="${esc(c.notes)}" ${editing ? "" : "readonly"}></label>${editing ? `<button type="button" data-remove-call-change="${i}">Remove dated change</button>` : ""}</fieldset>`).join("")}${editing ? `<button type="button" data-add-call-change>Add dated call-level change</button>` : changes.length ? "" : "<p>No dated changes recorded.</p>"}`;
+    return `<h3>Dated default call-level changes</h3><p>A dated change overrides the base default from its effective date. Monthly postings still take precedence.</p>${changes.map((c, i) => `<fieldset><legend>Call-level change ${i + 1}</legend><label>Call level<select data-call-change="${i}" data-key="call_level" ${editing ? "" : "disabled"}>${[...new Set([...levels, c.call_level])].map((level) => `<option ${level === c.call_level ? "selected" : ""} value="${esc(level)}">${esc(callLabel(level))}</option>`).join("")}</select></label><label>Effective from<input type="date" data-call-change="${i}" data-key="effective_from" value="${esc(c.effective_from)}" ${editing ? "" : "readonly"}></label><label>Notes (optional)<input maxlength="1000" data-call-change="${i}" data-key="notes" value="${esc(c.notes)}" ${editing ? "" : "readonly"}></label>${editing ? `<button type="button" data-remove-call-change="${i}">Remove dated change</button>` : ""}</fieldset>`).join("")}${editing ? `<button type="button" data-add-call-change>Add dated call-level change</button>` : changes.length ? "" : "<p>No dated changes recorded.</p>"}`;
   }
   function detailedAnalysis() {
     if (!dutyAnalysis) return "";
@@ -670,7 +663,7 @@ export async function openMemberWorkspace(
     if (tab === "overview")
       return `<div class="mw-summary"><article data-member-designation-summary><small>Position recorded for this date</small><strong>${esc(designation.label)}</strong><p>${esc(designation.note)}</p></article><article data-effective-call-summary><small>${esc(call.caption)}</small><strong>${esc(call.label)}</strong>${call.note ? `<p data-member-call-note>${esc(call.note)}</p>` : ""}</article><article><small>Membership</small><strong>${esc(statusLabel(member.active_status))}</strong></article></div><h3>Needs attention</h3>${designation.needsReview ? `<button type="button" data-tab-link="roles">Add or correct designation</button>` : ""}${call.needsReview ? `<button type="button" data-tab-link="details">Review call level</button>` : ""}${!designation.needsReview && !call.needsReview ? "<p>No missing designation or effective call level.</p>" : ""}<h3>Identity checks</h3><button type="button" data-tab-link="names">Review aliases and possible duplicates</button><h3>Linked records</h3><p>${esc(profile.impact.future_duties)} future duties · ${esc(profile.impact.current_or_future_postings)} current/upcoming postings · ${esc(profile.impact.eligibility_memberships)} eligibility memberships</p><p>Monthly postings may override this member’s default call level. Review the relevant month in Postings.</p>`;
     if (tab === "details")
-      return `<details data-member-record-identification data-profile-disclosure="record-identification"><summary data-member-disclosure-summary="record-identification">Record identification</summary><label>Member ID<input readonly data-member-id value="${esc(member.id)}"></label><button type="button" data-copy-member-id>Copy member ID</button></details><label>Member name<input data-field="canonical_name" required maxlength="255" value="${esc(draft.canonical_name)}" ${!editing ? "readonly" : ""}></label>${editing ? `<label><input type="checkbox" data-preserve-name ${preservePreviousName ? "checked" : ""}> Keep the previous name as an alias when renaming</label>` : ""}<label>Membership status<select data-field="active_status" ${!editing ? "disabled" : ""}>${["active", "historical", "archived"].map((s) => `<option ${draft.active_status === s ? "selected" : ""}>${s}</option>`).join("")}</select></label><label>Base default call level<select data-field="call_level" ${!editing ? "disabled" : ""}><option value="">Unassigned</option>${[...new Set([...levels, ...(draft.call_level ? [draft.call_level] : [])])].map((s) => `<option value="${esc(s)}" ${draft.call_level === s ? "selected" : ""}>${esc(callLabel(s))}</option>`).join("")}</select></label><p>Changing status preserves historical records. Future duties and memberships remain linked and need review.</p>`;
+      return `<details data-member-record-identification data-profile-disclosure="record-identification"><summary data-member-disclosure-summary="record-identification">Record identification</summary><label>Member ID (read only)<input readonly data-member-id value="${esc(member.id)}"></label><button type="button" data-copy-member-id>Copy member ID</button></details><label>Member name<input data-field="canonical_name" required maxlength="255" value="${esc(draft.canonical_name)}" ${!editing ? "readonly" : ""}></label>${editing ? `<label><input type="checkbox" data-preserve-name ${preservePreviousName ? "checked" : ""}> Keep the previous name as an alias when renaming</label>` : ""}<label>Membership status<select data-field="active_status" ${!editing ? "disabled" : ""}>${["active", "historical", "archived"].map((s) => `<option ${draft.active_status === s ? "selected" : ""}>${s}</option>`).join("")}</select></label><label>Base default call level<select data-field="call_level" ${!editing ? "disabled" : ""}><option value="">Unassigned</option>${[...new Set([...levels, ...(draft.call_level ? [draft.call_level] : [])])].map((s) => `<option value="${esc(s)}" ${draft.call_level === s ? "selected" : ""}>${esc(callLabel(s))}</option>`).join("")}</select></label><p>Changing status preserves historical records. Future duties and memberships remain linked and need review.</p>`;
     if (tab === "roles")
       return `${admin ? `<button type="button" data-manage-profile-references>Manage designations and aliases</button>` : ""}<h3>Designation history</h3>${editing ? designationEditor() : designationHistoryMarkup(member.designations, localCalendarToday(), "device")}${scheduledCalls()}<h3>Eligibility groups</h3><p>Groups restrict particular duties within a call level. Membership does not override approved leave, posting dates or rest requirements.</p>${history()}`;
     if (tab === "names")
@@ -714,7 +707,7 @@ export async function openMemberWorkspace(
       )
       .join(
         "",
-      )}</nav><form id="mw-form"><section class="mw-content" id="mw-panel" role="tabpanel" aria-labelledby="mw-tab-${tab}" tabindex="0">${content()}</section><div id="mw-error" class="mw-error" role="alert"></div><footer class="mw-footer profile-editor-footer"><div class="profile-editor-state"><span id="mw-save-status" aria-live="polite">${busy ? "Saving..." : dirty() ? "Unsaved changes" : editing ? "Editing profile" : ""}</span>${editing ? '<p class="profile-editor-scope" data-profile-save-scope>Save and Cancel cover Details, positions, call-level changes and aliases together.</p>' : ""}</div><div class="profile-editor-actions" role="group" aria-label="Profile actions">${editing ? `<button type="button" data-cancel-edit ${busy ? "disabled" : ""}>Cancel</button><button class="primary" type="submit" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save changes"}</button>` : admin ? `<button type="button" data-edit>Edit profile</button>` : `<span>View only</span>`}</div><div class="profile-editor-navigation" role="group" aria-label="Other member profiles"><button type="button" data-prev ${ids.indexOf(id) <= 0 ? "disabled" : ""}>Previous</button><button type="button" data-next ${ids.indexOf(id) < 0 || ids.indexOf(id) >= ids.length - 1 ? "disabled" : ""}>Next</button></div></footer></form></div>`;
+      )}</nav><form id="mw-form"><section class="mw-content" id="mw-panel" role="tabpanel" aria-labelledby="mw-tab-${tab}" tabindex="0">${content()}</section><div id="mw-error" class="mw-error" role="alert"></div><footer class="mw-footer profile-editor-footer"><div class="profile-editor-state"><span id="mw-save-status" aria-live="polite">${busy ? "Saving..." : dirty() ? "Unsaved changes" : editing ? "Editing profile" : esc(saveConfirmation)}</span>${editing ? '<p class="profile-editor-scope" data-profile-save-scope>Save and Cancel cover Details, positions, call-level changes and aliases together.</p>' : ""}</div><div class="profile-editor-actions" role="group" aria-label="Profile actions">${editing ? `<button type="button" data-cancel-edit ${busy ? "disabled" : ""}>Cancel</button><button class="primary" type="submit" aria-describedby="mw-save-status" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save changes"}</button>` : admin ? `<button type="button" data-edit>Edit profile</button>` : `<span>View only</span>`}</div><div class="profile-editor-navigation" role="group" aria-label="Other member profiles"><button type="button" data-prev ${ids.indexOf(id) <= 0 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}>Previous</button><button type="button" data-next ${ids.indexOf(id) < 0 || ids.indexOf(id) >= ids.length - 1 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}>Next</button><span id="mw-profile-navigation-reason" class="profile-editor-scope">Previous and Next follow the current member list; unavailable at either end.</span></div></footer></form></div>`;
     dialog.querySelectorAll<HTMLDetailsElement>("details[data-profile-disclosure]").forEach(details => {
       if (disclosureStates.has(details.dataset.profileDisclosure!)) details.open = disclosureStates.get(details.dataset.profileDisclosure!)!;
       const summary = details.querySelector<HTMLElement>(":scope > summary");
@@ -972,6 +965,7 @@ export async function openMemberWorkspace(
       .querySelector<HTMLButtonElement>("[data-edit]")
       ?.addEventListener("click", () => {
         editing = true;
+        saveConfirmation = "";
         if (!["details", "roles", "names"].includes(tab)) tab = "details";
         render();
         dialog.querySelector<HTMLInputElement>("[data-field]")?.focus();
@@ -985,6 +979,7 @@ export async function openMemberWorkspace(
         Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key]);
         registeredErrorSections.clear();
         editing = false;
+        saveConfirmation = "Changes discarded. The saved profile is displayed.";
         render();
       });
     dialog
@@ -1282,6 +1277,7 @@ export async function openMemberWorkspace(
         Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key]);
         registeredErrorSections.clear();
         editing = false;
+        saveConfirmation = "Profile changes saved. The returned saved profile is displayed.";
         delete cache.activity;
         changed(member);
         render();
@@ -1363,7 +1359,7 @@ export async function openMemberWorkspace(
         const cancelEdit = dialog.querySelector<HTMLButtonElement>("[data-cancel-edit]");
         if (cancelEdit) cancelEdit.disabled = false;
         const saveStatus = dialog.querySelector<HTMLElement>("#mw-save-status");
-        if (saveStatus) saveStatus.textContent = dirty() ? "Unsaved changes" : editing ? "Editing profile" : "";
+        if (saveStatus) saveStatus.textContent = dirty() ? "Unsaved changes" : editing ? "Editing profile" : saveConfirmation;
       }
     };
   }

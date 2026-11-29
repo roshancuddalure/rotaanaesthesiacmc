@@ -4,7 +4,11 @@ import {readFile} from 'node:fs/promises';
 import ts from 'typescript';
 const source=await readFile(new URL('../src/proposal-fairness.ts',import.meta.url),'utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2021}}).outputText;
-const {proposalFairnessReview}=await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const uiSource=await readFile(new URL('../src/ui.ts',import.meta.url),'utf8');
+const uiCompiled=ts.transpileModule(uiSource,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2021}}).outputText;
+const uiUrl='data:text/javascript;base64,'+Buffer.from(uiCompiled).toString('base64');
+const rewritten=compiled.replaceAll('"./ui"',JSON.stringify(uiUrl));
+const {proposalFairnessReview}=await import(`data:text/javascript;base64,${Buffer.from(rewritten).toString('base64')}`);
 const value=()=>({allocation_mode:'equal_counts',status:'review_needed',changed:3,
  after:[{call_level:'4TH_CALL',members:4,minimum:1,maximum:12,gap:11,adjusted_gap:0.5}],warnings:[]});
 

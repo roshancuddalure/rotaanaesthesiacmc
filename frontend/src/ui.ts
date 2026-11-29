@@ -13,6 +13,18 @@ export function esc(value: unknown): string {
     .replace(/'/g, "&#039;");
 }
 
+/** Presentation only. Never normalizes eligibility or rewrites a stored value. */
+const CALL_LEVEL_LABELS: Record<string, string> = {
+  "1ST_CALL": "1st Call", "2ND_CALL": "2nd Call", "3RD_CALL": "3rd Call",
+  "4TH_CALL": "4th Call", "CO_4TH_CALL": "Co 4th Call", "5TH_CALL": "5th Call",
+  "CO_1ST_CALL": "Co 1st Call",
+};
+export function callLevelDisplayLabel(value: unknown, fallback = "Unassigned"): string {
+  if (value == null || value === "") return fallback;
+  const raw = String(value);
+  return Object.prototype.hasOwnProperty.call(CALL_LEVEL_LABELS, raw) ? CALL_LEVEL_LABELS[raw] : raw;
+}
+
 // Short forms that stay upper case when a code is turned into words.
 const ACRONYMS = new Set([
   "PG", "SR", "AP", "DM", "PDF", "ICU", "SICU", "NICU", "DRP", "OT", "PAC", "CART", "RC", "CB", "CHAD",
@@ -38,6 +50,7 @@ const KNOWN: Record<string, string> = {
 export function codeLabel(code: string | null | undefined, fallback = "—"): string {
   const raw = String(code ?? "").trim();
   if (!raw) return fallback;
+  if (Object.prototype.hasOwnProperty.call(CALL_LEVEL_LABELS, raw)) return callLevelDisplayLabel(raw);
   if (KNOWN[raw]) return KNOWN[raw];
   if (!/^[A-Z0-9]+(?:_[A-Z0-9]+)*$/.test(raw)) return raw;
   const words = raw.split("_").map((part, index) => {

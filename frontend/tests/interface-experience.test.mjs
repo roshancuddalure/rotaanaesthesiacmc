@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import ts from 'typescript';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 
 const source = await readFile(new URL('../src/interface-experience.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2021 } }).outputText;
@@ -75,4 +75,32 @@ test('required indicators support wrapped editor labels without changing optiona
     await page.evaluate(() => window.disposeExperience());
     assert.equal(await page.locator('[data-required-indicator]').count(), 0);
   } finally { await browser.close(); }
+});
+
+
+test('actual read-only and required label states follow asynchronous form changes in three engines without changing drafts', async () => {
+  for (const engine of [chromium, firefox, webkit]) {
+    const browser = await engine.launch({ headless: true });
+    try {
+      const page = await browser.newPage();
+      let requests = 0;
+      page.on('request', () => requests++);
+      await page.setContent('<form><label>Notes<textarea name="notes">Private draft</textarea></label><label>Saved ID (read only)<input name="identity" readonly value="unchanged"></label><label>Server validated<input name="server" value="not inferred optional"></label><label>Hidden<input type="hidden" readonly required></label></form>');
+      await page.evaluate(async url => { window.disposeExperience = (await import(url)).installInterfaceExperience(document); }, moduleUrl);
+      assert.equal(await page.locator('[data-readonly-indicator]').count(), 0, 'Existing literal read-only label is retained without duplication');
+      await page.locator('[name=notes]').evaluate(field => { field.readOnly = true; field.required = true; });
+      await page.waitForFunction(() => document.querySelectorAll('[data-readonly-indicator]').length === 1 && document.querySelectorAll('[data-required-indicator]').length === 1);
+      assert.equal(await page.locator('[name=notes]').inputValue(), 'Private draft');
+      assert.match(await page.locator('label').first().innerText(), /Notes.*required.*read only/);
+      assert.equal(await page.locator('[name=server]').locator('..').innerText(), 'Server validated');
+      assert.equal(await page.locator('[data-readonly-indicator]').getAttribute('aria-hidden'), 'true');
+      await page.locator('[name=notes]').evaluate(field => { field.readOnly = false; field.required = false; });
+      await page.waitForFunction(() => !document.querySelector('[data-readonly-indicator]') && !document.querySelector('[data-required-indicator]'));
+      await page.locator('[name=notes]').fill('A newer draft');
+      assert.equal(await page.locator('[name=notes]').inputValue(), 'A newer draft');
+      await page.evaluate(() => window.disposeExperience());
+      assert.equal(await page.locator('[name=identity]').inputValue(), 'unchanged');
+      assert.equal(requests, 0, 'Presentation state sends no API requests');
+    } finally { await browser.close(); }
+  }
 });

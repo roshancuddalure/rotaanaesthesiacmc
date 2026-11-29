@@ -1,0 +1,23 @@
+/* Family identity is separate from safety/status badges; text is always printed. */
+.duty-family-label { display: inline-flex; align-items: baseline; gap: .4em; max-width: 100%; overflow-wrap: anywhere; color: inherit; }
+.duty-family-label::before { content: ""; display: inline-block; flex: 0 0 .5em; width: .5em; height: .8em; border-radius: .2em; background: var(--duty-family-accent, #64748b); border: 1px solid currentColor; align-self: center; }
+.duty-family-key { margin-block: .8rem; padding: .8rem 1rem; border: 1px solid var(--color-border, #cbd5e1); border-radius: 12px; background: var(--color-surface, #fff); color: var(--color-text, #1e293b); }
+.duty-family-key p { margin: 0 0 .5rem; font-size: .85rem; }
+.duty-family-key ul { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; margin: 0; list-style: none; font-size: .8rem; }
+[data-duty-family="main"] { --duty-family-accent: #6554c0; }
+[data-duty-family="cb"] { --duty-family-accent: #2176b8; }
+[data-duty-family="rc"] { --duty-family-accent: #137f89; }
+[data-duty-family="caesar"] { --duty-family-accent: #ad4e83; }
+[data-duty-family="pac"] { --duty-family-accent: #826a23; }
+[data-duty-family="shift"] { --duty-family-accent: #526b9d; }
+[data-duty-family="chad"] { --duty-family-accent: #87604a; }
+[data-duty-family="cart"] { --duty-family-accent: #916b9d; }
+[data-duty-family="schell"] { --duty-family-accent: #4b7d6e; }
+[data-duty-family="floating"] { --duty-family-accent: #7d6688; }
+[data-duty-family="fifth_call"] { --duty-family-accent: #745ba8; }
+[data-duty-family="ruhsa"] { --duty-family-accent: #527a89; }
+[data-duty-family="paeds"] { --duty-family-accent: #8b6659; }
+[data-duty-family="neuro"] { --duty-family-accent: #637a42; }
+@media (prefers-color-scheme: dark) { .duty-family-key { background: var(--color-surface, #1d2433); color: var(--color-text, #e2e8f0); } }
+@media (forced-colors: active) { .duty-family-label::before { background: CanvasText; } }
+@media print { .duty-family-key { break-inside: avoid; } }

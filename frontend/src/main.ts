@@ -1,6 +1,8 @@
 import { installInterfaceExperience } from "./interface-experience";
 import { installWorkspaceOrientation } from "./workspace-orientation";
 import { installMobileFilterPanels } from "./mobile-filter-panel";
+import { dutyFamilyLabel, dutyFamilyKey } from "./duty-family-presentation";
+import "./duty-family-presentation.css";
 import { rotaCalendarKey, rotaCalendarStatusLabel } from "./rota-calendar-key";
 import { reviewState, reportedSafetyCount, reviewStatusKey, unitDistribution } from './review-presentation';
 import { installReviewSlotAccessibility } from './review-slot-accessibility';
@@ -69,7 +71,7 @@ import { mountMemberImport, resetMemberImport } from "./member-import";
 import { onDataChange } from "./data-sync";
 import { mountWorkflowImportHistory } from "./workflow-import-history";
 import { mountMemberImportHistory } from "./member-import-history";
-import { badge, codeLabel, emptyState, formatDate, formatDateRange, formatMonth, nextStep, pageSkeleton, retainActionFocus } from "./ui";
+import { badge, callLevelDisplayLabel, codeLabel, emptyState, formatDate, formatDateRange, formatMonth, nextStep, pageSkeleton, retainActionFocus } from "./ui";
 import { mountPastDuties } from "./past-duties";
 import { reviewAndApply } from "./admin-preview";
 import { openArchiveAll } from "./member-bulk";
@@ -529,13 +531,13 @@ const DUTY_CALL_LEVELS = [
   { key: "2ND_CALL", label: "2nd Call" },
   { key: "3RD_CALL", label: "3rd Call" },
   { key: "4TH_CALL", label: "4th Call" },
-  { key: "CO_4TH_CALL", label: "Co-4th Call" },
+  { key: "CO_4TH_CALL", label: callLevelDisplayLabel("CO_4TH_CALL") },
   { key: "5TH_CALL", label: "5th Call" },
 ];
 
 const UNIT_IMPORT_POSTING_OPTIONS = [
   ...DUTY_CALL_LEVELS,
-  { key: "CO_1ST_CALL", label: "Co-1st Call" },
+  { key: "CO_1ST_CALL", label: callLevelDisplayLabel("CO_1ST_CALL") },
   { key: "PAC", label: "PAC" },
   { key: "PAIN", label: "Pain" },
   { key: "SICU", label: "SICU / ICU" },
@@ -3595,7 +3597,7 @@ function callLevelLabel(value: string | null): string {
     "NEURO_ICU": "Neuro ICU",
     "PAC": "PAC",
     "OTHER_SPECIAL": "Other Special",
-  }[value ?? ""] ?? value ?? "Unassigned";
+  }[value ?? ""] ?? callLevelDisplayLabel(value);
 }
 
 function normalizeCallLevel(value: string | null): string | null {
@@ -6523,7 +6525,7 @@ function renderRotaTemplateCalendarDays(template: RotaTemplateMonth): string {
       const status = safetyBySlot.get(slot.id)?.safety_status ?? slot.template_status;
       return `
         <small class="rota-day-duty ${escapeHtml(status)}">
-          ${escapeHtml(leaveTypeLabel(slot.duty_type))}: ${escapeHtml(displayRotaUnitLabel(slot))}
+          ${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}: ${escapeHtml(displayRotaUnitLabel(slot))}
         </small>
       `;
     }).join("");
@@ -6853,7 +6855,7 @@ function renderRotaTemplateShortRows(template: RotaTemplateMonth): string {
           <div class="rota-short-duty-list">
             ${sorted.map((slot) => `
               <span>
-                <strong>${escapeHtml(leaveTypeLabel(slot.duty_type))}</strong>
+                <strong>${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}</strong>
                 ${escapeHtml(displayRotaUnitLabel(slot))}
                 <small>${escapeHtml(callLevelLabel(slot.call_level ?? ""))}</small>
                 ${slot.assignments.length ? `<small>${escapeHtml(slot.assignments.map((assignment) => assignment.person_name).join(", "))}</small>` : `<small>Open</small>`}
@@ -6881,6 +6883,7 @@ function renderRotaTemplateOverview(
       <h3>Rota Calendar</h3>
       <p class="panel-note">Click a day to review generated slots, current assignments, safety notes, suggested members, and manual assignment controls.</p>
       ${rotaCalendarKey()}
+      ${dutyFamilyKey(template.slots.map(slot => slot.duty_type))}
       ${template.slots.length
         ? `<div class="leave-calendar-grid rota-calendar-grid">${renderRotaTemplateCalendarDays(template)}</div>`
         : `<p class="empty-state">No generated slots yet. Generate the template after locking the monthly unit scope.</p>`}
@@ -6975,7 +6978,7 @@ function renderRotaSlotDetailCard(
     <article class="rota-slot-card">
       <header>
         <div class="rota-slot-title">
-          <h4>${escapeHtml(leaveTypeLabel(slot.duty_type))}</h4>
+          <h4>${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}</h4>
           <div class="rota-slot-badges">
             <span>${escapeHtml(displayRotaUnitLabel(slot))}</span>
             <span>${escapeHtml(requiredCall)}</span>
@@ -6987,7 +6990,7 @@ function renderRotaSlotDetailCard(
       <div class="rota-slot-card-grid">
         <div>
           <span>Duty</span>
-          <strong>${escapeHtml(leaveTypeLabel(slot.duty_type))}</strong>
+          <strong>${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}</strong>
           <small>${escapeHtml(formatSlotSchedule(slot))}</small>
         </div>
         <div>
@@ -7074,7 +7077,7 @@ function renderRotaDayCompactList(day: string): string {
           const assigned = slot.assignments.map((assignment) => assignment.person_name).join(", ");
           return `
             <div class="rota-day-compact-row">
-              <strong>${escapeHtml(leaveTypeLabel(slot.duty_type))}</strong>
+              <strong>${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}</strong>
               <span>${escapeHtml(displayRotaUnitLabel(slot))}</span>
               <small>${escapeHtml(callLevelLabel(slot.call_level ?? ""))}</small>
               <em class="${escapeHtml(safetyStatusClass(status))}">${escapeHtml(assigned || safetyStatusLabel(status))}</em>
@@ -7109,7 +7112,7 @@ function renderRotaDayEagleView(day: string): string {
             <div class="rota-eagle-grid">
               ${sortRotaSlots(groupSlots).map((slot) => `
                 <div class="rota-eagle-tile">
-                  <strong>${escapeHtml(leaveTypeLabel(slot.duty_type))}</strong>
+                  <strong>${dutyFamilyLabel(slot.duty_type, leaveTypeLabel(slot.duty_type))}</strong>
                   <span>${escapeHtml(displayRotaUnitLabel(slot))}</span>
                 </div>
               `).join("")}
@@ -7775,7 +7778,7 @@ function renderReviewItemRows(review: RotaReviewMonth, items: RotaReviewMonth["r
       <tr>
         <td class="nowrap">${escapeHtml(formatDate(item.slot.duty_date).replace(/ \d{4}$/, ""))}</td>
         <td><strong>${escapeHtml(displayRotaUnitLabel(item.slot))}</strong></td>
-        <td>${escapeHtml(leaveTypeLabel(item.slot.duty_type))}</td>
+        <td>${dutyFamilyLabel(item.slot.duty_type, leaveTypeLabel(item.slot.duty_type))}</td>
         <td>${item.accepted ? `<span class="status ok">Accepted</span>` : reviewButton({
           title: "Resolve Rota Review Item",
           status: statusLabel,
@@ -7899,7 +7902,7 @@ function renderRotaReviewSlotModal(slotId: string): string {
       <section class="person-modal review-slot-modal" role="dialog" aria-modal="true" aria-labelledby="review-slot-title" data-review-slot-modal="${escapeHtml(slotId)}">
         <header class="person-modal-header">
           <div>
-            <h3 id="review-slot-title">${escapeHtml(leaveTypeLabel(item.slot.duty_type))}</h3>
+            <h3 id="review-slot-title">${dutyFamilyLabel(item.slot.duty_type, leaveTypeLabel(item.slot.duty_type))}</h3>
             <p>${escapeHtml(formatDate(item.slot.duty_date))} · ${escapeHtml(displayRotaUnitLabel(item.slot))}</p>
           </div>
           <button class="modal-close" data-close-review-slot-modal aria-label="Close">x</button>
@@ -8245,6 +8248,7 @@ async function renderRotaReview() {
         </div>
         ${renderRotaReviewFilters(review)}
         ${reviewStatusKey()}
+        ${dutyFamilyKey(review.review_items.filter(item => item.slot).map(item => item.slot!.duty_type))}
       </section>
       ${rotaReviewFilter === "all"
         ? [

@@ -1,8 +1,9 @@
+import { callLevelDisplayLabel } from "./ui";
 /** OT input vocabulary. Validation and effective-date precedence remain server-owned. */
 export const OT_DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
 export const OT_LEVELS = ['1ST_CALL', '2ND_CALL', '3RD_CALL', '4TH_CALL', 'CO_4TH_CALL', '5TH_CALL'] as const;
 export const dayLabel = (day: string) => ({SUN:'Sunday', MON:'Monday', TUE:'Tuesday', WED:'Wednesday', THU:'Thursday', FRI:'Friday', SAT:'Saturday'}[day] ?? day);
-export const levelLabel = (level: string) => ({'1ST_CALL':'1st call','2ND_CALL':'2nd call','3RD_CALL':'3rd call','4TH_CALL':'4th call','CO_4TH_CALL':'Co-4th call','5TH_CALL':'5th call'}[level] ?? level);
+export const levelLabel = (value: string) => callLevelDisplayLabel(value);
 export const areaLabel = (area: string) => area.replace(/[_-]+/g, ' ');
 export interface OtBand {key:string; start_minute:number; end_minute:number; call_levels:string[]; minimum:number; target:number; required_skills:string[]}
 export interface OtWeekly {id:string; unit_id:string; area_key:string; weekday:string; effective_from:string; effective_to:string|null; bands:OtBand[]; source_reference:string}

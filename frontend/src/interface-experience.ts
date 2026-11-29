@@ -35,6 +35,10 @@ export function installInterfaceExperience(doc: Document = document): () => void
         if (button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
       });
     }
+    doc.querySelectorAll<HTMLElement>("[data-required-indicator]").forEach(marker => {
+      const label = marker.closest("label");
+      if (!label?.control?.hasAttribute("required")) marker.remove();
+    });
     // Native `required` remains the source of truth. Do not infer application validation.
     doc.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input[required], select[required], textarea[required]").forEach(field => {
       // Wrapped native labels are associated without an id (as in member and
@@ -47,6 +51,22 @@ export function installInterfaceExperience(doc: Document = document): () => void
       indicator.className = "field-required-indicator";
       indicator.textContent = " (required)";
       // The native required property is already announced by assistive technology.
+      indicator.setAttribute("aria-hidden", "true");
+      label.append(indicator);
+    });
+    // Read-only is an actual browser state. Never infer optional fields or
+    // permission rules from missing `required` or from a disabled action.
+    doc.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea").forEach(field => {
+      if (field.type === "hidden") return;
+      const label = field.labels?.[0];
+      if (!label) return;
+      const marker = label.querySelector<HTMLElement>("[data-readonly-indicator]");
+      if (!field.readOnly) { marker?.remove(); return; }
+      if (marker || /\bread[ -]?only\b/i.test(label.textContent ?? "")) return;
+      const indicator = doc.createElement("span");
+      indicator.dataset.readonlyIndicator = "";
+      indicator.className = "field-required-indicator";
+      indicator.textContent = " (read only)";
       indicator.setAttribute("aria-hidden", "true");
       label.append(indicator);
     });
@@ -69,7 +89,7 @@ export function installInterfaceExperience(doc: Document = document): () => void
     density = tableDensity(event.newValue); applyDensity(); refresh();
   };
   const observer = new win.MutationObserver(schedule);
-  observer.observe(doc.body, { childList: true, subtree: true });
+  observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["readonly", "required"] });
   doc.addEventListener("click", onClick);
   win.addEventListener("storage", onStorage);
   refresh();
@@ -78,7 +98,7 @@ export function installInterfaceExperience(doc: Document = document): () => void
     win.cancelAnimationFrame(frame);
     doc.removeEventListener("click", onClick);
     win.removeEventListener("storage", onStorage);
-    doc.querySelectorAll("[data-interface-display], [data-required-indicator]").forEach(item => item.remove());
+    doc.querySelectorAll("[data-interface-display], [data-required-indicator], [data-readonly-indicator]").forEach(item => item.remove());
     installed.delete(doc);
   };
   installed.set(doc, dispose);

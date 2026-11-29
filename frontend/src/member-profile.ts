@@ -1,3 +1,4 @@
+import { callLevelDisplayLabel } from "./ui";
 import { openMemberWorkspace } from "./member-workspace";
 import { designationPresentation, designationHistoryMarkup } from "./member-presentation";
 import { getMemberProfile, addMemberCallChange, addMemberComment, updateMember, addMemberAlias, addMemberDesignation,
@@ -6,7 +7,7 @@ import { formatAuditTimestamp } from "./audit-time";
 
 const escape = (v: unknown) => String(v ?? "").replace(/[&<>"']/g,
   c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const callLabel = (v: string | null) => v?.replace(/_/g, " ") ?? "Unassigned";
+const callLabel = callLevelDisplayLabel;
 const timestamp = (v: string) => formatAuditTimestamp(v, "Asia/Kolkata");
 
 // Presentation only: known states get plain labels; unknown returned text stays exact.

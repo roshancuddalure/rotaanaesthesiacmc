@@ -1,3 +1,4 @@
+import { callLevelDisplayLabel } from "./ui";
 import { decorativeIcon } from "./decorative-icons";
 /**
  * Rota Rules (admin): who can do each duty, how each duty behaves, and the safety guardrails.
@@ -71,7 +72,7 @@ const CALL_LEVELS = [
   { key: "2ND_CALL", label: "2nd Call" },
   { key: "3RD_CALL", label: "3rd Call" },
   { key: "4TH_CALL", label: "4th Call" },
-  { key: "CO_4TH_CALL", label: "Co-4th Call" },
+  { key: "CO_4TH_CALL", label: callLevelDisplayLabel("CO_4TH_CALL") },
   { key: "5TH_CALL", label: "5th Call" },
 ];
 

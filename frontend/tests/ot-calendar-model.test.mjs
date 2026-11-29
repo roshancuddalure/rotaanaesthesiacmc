@@ -5,7 +5,11 @@ import ts from 'typescript';
 
 const source=await readFile(new URL('../src/ot-calendar-model.ts',import.meta.url),'utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
-const {configurationKey,copyWeekday}=await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+const uiSource=await readFile(new URL('../src/ui.ts',import.meta.url),'utf8');
+const uiCompiled=ts.transpileModule(uiSource,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2021}}).outputText;
+const uiUrl='data:text/javascript;base64,'+Buffer.from(uiCompiled).toString('base64');
+const rewritten=compiled.replaceAll('"./ui"',JSON.stringify(uiUrl));
+const {configurationKey,copyWeekday}=await import(`data:text/javascript;base64,${Buffer.from(rewritten).toString('base64')}`);
 const config=()=>({schema_version:1,reserve_mode:'included',weekly:[{id:'area-1',unit_id:'unit-4',area_key:'main',weekday:'THU',effective_from:'2026-11-01',effective_to:null,source_reference:'admin',bands:[{key:'senior',start_minute:480,end_minute:960,minimum:2,target:3,call_levels:['3RD_CALL','4TH_CALL'],required_skills:['b','a']}]}],exceptions:[]});
 
 test('logical equality ignores unordered call/skill order but detects staffing and reserve changes',()=>{

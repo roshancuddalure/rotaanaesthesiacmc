@@ -1,3 +1,4 @@
+import { callLevelDisplayLabel } from "./ui";
 /**
  * Extra-duty layer (docs/extra_duty_contract.md, sections 4 and 8).
  *
@@ -213,13 +214,9 @@ function installReportDownloads() {
 /* Fill-all report pieces (docs/extra_duty_fill_all_contract.md), shared with Publish         */
 /* ----------------------------------------------------------------------------------------- */
 
-/** "3RD_CALL" -> "3rd call", "CO_4TH_CALL" -> "Co-4th call"; unknown codes become plain words. */
+/** Known call levels share the UI label; unknown returned values remain exact. */
 export function callLevelText(level: string | null | undefined): string {
-  const raw = String(level ?? "").toUpperCase();
-  if (!raw) return "No call level";
-  const n = raw.match(/(\d)(ST|ND|RD|TH)/);
-  if (n) return `${raw.startsWith("CO") ? "Co-" : ""}${n[1]}${n[2].toLowerCase()} call`;
-  return codeLabel(raw);
+  return callLevelDisplayLabel(level, "No call level");
 }
 
 /** Where a fill-all person came from, in plain words. */
