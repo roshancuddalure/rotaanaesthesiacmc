@@ -25,7 +25,7 @@ function listBody(key: string, items: MemberItem[], printing = false): string {
   const visible = shown.slice(page * limit, (page + 1) * limit);
   const action = (mode: string, text: string, disabled: boolean) => `<button type="button" ${disabled ? 'disabled' : ''} aria-describedby="unit-member-count-${esc(key)}" data-unit-member-action="${mode}" data-unit-member-key="${esc(key)}">${text}</button>`;
   return `<p class="unit-member-list__count" id="unit-member-count-${esc(key)}">${shown.length ? page * limit + 1 : 0}&ndash;${Math.min((page + 1) * limit, shown.length)} of ${shown.length} postings</p><div class="unit-chip-row">${visible.map(item => item.html).join('')}</div>
-    ${printing ? '' : `<div class="paginator"><label>Rows per page <select data-unit-member-size="${esc(key)}" aria-label="Rows per page">${[10,20,30].map(size => `<option ${size === limit ? 'selected' : ''}>${size}</option>`).join('')}</select></label>${action('previous','Previous',page === 0)}<span>Page ${page + 1} of ${Math.max(1,Math.ceil(shown.length / limit))}</span>${action('next','Next',(page + 1) * limit >= shown.length)}</div>`}`;
+    ${printing ? '' : `<div class="paginator"><label>Rows per page <select data-unit-member-size="${esc(key)}" aria-label="Rows per page">${[10,20,30,50,100].map(size => `<option ${size === limit ? 'selected' : ''}>${size}</option>`).join('')}</select></label>${action('first','First',page === 0)}${action('previous','Previous',page === 0)}<span>Page ${page + 1} of ${Math.max(1,Math.ceil(shown.length / limit))}</span>${action('next','Next',(page + 1) * limit >= shown.length)}${action('last','Last',(page + 1) * limit >= shown.length)}</div>`}`;
 
 }
 
@@ -56,7 +56,10 @@ export function activateUnitMemberList(button: HTMLButtonElement): void {
   const host = button.closest<HTMLElement>('[data-unit-member-list]');
   if (!items || !host) return;
   const mode = button.dataset.unitMemberAction;
-  pages.set(key, Math.max(0, (pages.get(key) ?? 0) + (mode === 'previous' ? -1 : 1)));
+  const matching = currentQuery ? items.filter(item => item.name.toLocaleLowerCase().includes(currentQuery)) : [];
+  const count = matching.length || items.length;
+  pages.set(key, mode === 'first' ? 0 : mode === 'last' ? Math.max(0, Math.ceil(count / (limits.get(key) ?? 10)) - 1)
+    : Math.max(0, (pages.get(key) ?? 0) + (mode === 'previous' ? -1 : 1)));
   host.innerHTML = listBody(key, items);
   const next = host.querySelector<HTMLButtonElement>(`[data-unit-member-action="${mode}"]`)
     ?? host.querySelector<HTMLButtonElement>('[data-unit-member-action="less"]')
@@ -67,7 +70,7 @@ export function activateUnitMemberList(button: HTMLButtonElement): void {
 if (typeof document !== 'undefined') document.addEventListener('change', event => {
   const select = event.target as HTMLSelectElement;
   const key = select.dataset?.unitMemberSize;
-  if (!key || ![10,20,30].includes(Number(select.value))) return;
+  if (!key || ![10,20,30,50,100].includes(Number(select.value))) return;
   limits.set(key, Number(select.value));
   pages.set(key, 0);
   const host = select.closest<HTMLElement>('[data-unit-member-list]');

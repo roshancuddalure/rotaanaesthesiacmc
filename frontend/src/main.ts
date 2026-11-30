@@ -7,6 +7,7 @@ import { rotaCalendarKey, rotaCalendarStatusLabel } from "./rota-calendar-key";
 import { reviewState, reportedSafetyCount, reviewStatusKey, unitDistribution } from './review-presentation';
 import { installReviewSlotAccessibility } from './review-slot-accessibility';
 import { installListPagination } from "./list-pagination";
+import { installTableReadability } from "./table-readability";
 import { dutyImpacts, otImpact } from "./leave-impact-view";
 import { createMappingReferenceDetails } from "./mapping-reference-details";
 import { saveUnitSettingsWithRecovery } from "./unit-settings-recovery";
@@ -1681,12 +1682,14 @@ function renderPaginator(tableId: string, totalItems: number, _pageSize = PAGE_S
     : `<button type="button" class="page-btn" disabled>Next &#8594;</button>`;
   return `
     <div class="paginator" data-table-paginator="${tableId}">
-      <label>Rows per page <select data-page-size="${tableId}" aria-label="Rows per page">${[10, 20, 30].map(size => `<option value="${size}" ${size === pageSize ? "selected" : ""}>${size}</option>`).join("")}</select></label>
+      <label>Rows per page <select data-page-size="${tableId}" aria-label="Rows per page">${[10, 20, 30, 50, 100].map(size => `<option value="${size}" ${size === pageSize ? "selected" : ""}>${size}</option>`).join("")}</select></label>
       <span class="page-label">Page ${page + 1} of ${totalPages}</span>
       <div class="paginator-controls">
+        <button type="button" class="page-btn" data-set-page="${tableId}:0" ${page === 0 ? "disabled" : ""}>First</button>
         ${prev}
         <span class="page-info">${start}–${end} of ${totalItems}</span>
         ${next}
+        <button type="button" class="page-btn" data-set-page="${tableId}:${totalPages - 1}" ${page >= totalPages - 1 ? "disabled" : ""}>Last</button>
       </div>
     </div>`;
 }
@@ -11771,11 +11774,12 @@ window.addEventListener('duty-rota:session-expired', () => {
 
 void boot().finally(markFrontendReady);
 
+installTableReadability();
 installListPagination();
 document.addEventListener("change", event => {
   const select = event.target as HTMLSelectElement;
   const tableId = select.dataset?.pageSize;
-  if (!tableId || ![10, 20, 30].includes(Number(select.value))) return;
+  if (!tableId || ![10, 20, 30, 50, 100].includes(Number(select.value))) return;
   tablePageSizes[tableId] = Number(select.value);
   setPage(tableId, 0);
   refreshAnalysisTabContent();

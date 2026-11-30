@@ -64,6 +64,12 @@ try {
   assert.equal(await page.locator('.chip').count(), 30);
   await page.getByRole('button', {name:'Next', exact:true}).click();
   assert.equal(await page.locator('.chip').count(), 4);
+  await page.getByRole('button',{name:'First',exact:true}).click();
+  await page.getByRole('combobox').selectOption('50');
+  assert.equal(await page.locator('.chip').count(),34);
+  await page.getByRole('combobox').selectOption('30');
+  await page.getByRole('button',{name:'Last',exact:true}).click();
+  assert.equal(await page.locator('.chip').count(),4);
   await page.evaluate(() => { window.restorePrint = unitLists.prepareUnitMemberPrint(document.body); });
   assert.equal(await page.locator('.chip').count(), 34);
   await page.evaluate(() => window.restorePrint());
@@ -85,7 +91,7 @@ try {
   await page.evaluate(() => window.stopPagination());
   await page.setViewportSize({width:1200,height:800});
   await page.evaluate(() => {
-    document.body.innerHTML = `<style>.desktop-records {display:table}.phone-records {display:none}@media(max-width:600px){.desktop-records {display:none}.phone-records {display:block}}</style><table class="desktop-records" aria-label="Desktop records"><tbody><tr><td>A</td></tr><tr><td>B</td></tr></tbody></table><div class="phone-records card-list" aria-label="Phone records"><article>A</article><article>B</article></div>`;
+    document.body.innerHTML = `<style>.desktop-records {display:table}.phone-records {display:none}@media(max-width:600px){.desktop-records {display:none}.phone-records {display:block}}</style><table class="desktop-records" aria-label="Desktop records"><tbody>${Array.from({length:12},(_,i)=>`<tr><td>${i}</td></tr>`).join('')}</tbody></table><div class="phone-records card-list" aria-label="Phone records">${Array.from({length:12},(_,i)=>`<article>${i}</article>`).join('')}</div>`;
     window.stopPagination = pagination.installListPagination();
   });
   assert.equal(await page.locator('.list-paginator:visible').count(),1,'Only displayed desktop collection has visible paging');

@@ -14,18 +14,24 @@ async function nativePager() {
   return context.pager;
 }
 
-test('analysis pagination defaults to ten and exposes only 10/20/30 rows', async () => {
+test('analysis pagination retains ten-row default and supports larger lists', async () => {
   const pager = await nativePager();
   const items = Array.from({length:65}, (_, i) => i);
   assert.deepEqual(Array.from(pager.paginate(items,'members')), items.slice(0,10));
   const html = pager.renderPaginator('members',65);
   assert.match(html,/1–10 of 65/);
-  assert.deepEqual([...html.matchAll(/<option value="(\d+)"/g)].map(match => match[1]), ['10','20','30']);
-  for (const size of [20,30]) {
+  assert.deepEqual([...html.matchAll(/<option value="(\d+)"/g)].map(match => match[1]), ['10','20','30','50','100']);
+  assert.match(html, /data-set-page="members:0" disabled>First/);
+  assert.match(html, /data-set-page="members:6" >Last/);
+  for (const size of [20,30,50]) {
     pager.tablePageSizes.members = size;
     pager.setPage('members',1);
     assert.deepEqual(Array.from(pager.paginate(items,'members')),items.slice(size,size*2));
   }
+  pager.tablePageSizes.members = 100;
+  pager.setPage('members', 1);
+  assert.deepEqual(Array.from(pager.paginate(items, 'members')), items);
+  assert.equal(pager.getPage('members'), 0);
 });
 
 test('analysis pagination clamps changed filters and keeps independent page state', async () => {
