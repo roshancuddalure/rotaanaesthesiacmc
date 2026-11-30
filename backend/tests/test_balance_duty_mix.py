@@ -350,10 +350,24 @@ def test_exact_type_soft_penalty_breaks_ties_below_total_count_fairness(db):
     score_a, parts_a = score(counts_a)
     score_b, parts_b = score(counts_b)
     assert counts_a['same_duty_type'] == 4 and counts_b['same_duty_type'] == 0
-    assert parts_a['burden'] - parts_b['burden'] == 80
+    # The rounds rule is its own part, outside the solver's burden tier.
+    assert parts_a['burden'] == parts_b['burden']
+    assert parts_a['duty_rounds'] > parts_b['duty_rounds'] == 0
     assert score_b < score_a
     more_total = {**counts_b, 'total_assignments': 5}
     assert score_a < score(more_total)[0]
+
+
+def test_greedy_rounds_penalty_prefers_due_type_and_never_counts_unheld_types():
+    from app.services.allocation_duty_rounds import GREEDY_CAP, greedy_penalty
+    # Holding CART 2 and CAESAR 1: another CAESAR is due; another CART repeats a round.
+    assert greedy_penalty({'CART': 2, 'CAESAR': 1}, 'CAESAR') < greedy_penalty({'CART': 2, 'CAESAR': 1}, 'CART')
+    # A type not yet held is always due, whatever else the person holds.
+    assert greedy_penalty({'CART': 5}, 'OTHER') == 0
+    # Fewer of this type ranks first between two people for whom it is due.
+    assert greedy_penalty({'CART': 1, 'CAESAR': 1}, 'CART') < greedy_penalty({'CART': 2, 'CAESAR': 2}, 'CART')
+    # Always below one duty of total-count fairness (EQUALITY_WEIGHT = 100,000).
+    assert greedy_penalty({'CART': 40, 'CAESAR': 1}, 'CART') == GREEDY_CAP < 100_000
 
 
 def test_row_loading_order_does_not_change_mix_plan_or_targets(db):

@@ -90,7 +90,7 @@ def test_optimizer_gpu_hints_are_validated_and_keep_server_safety(compute_db, en
     objectives = result["objectives"]
     assert [row["name"] for row in objectives] == [
         "required_coverage", "coverage", "worst_call_gap", "call_gap_total",
-        "call_level_equality", "hours_burden", "extra_burden", "weekend_burden",
+        "call_level_equality", "duty_rounds", "duty_type_spread", "hours_burden", "extra_burden", "weekend_burden",
         "night_burden", "holiday_burden", "workload", "spacing_history", "preferences",
     ]
     assert [row["value"] for row in objectives] == result["quality"]

@@ -352,23 +352,40 @@ function chipsHtml(preview: BalancePreview, done: boolean): string {
 function dutyMixHtml(source: BalancePreview, done: boolean): string {
   const mix = source.summary.duty_mix_refinement;
   if (!mix) return "";
+  const rounds = mix.rule === "rounds";
   const rows = mix.people.map(person => {
     const types = [...new Set([...Object.keys(person.before), ...Object.keys(person.after), ...person.eligible_types])].sort();
     const counts = (values: Record<string, number>) => types.filter(type => values[type]).map(type => `${type}: ${values[type]}`).join("; ") || "None";
     const targets = types.filter(type => person.targets[type] !== undefined).map(type => `${type}: ${person.targets[type].toFixed(1)}`).join("; ") || "No available alternative";
-    return `<tr data-duty-mix-person data-mix-search="${esc(`${person.person} ${person.call_level} ${types.join(" ")}`.toLocaleLowerCase())}"><th scope="row">${esc(person.person)}</th><td data-label="Call level">${esc(person.call_level)}</td><td data-label="Total">${esc(person.total)}</td><td data-label="Before">${esc(counts(person.before))}</td><td data-label="${done ? "Now" : "After"}">${esc(counts(person.after))}</td><td data-label="Opportunity target">${esc(targets)}</td></tr>`;
+    const status = !rounds ? "" : person.eligible_types.length < 2 ? "One eligible type"
+      : person.round_exception ? `Exception: ${person.round_exception}`
+      : person.round_note ? `Within rounds (a type is used up): ${person.round_note}` : "Within rounds";
+    return `<tr data-duty-mix-person data-mix-search="${esc(`${person.person} ${person.call_level} ${types.join(" ")}`.toLocaleLowerCase())}"${rounds && person.round_exception ? " data-round-exception" : ""}><th scope="row">${esc(person.person)}</th><td data-label="Call level">${esc(person.call_level)}</td><td data-label="Total">${esc(person.total)}</td><td data-label="Before">${esc(counts(person.before))}</td><td data-label="${done ? "Now" : "After"}">${esc(counts(person.after))}</td>${rounds ? `<td data-label="Rounds">${esc(status)}</td>` : ""}<td data-label="Opportunity target">${esc(targets)}</td></tr>`;
   }).join("");
+  const bounds = (mix.level_bounds ?? []).map(level => {
+    const gap = (metric: string, scale = 1) => `${Number(level[`${metric}_gap_before`]) / scale} → ${Number(level[`${metric}_gap_after`]) / scale} (limit ${Number(level[`${metric}_gap_bound`]) / scale})`;
+    return `<tr><th scope="row">${esc(String(level.call_level))}</th><td data-label="Hours gap">${esc(gap("minutes", 60))}</td><td data-label="Weekend gap">${esc(gap("weekend"))}</td><td data-label="Night gap">${esc(gap("night"))}</td><td data-label="Holiday gap">${esc(gap("holiday"))}</td><td data-label="24-hour gap">${esc(gap("is_24hr"))}</td></tr>`;
+  }).join("");
+  const outside = mix.round_exceptions_after ?? mix.people_outside_rounds_after ?? 0;
+  const supply = mix.supply_limited_after ?? 0;
   return `<section class="balance-levels-section" data-duty-mix-refinement aria-labelledby="balance-mix-title">
-    <h3 id="balance-mix-title">Duty-type variety</h3>
-    <p>${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}. Duty-mix deviation: ${esc(mix.before_score.toFixed(2))} to ${esc(mix.after_score.toFixed(2))}; lower is better.</p>
-    <p>Targets reflect eligible opportunities and the selected fairness approach. They are guides, not guaranteed quotas. Existing coverage, individual duty totals and recorded burden profiles are preserved by this step. This table compares the duty-type step; earlier balancing changes are shown separately above.</p>
-    ${mix.limit_reached ? '<p class="extra-duty-notice">The duty-mix search reached its limit. Further safe improvements may exist.</p>' : ""}
+    <h3 id="balance-mix-title">${rounds ? "Duty-type rounds" : "Duty-type variety"}</h3>
+    ${rounds
+      ? `<p>Each person works through every duty type they are eligible for before repeating one. Exceptions to the rounds rule: ${esc(mix.round_exceptions_before ?? mix.people_outside_rounds_before ?? 0)} → ${esc(outside)}.${supply ? ` ${esc(supply)} ${supply === 1 ? "person repeats a type" : "people repeat a type"} only because another type is used up (too few of it for everyone).` : ""} ${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}.</p>
+    <p>Individual duty totals and extra-duty credits are unchanged. Weekend, night, holiday, 24-hour and hours balance may shift only within the call-level limits shown below.${outside ? " Exceptions are listed with the reason in the individual table." : ""}</p>`
+      : `<p>${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}. Duty-mix deviation: ${esc(mix.before_score.toFixed(2))} to ${esc(mix.after_score.toFixed(2))}; lower is better.</p>
+    <p>Targets reflect eligible opportunities and the selected fairness approach. They are guides, not guaranteed quotas. Existing coverage, individual duty totals and recorded burden profiles are preserved by this step. This table compares the duty-type step; earlier balancing changes are shown separately above.</p>`}
+    ${mix.limit_reached ? '<p class="extra-duty-notice">The duty-type search reached its limit. Further safe improvements may exist.</p>' : ""}
     ${mix.limitations.length ? `<ul>${mix.limitations.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
+    ${bounds ? `<details class="balance-members"><summary>Weekend, night and hours limits during the rounds step</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Balance limits during the rounds step"><table class="balance-table"><caption>Largest difference within each call level: before → after (limit)</caption>
+      <thead><tr><th scope="col">Call level</th><th scope="col">Hours</th><th scope="col">Weekends</th><th scope="col">Nights</th><th scope="col">Holidays</th><th scope="col">24-hour</th></tr></thead><tbody>${bounds}</tbody></table></div>
+    </details>` : ""}
     <details class="balance-members"><summary>Individual duty-type comparison (${esc(mix.people.length)} people, all call levels)</summary>
       <label>Search person or duty type <input type="search" data-duty-mix-search placeholder="Name, CART, Caesar..."></label>
       <p role="status" data-duty-mix-population>${esc(mix.people.length)} people shown.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Individual duty-type comparison"><table class="balance-table"><caption>Duty types before and ${done ? "now" : "after"}; opportunity targets may be fractional</caption>
-      <thead><tr><th scope="col">Person</th><th scope="col">Call level</th><th scope="col">Total</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th><th scope="col">Opportunity target</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <thead><tr><th scope="col">Person</th><th scope="col">Call level</th><th scope="col">Total</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th>${rounds ? '<th scope="col">Rounds</th>' : ""}<th scope="col">Opportunity target</th></tr></thead><tbody>${rows}</tbody></table></div>
     </details></section>`;
 }
 

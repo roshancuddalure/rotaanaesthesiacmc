@@ -1771,7 +1771,12 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
     execution.mark("joint_night_balance")
     from app.services.allocation_duty_mix import refine_duty_mix
-    duty_mix_refinement = refine_duty_mix(state, planner=planner)
+    try:
+        duty_mix_refinement = refine_duty_mix(
+            state, planner=planner,
+            reviewed=(reviewed_plan['summary']['duty_mix_refinement'] if reviewed_plan is not None else None))
+    except (KeyError, TypeError, ValueError) as exc:
+        raise BalanceError('stale_preview', 'The reviewed duty-type exchanges no longer validate; preview again.', 409) from exc
     execution.mark("duty_type_balance")
     residual_nights = Counter()
     for row in state.rows.values():
@@ -1780,7 +1785,8 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
                                              or slot.ends_at.date() > slot.starts_at.date())
     night_review_needed = any(max(residual_nights[p] for p in people)-min(residual_nights[p] for p in people) > 2
                              for people in state.members_by_level.values() if people)
-    mix_review_needed = duty_mix_refinement['limit_reached'] or any(
+    mix_review_needed = duty_mix_refinement['limit_reached'] or (
+        duty_mix_refinement.get('round_exceptions_after', 0) and not duty_mix_refinement.get('optimal')) or any(
         len(person['eligible_types']) > 1 and any(
             count-person['targets'].get(kind, 0) > 1+EPS
             for kind, count in person['after'].items())

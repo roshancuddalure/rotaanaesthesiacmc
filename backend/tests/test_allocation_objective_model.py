@@ -64,7 +64,12 @@ def test_shared_model_and_incumbent_scores_match_independent_arithmetic(mode, re
             expected.append(int(sequence[0] != a))
         if mode == "preferences":
             expected.append(pref)
-        expected.extend([equality, weekend, night, holiday, workload, ranking])
+        # Duty-type rounds: both are eligible for both types and hold one required duty.
+        required_type = {p: 1+sum(sequence[i] == p for i in (0, 2)) for p in (a, b)}
+        optional_type = {p: int(sequence[1] == p) for p in (a, b)}
+        rounds = sum(max(0, abs(required_type[p]-optional_type[p])-1)**2 for p in (a, b))
+        spread = sum(required_type[p]**2-1+optional_type[p]**2 for p in (a, b))
+        expected.extend([equality, rounds, spread, weekend, night, holiday, workload, ranking])
         if mode != "preferences":
             expected.append(pref)
         solver = cp_model.CpSolver()

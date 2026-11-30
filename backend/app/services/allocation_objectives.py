@@ -21,7 +21,8 @@
 # Revision18 adds deterministic, clinically checked multi-row night refinement.
 # Revision19 completes reviewed member drafts with safe holder/unit balancing
 # and closes cross-unit eligibility bypasses. Earlier previews must be rebuilt.
-OPTIMIZER_OBJECTIVE_REVISION = 20
+# Revision21 adds the duty-type rounds rule after equal totals in generation and Balance.
+OPTIMIZER_OBJECTIVE_REVISION = 21
 
 
 def describe_objectives(mode, targets, *, policy='equal_counts', personal_targets=None):

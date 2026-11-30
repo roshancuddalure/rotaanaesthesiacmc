@@ -35,9 +35,10 @@ def test_full_objectives_keep_logical_targets_and_same_candidate_denominators(mo
             for layout in (None, tuple((day-1) % 2 for day in range(1, 31))):
                 result = case.solve(perf_counter()-1, layout)
                 assert result["objective_tiers"] == ["required_coverage", "coverage", "worst_call_gap",
-                    "call_gap_total", "call_level_equality", "hours_burden", "extra_burden",
+                    "call_gap_total", "call_level_equality", "duty_rounds", "duty_type_spread",
+                    "hours_burden", "extra_burden",
                     "weekend_burden", "night_burden", "holiday_burden", "workload", "spacing_history", "preferences"]
-                assert len(result["quality"]) == 13 and result["proofs"] == []
+                assert len(result["quality"]) == 15 and result["proofs"] == []
             assert len(seen) == 1 and len(seen[0]) == len(case.options)
             assert str(case.model_template[0].proto) == template_before
             assert not case.bounds_reached({"covered": 30, "square_load": 114})

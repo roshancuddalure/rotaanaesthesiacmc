@@ -25,8 +25,8 @@ EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='balance-preview
 ADMISSION = BoundedSemaphore(2)
 LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
-PREVIEW_VERSION = 4  # Per-duty Sunday calendar policy requires a fresh review.
-ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review current duty-mix balancing.'
+PREVIEW_VERSION = 5  # Duty-type rounds rule (exact, replayed on Apply); 4 added the Sunday policy.
+ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review the duty-mix rounds balancing.'
 
 
 def current_version(job):

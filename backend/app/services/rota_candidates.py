@@ -11,7 +11,7 @@ An uncached reference path remains available for parity and performance checks.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 from types import SimpleNamespace
@@ -22,6 +22,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import DutyAssignment, DutySlot, Person, RotaPeriod
+from app.services.allocation_duty_rounds import REPEAT_WEIGHT, greedy_penalty
 from app.services.leave import month_bounds
 from app.services.history_fairness import (
     OFFICIAL_STATUSES,
@@ -242,6 +243,7 @@ def duty_counts(
         "weekend_24hr": sum(1 for slot in slots if slot.is_24hr and slot.duty_date.weekday() >= 5),
         "same_group": sum(1 for slot in slots if rule_group_for_slot(slot, rules) == target_group),
         "same_duty_type": sum(1 for slot in slots if slot.duty_type == target_slot.duty_type),
+        "duty_rounds": greedy_penalty(Counter(slot.duty_type for slot in slots), target_slot.duty_type),
         "same_campus": sum(
             1 for slot in slots if target_campus and campus_for_slot(slot) == target_campus
         ),
@@ -298,10 +300,13 @@ def candidate_score(
        ``fairness`` = 100,000 per duty, so the member furthest below target ranks first (the
        fewest month duties within one call level). Without a target the month average is used;
     3. soft burden as a tie-break: same weekday-or-weekend type x30, total duties x6, 24h x10,
-       weekend 24h x12, same family x5, same exact duty type x20,
+       weekend 24h x12, same family x5,
        rest gap below the rule 80 (or within +12h 15), slot
        staffing 10/25, override needed 20; same campus x2 only for a tight candidate (campus
        is considered only once hard limits are reached).
+    Between 2 and 3, the duty-type rounds rule (``allocation_duty_rounds.greedy_penalty``,
+    capped below one duty of fairness): fewer of this type, and this type being the
+    member's least-held, rank first. It is a separate part, not in ``burden``.
     Status (eligible 0 / review 35 / blocked 1000) is also sorted first by the callers. Note the
     "burden" part already includes same_day_type and weekend, so those count twice.
     """
@@ -314,7 +319,6 @@ def candidate_score(
         + counts["total_24hr"] * 10
         + counts["weekend_24hr"] * 12
         + counts["same_group"] * 5
-        + counts.get("same_duty_type", 0) * 20
         + (counts["same_campus"] * 2 if tight else 0)
     )
     reference = average_assignments if target is None else target
@@ -344,6 +348,7 @@ def candidate_score(
         "rest": rest_penalty,
         "staffing": staffing_penalty,
         "fairness": fairness_penalty,
+        "duty_rounds": counts.get("duty_rounds", 0),
         "validation": validation_penalty,
     }
     return sum(parts.values()), parts
@@ -404,6 +409,12 @@ def candidate_reasons(
     target_day_text = "weekend" if counts["target_is_weekend"] else "weekday"
     reasons.append(f"Same {target_day_text} load this month: {counts['same_day_type']} duties.")
     reasons.append(f"Same duty group already assigned this month: {counts['same_group']}.")
+    if "same_duty_type" in counts:
+        reasons.append(
+            f"Same duty type already assigned this month: {counts['same_duty_type']}"
+            + (" (other duty types come first in this member's rounds)." if counts.get("duty_rounds", 0)
+               >= REPEAT_WEIGHT else ".")
+        )
 
     if rest_gap_hours is None:
         reasons.append("No saved duty assignment found nearby in this month.")

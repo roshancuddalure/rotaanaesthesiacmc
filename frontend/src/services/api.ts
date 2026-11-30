@@ -2921,8 +2921,14 @@ export interface BalanceDutyMixRefinement {
   inspections: number; inspection_limit: number; limit_reached: boolean;
   refusals: Record<string, number>; before_score: number; after_score: number;
   duty_counts_preserved: boolean; extra_credits_preserved: boolean; profile_counts_preserved: boolean;
+  rule?: "rounds"; optimal?: boolean; refused_exchanges?: number;
+  rounds_before?: number; rounds_after?: number;
+  people_outside_rounds_before?: number; people_outside_rounds_after?: number;
+  round_exceptions_before?: number; round_exceptions_after?: number; supply_limited_after?: number;
+  level_bounds?: Array<Record<string, number | string>>;
   people: Array<{person_id: string; person: string; call_level: string; total: number;
-    before: Record<string, number>; after: Record<string, number>; targets: Record<string, number>; eligible_types: string[]}>;
+    before: Record<string, number>; after: Record<string, number>; targets: Record<string, number>; eligible_types: string[];
+    rounds_before?: number; rounds_after?: number; round_exception?: string | null; round_note?: string | null}>;
   limitations: string[];
 }
 export interface BalanceSummary { compute_execution?: import("../planning-execution").PlanningExecution; allocation_mode?: "availability" | "equal_counts"; moves: number; swaps: number; cross_unit: number; levels_balanced_before: number; levels_balanced_after: number; extra_moves?: number; membership_repair?: {invalid_before:number;repaired:number;unresolved:number}; clinical_repair?: {invalid_before:number;repaired:number;unresolved:number;inspections:number}; individual_limit_repair?: {invalid_before:number;repaired:number;unresolved:number;affected_members:number;reassigned:number;inspections:number}; weekend_refinement?: BalanceWeekendRefinement | null; hours_refinement?: BalanceHoursRefinement | null; night_refinement?: BalanceNightRefinement | null; joint_night_refinement?: BalanceJointNightRefinement | null; duty_mix_refinement?: BalanceDutyMixRefinement | null }

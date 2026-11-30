@@ -50,6 +50,7 @@ from app.models import (
     Unit,
     UnitFallback,
 )
+from app.services.allocation_duty_rounds import greedy_penalty
 from app.services.history_fairness import OFFICIAL_STATUSES, unique_assignments
 from app.services.leave import month_bounds
 from app.services.leave_semantics import is_active, is_approved
@@ -1358,8 +1359,11 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         month_entries = [e for e in entries if starts_on <= e.duty_date <= ends_on]
         previous = [slot.starts_at - e.ends_at for e in entries if e.ends_at <= slot.starts_at]
         target = slot_target(slot, pid)
+        type_counts = Counter(e.duty_type for e in month_entries)
         result = {
             "ledger_count": int(base["count"]) + plan_ledger[pid],
+            "same_duty_type": type_counts[slot.duty_type],
+            "duty_rounds": greedy_penalty(type_counts, slot.duty_type),
             "last_extra_date": last.isoformat() if last else None,
             "month_duties": len(month_entries),
             "month_24hr": sum(1 for e in month_entries if e.is_24hr),
@@ -1377,13 +1381,17 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         (all campuses), the home unit as a tie-break, campus (``campus`` is 0 unless the
         candidate is tight), then the oldest last extra duty, fewest 24h, longest rest and a
         stable name/id. The tier (fallback / same campus / any unit) no longer outranks
-        equality; it is kept for reporting."""
+        equality; it is kept for reporting. The duty-type rounds rule (approved 30 November
+        2026) ranks next after a whole-duty comparison of the distance: among members equally
+        far below target, one for whom this duty type is due in their rounds comes first."""
         last = keys["last_extra_date"]
         rest = keys["rest_hours"]
         distance = keys.get("target_distance")
         person_name, person_id_text = person_sort_keys.get(pid, ('', str(pid)))
         return (
             keys["ledger_count"],
+            math.floor((keys["month_duties"] if distance is None else distance) + 0.5),
+            keys.get("duty_rounds", 0),
             keys["month_duties"] if distance is None else distance,
             keys["month_duties"],
             0 if tier == 0 else 1,
