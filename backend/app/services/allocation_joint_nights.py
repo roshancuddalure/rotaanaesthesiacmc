@@ -301,7 +301,14 @@ def refine_joint_nights(state, *, planner, deterministic_units=40):
         else:
             assert clinical.snapshot(state) == original
         results.append(result)
+    accepted_people = {p for result in results if result.get('accepted')
+                       for p in state.members_by_level.get(result['call_level'], [])}
     return dict(status='proposal_refinement', levels=results,
+                reviewed_targets=[dict(assignment_id=str(aid), person_id=str(row['person']),
+                                       unit_id=str(state.slot_unit[row['slot'].id])
+                                       if state.slot_unit[row['slot'].id] else None)
+                                  for aid, row in sorted(state.rows.items(), key=lambda item: str(item[0]))
+                                  if row['person'] in accepted_people],
                 accepted_levels=sum(bool(r.get('accepted')) for r in results),
                 changed_rows=sum(r.get('changed_rows', 0) for r in results),
                 deterministic_work_limit=deterministic_units,
@@ -330,8 +337,15 @@ def replay_joint_nights(state, *, planner, reviewed_plan):
         if assignment is None:
             raise ValueError('Reviewed assignment disappeared')
         targets[aid] = (assignment.person_id, assignment.duty_slot.unit_id)
-    targets.update({UUID(m['assignment_id']): (UUID(m['to_person_id']),
-                    UUID(m['to_unit_id']) if m['to_unit_id'] else None) for m in reviewed_plan['moves']})
+    if 'reviewed_targets' in summary:
+        # Later duty-mix exchanges must not be folded into this earlier witness:
+        # replay each phase at its own reviewed boundary, then rerun deterministic
+        # mix refinement against that same boundary.
+        targets.update({UUID(m['assignment_id']): (UUID(m['person_id']),
+                        UUID(m['unit_id']) if m['unit_id'] else None) for m in summary['reviewed_targets']})
+    else:
+        targets.update({UUID(m['assignment_id']): (UUID(m['to_person_id']),
+                        UUID(m['to_unit_id']) if m['to_unit_id'] else None) for m in reviewed_plan['moves']})
     for result in summary['levels']:
         if not result.get('accepted'):
             continue

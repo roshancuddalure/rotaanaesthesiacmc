@@ -36,6 +36,7 @@ def _refine_state(state, summary):
     from app.services.allocation_hours import refine_hours
     from app.services.allocation_nights import refine_nights
     from app.services.allocation_joint_nights import refine_joint_nights
+    from app.services.allocation_duty_mix import refine_duty_mix
 
     planner = bd._Planner(state, max(bd.MAX_WORK, bd.WORK_PER_SLOT*len(state.slots)))
     planner.run()
@@ -44,6 +45,7 @@ def _refine_state(state, summary):
     summary['hours_refinement'] = refine_hours(state, planner=planner)
     summary['night_refinement'] = refine_nights(state, planner=planner)
     summary['joint_night_refinement'] = refine_joint_nights(state, planner=planner)
+    summary['duty_mix_refinement'] = refine_duty_mix(state, planner=planner)
     summary.update(after=_rows(state), work=planner.work, work_limit=planner.max_work,
                    work_exhausted=planner.exhausted)
     summary['status'] = ('within_target' if all(r['policy_within_two']

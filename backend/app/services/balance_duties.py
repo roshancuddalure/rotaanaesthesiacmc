@@ -1752,6 +1752,8 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
                                  if reviewed_plan is not None else refine_joint_nights(state, planner=planner))
     except (KeyError, ValueError) as exc:
         raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
+    from app.services.allocation_duty_mix import refine_duty_mix
+    duty_mix_refinement = refine_duty_mix(state, planner=planner)
     residual_nights = Counter()
     for row in state.rows.values():
         slot = row['slot']
@@ -1759,8 +1761,13 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
                                              or slot.ends_at.date() > slot.starts_at.date())
     night_review_needed = any(max(residual_nights[p] for p in people)-min(residual_nights[p] for p in people) > 2
                              for people in state.members_by_level.values() if people)
-    if not planner.moves and not night_review_needed and all(state.level_ok(level) for level in state.levels()):
-        raise BalanceError("nothing_to_balance", "Duty counts are balanced and no safe improving weekend or working-hours exchange was found.")
+    mix_review_needed = duty_mix_refinement['limit_reached'] or any(
+        len(person['eligible_types']) > 1 and any(
+            count-person['targets'].get(kind, 0) > 1+EPS
+            for kind, count in person['after'].items())
+        for person in duty_mix_refinement['people'])
+    if not planner.moves and not night_review_needed and not mix_review_needed and all(state.level_ok(level) for level in state.levels()):
+        raise BalanceError("nothing_to_balance", "Duty counts are balanced and no safe improving weekend, working-hours or duty-type exchange was found.")
     moves = planner.moves
     for move in moves:
         if move["extra_duty"]:
@@ -1776,8 +1783,10 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         "hours_refinement": hours_refinement,
         "night_refinement": night_refinement,
         "joint_night_refinement": joint_night_refinement,
+        "duty_mix_refinement": duty_mix_refinement,
         "moves": sum(1 for m in moves if m["kind"] == "move"),
-        "swaps": sum(m['kind'] == 'swap' for m in moves) // 2,
+        "swaps": len({tuple(sorted([m['slot_id'], *m.get('swap_with', [])]))
+                      for m in moves if m['kind'] == 'swap'}),
         "cross_unit": sum(1 for m in moves if m["cross_unit"]),
         "extra_moves": sum(1 for m in moves if m["extra_duty"]),
         "levels_balanced_before": sum(1 for row in levels if row["ok_before"]),
@@ -1785,7 +1794,7 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         "levels": len(levels),
         "elapsed_ms": int((time.monotonic() - started) * 1000),  # informational; not in plan_hash
         "work": planner.work,
-        "work_budget": budget,
+        "work_budget": planner.max_work,
         "work_exhausted": planner.exhausted,
         "swap_capped": planner.swap_capped,
     }

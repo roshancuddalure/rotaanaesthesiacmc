@@ -25,6 +25,12 @@ EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='balance-preview
 ADMISSION = BoundedSemaphore(2)
 LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
+PREVIEW_VERSION = 2  # Duty-type mix targets and net-cycle review boundary.
+ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review current duty-mix balancing.'
+
+
+def current_version(job):
+    return job.state.get('balance_preview', {}).get('version') == PREVIEW_VERSION
 
 
 def owned(db, identity, user, *, locked=False):
@@ -41,6 +47,11 @@ def public(job, user):
     value = dict(id=str(job.id), month=job.month, status=job.status, revision=job.revision,
                  error=job.state.get('error'), error_code=job.state.get('error_code'))
     plan = job.state['balance_preview'].get('plan')
+    if job.status == 'completed' and not current_version(job):
+        # Do not mint a new Apply token for a pre-upgrade cached plan. Preserve
+        # its historical record; Start will retire it and create a current job.
+        return {**value, 'status': 'failed', 'error_code': 'stale_preview',
+                'error': ENGINE_CHANGED_MESSAGE}
     if job.status == 'completed' and plan:
         plan = deepcopy(plan)
         plan['preview_job_id'] = str(job.id)
@@ -59,10 +70,15 @@ def start(db, month, user):
     existing = db.scalar(select(RotaComputeJob).where(
         RotaComputeJob.month == month, RotaComputeJob.status.in_(compute.ACTIVE)))
     if (existing is not None and existing.state.get('balance_preview')
-            and datetime.utcnow()-existing.created_at > timedelta(hours=2)):
+            and (not current_version(existing)
+                 or datetime.utcnow()-existing.created_at > timedelta(hours=2))):
         owned(db, existing.id, user)
         existing.status = 'failed'
-        existing.state = {**existing.state, 'error_code': 'stale_preview', 'error': 'This preview expired. Start a fresh preview.'}
+        existing.state = {**existing.state, 'error_code': 'stale_preview',
+                          'error': ENGINE_CHANGED_MESSAGE if not current_version(existing)
+                          else 'This preview expired. Start a fresh preview.'}
+        existing.revision += 1
+        existing.updated_at = datetime.utcnow()
         db.flush()
         existing = None
     if existing is not None and existing.state.get('balance_preview'):
@@ -72,7 +88,7 @@ def start(db, month, user):
     bd._refuse_active_proposal(db, month, user)
     data = compute.create_job(db, month, user, commit=False)
     job = db.get(RotaComputeJob, UUID(data['id']))
-    job.state = {**job.state, 'balance_preview': {'version': 1}}
+    job.state = {**job.state, 'balance_preview': {'version': PREVIEW_VERSION}}
     db.commit()
     return public(job, user)
 
@@ -122,7 +138,8 @@ def run(identity, *, engine=None):
                 return
             nonce = str(uuid4())
             job.status = 'running'
-            job.state = {**job.state, 'balance_preview': {**job.state['balance_preview'], 'attempt': nonce}}
+            job.state = {**job.state, 'balance_preview': {**job.state['balance_preview'],
+                         'version': PREVIEW_VERSION, 'attempt': nonce}}
             job.revision += 1
             job.updated_at = datetime.utcnow()
             db.commit()
@@ -144,7 +161,7 @@ def run(identity, *, engine=None):
                 if plan['context_hash'] != job.context_hash or compute.context_hash(db) != job.context_hash:
                     raise bd.BalanceError('stale_preview', 'The rota changed during planning. Start again.', 409)
                 job.status = 'completed'
-                job.state = {**job.state, 'balance_preview': {'version': 1, 'attempt': nonce, 'plan': plan}}
+                job.state = {**job.state, 'balance_preview': {'version': PREVIEW_VERSION, 'attempt': nonce, 'plan': plan}}
                 job.revision += 1
                 job.updated_at = datetime.utcnow()
                 db.commit()
@@ -195,6 +212,8 @@ def apply(db, identity, month, token, plan_hash, user):
         raise bd.BalanceError('bad_token', 'This reviewed job token does not match.', 403)
     if job.status == 'applied':
         return {**job.state['result'], 'already_applied': True}
+    if not current_version(job):
+        raise bd.BalanceError('stale_preview', ENGINE_CHANGED_MESSAGE, 409)
     if job.status != 'completed':
         raise bd.BalanceError('stale_preview', 'Complete and review a current Balance preview first.', 409)
     if datetime.utcnow()-job.created_at > timedelta(hours=2):

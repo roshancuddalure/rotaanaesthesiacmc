@@ -241,6 +241,7 @@ def duty_counts(
         "total_24hr": sum(1 for slot in slots if slot.is_24hr),
         "weekend_24hr": sum(1 for slot in slots if slot.is_24hr and slot.duty_date.weekday() >= 5),
         "same_group": sum(1 for slot in slots if rule_group_for_slot(slot, rules) == target_group),
+        "same_duty_type": sum(1 for slot in slots if slot.duty_type == target_slot.duty_type),
         "same_campus": sum(
             1 for slot in slots if target_campus and campus_for_slot(slot) == target_campus
         ),
@@ -297,7 +298,8 @@ def candidate_score(
        ``fairness`` = 100,000 per duty, so the member furthest below target ranks first (the
        fewest month duties within one call level). Without a target the month average is used;
     3. soft burden as a tie-break: same weekday-or-weekend type x30, total duties x6, 24h x10,
-       weekend 24h x12, same family x5, rest gap below the rule 80 (or within +12h 15), slot
+       weekend 24h x12, same family x5, same exact duty type x20,
+       rest gap below the rule 80 (or within +12h 15), slot
        staffing 10/25, override needed 20; same campus x2 only for a tight candidate (campus
        is considered only once hard limits are reached).
     Status (eligible 0 / review 35 / blocked 1000) is also sorted first by the callers. Note the
@@ -312,6 +314,7 @@ def candidate_score(
         + counts["total_24hr"] * 10
         + counts["weekend_24hr"] * 12
         + counts["same_group"] * 5
+        + counts.get("same_duty_type", 0) * 20
         + (counts["same_campus"] * 2 if tight else 0)
     )
     reference = average_assignments if target is None else target

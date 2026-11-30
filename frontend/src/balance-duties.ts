@@ -348,6 +348,29 @@ function chipsHtml(preview: BalancePreview, done: boolean): string {
     ${chip(`${s.levels_balanced_before} → ${s.levels_balanced_after}`, `of ${total} levels balanced`, s.levels_balanced_after >= total ? "success" : "warning")}</ul>`;
 }
 
+function dutyMixHtml(source: BalancePreview, done: boolean): string {
+  const mix = source.summary.duty_mix_refinement;
+  if (!mix) return "";
+  const rows = mix.people.map(person => {
+    const types = [...new Set([...Object.keys(person.before), ...Object.keys(person.after), ...person.eligible_types])].sort();
+    const counts = (values: Record<string, number>) => types.filter(type => values[type]).map(type => `${type}: ${values[type]}`).join("; ") || "None";
+    const targets = types.filter(type => person.targets[type] !== undefined).map(type => `${type}: ${person.targets[type].toFixed(1)}`).join("; ") || "No available alternative";
+    return `<tr data-duty-mix-person data-mix-search="${esc(`${person.person} ${person.call_level} ${types.join(" ")}`.toLocaleLowerCase())}"><th scope="row">${esc(person.person)}</th><td data-label="Call level">${esc(person.call_level)}</td><td data-label="Total">${esc(person.total)}</td><td data-label="Before">${esc(counts(person.before))}</td><td data-label="${done ? "Now" : "After"}">${esc(counts(person.after))}</td><td data-label="Opportunity target">${esc(targets)}</td></tr>`;
+  }).join("");
+  return `<section class="balance-levels-section" data-duty-mix-refinement aria-labelledby="balance-mix-title">
+    <h3 id="balance-mix-title">Duty-type variety</h3>
+    <p>${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}. Duty-mix deviation: ${esc(mix.before_score.toFixed(2))} to ${esc(mix.after_score.toFixed(2))}; lower is better.</p>
+    <p>Targets reflect eligible opportunities and the selected fairness approach. They are guides, not guaranteed quotas. Existing coverage, individual duty totals and recorded burden profiles are preserved by this step. This table compares the duty-type step; earlier balancing changes are shown separately above.</p>
+    ${mix.limit_reached ? '<p class="extra-duty-notice">The duty-mix search reached its limit. Further safe improvements may exist.</p>' : ""}
+    ${mix.limitations.length ? `<ul>${mix.limitations.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : ""}
+    <details class="balance-members"><summary>Individual duty-type comparison (${esc(mix.people.length)} people, all call levels)</summary>
+      <label>Search person or duty type <input type="search" data-duty-mix-search placeholder="Name, CART, Caesar..."></label>
+      <p role="status" data-duty-mix-population>${esc(mix.people.length)} people shown.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Individual duty-type comparison"><table class="balance-table"><caption>Duty types before and ${done ? "now" : "after"}; opportunity targets may be fractional</caption>
+      <thead><tr><th scope="col">Person</th><th scope="col">Call level</th><th scope="col">Total</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th><th scope="col">Opportunity target</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </details></section>`;
+}
+
 function reportHtml(source: BalancePreview, month: string, done: boolean): string {
   const levels = [...source.levels].sort((a, b) => levelRank(a.call_level) - levelRank(b.call_level));
   const weekends = source.summary.weekend_refinement;
@@ -394,6 +417,7 @@ function reportHtml(source: BalancePreview, month: string, done: boolean): strin
       <tbody>${hours.levels.map(level => `<tr data-balance-comparison-level="${esc(level.call_level)}"><th scope="row">${esc(levelName(level))}</th><td data-label="Before">${esc(level.before_hour_gap)}</td><td data-label="${done ? "Now" : "After"}">${esc(finalJoint(level.call_level)?.minutes ? finalJoint(level.call_level)!.minutes.gap / 60 : nights?.levels.find(row => row.call_level === level.call_level)?.after_hour_gap ?? level.after_hour_gap)}</td></tr>`).join("")}</tbody></table></div>
       <p>Each exchange must pass the safety checks. The search is bounded; remaining differences need review.</p></section>` : ""}
     ${!weekends || !hours || !nights ? `<p data-balance-burden-coverage>Not recorded in this report: ${[!weekends ? "weekend-duty comparison" : "", !hours ? "working-hours comparison" : "", !nights ? "night and 24-hour-duty comparison" : ""].filter(Boolean).join(", ")}. Missing comparisons do not mean zero burden.</p>` : ""}
+    ${dutyMixHtml(source, done)}
     ${movesHtml(source.moves, source.members, levels, done)}
     ${membersHtml(source.members, levels, month, done, source.summary.allocation_mode)}`;
 }
@@ -509,6 +533,17 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
       <button type="button" data-close aria-label="Close balance duties" ${busy === "apply" || busy === "undo" ? "disabled" : ""}>Close</button></header>
       <div class="mw-content extra-duty-content balance-content" tabindex="0" role="region" aria-label="Balance report">${content()}</div>
       <footer class="mw-footer extra-duty-footer balance-footer">${footer()}</footer>`;
+    const mixSearch = dialog.querySelector<HTMLInputElement>("[data-duty-mix-search]");
+    mixSearch?.addEventListener("input", () => {
+      const query = mixSearch.value.trim().toLocaleLowerCase();
+      let shown = 0;
+      dialog.querySelectorAll<HTMLElement>("[data-duty-mix-person]").forEach(row => {
+        row.hidden = !!query && !(row.dataset.mixSearch ?? "").includes(query);
+        if (!row.hidden) shown++;
+      });
+      const population = dialog.querySelector<HTMLElement>("[data-duty-mix-population]");
+      if (population) population.textContent = `${shown} people shown. Search changes this table only.`;
+    }, {signal: lifetime.signal});
     const filter = dialog.querySelector<HTMLSelectElement>("[data-balance-comparison-filter]");
     if (filter) {
       if (![...filter.options].some(option => option.value === comparisonLevel)) comparisonLevel = "";
