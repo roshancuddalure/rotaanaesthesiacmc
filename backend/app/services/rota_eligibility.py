@@ -188,6 +188,8 @@ def call_level_mismatch_reason(required: Iterable[str], member_level: str) -> st
 
 def eligibility_issue_code(decision: Decision) -> str:
     """Validation/strict-block code for a refused ``Decision``."""
+    if decision.code == "sunday_not_allowed":
+        return "sunday_not_allowed"
     if decision.code == CODE_CALL_LEVEL:
         return "call_level_mismatch"
     if decision.code == CODE_CALL_LEVEL_UNRESOLVED:
@@ -283,6 +285,10 @@ def eligibility(
     is the set of active group keys the member belongs to on the slot date; when omitted it
     is read from the person's memberships.
     """
+    day = getattr(slot, "duty_date", None)
+    if (rule is not None and day is not None and day.weekday() == 6
+            and not getattr(rule, "allocate_on_sunday", True)):
+        return Decision(False, "Sunday allocation is disabled for this duty in Rota Rules", "sunday_not_allowed")
     if groups is None:
         groups = attached_groups(rule) or {}
     if check_call_level:

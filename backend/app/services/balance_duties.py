@@ -1724,6 +1724,15 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     started = time.monotonic()
     state = _load(db, month)
     execution.mark("load_context")
+    disabled_sunday_rows = [row for row in state.rows.values()
+        if row['slot'].duty_date.weekday() == 6
+        and (rule := state.rules.duty_rules_by_key.get(row['slot'].duty_type)) is not None
+        and not rule.allocate_on_sunday]
+    if disabled_sunday_rows:
+        raise BalanceError('duty_calendar_review_required',
+            'Saved Sunday duties conflict with Rota Rules. Review those Sunday template '
+            'requirements and rebuild the template under the current rules before balancing; changing the holder cannot fix a duty that does not run. '
+            'No duties were changed.', 409, {'assignments_to_review': len(disabled_sunday_rows)})
     if reviewed_plan is not None and (reviewed_plan.get('month') != month
             or reviewed_plan.get('context_hash') != context_hash(db)
             or reviewed_plan.get('rules_revision') != rules_revision(state.rules)):

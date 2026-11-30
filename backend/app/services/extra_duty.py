@@ -84,6 +84,7 @@ EXTRA_DUTY_SOURCE = "extra_duty_layer"
 
 # Contract 1.1 — never broken.
 STRICT_CODES = {
+    "sunday_not_allowed",
     "scope_member_excluded",
     "scope_unit_excluded",
     "inactive_member",
@@ -192,6 +193,7 @@ CROSS_UNIT_TIERS = {"fallback", "same_campus", "any_unit", "outside_scope"}
 
 # Why a slot stays open (fill-all contract section 4).
 CAUSE_LABELS = {
+    "duty_calendar": "Sunday allocation is disabled for this duty",
     "no_member_at_level": "No active member of this call level and group",
     "unit_rule": "The duty's unit rules exclude every unit with suitable members",
     "all_on_leave": "Every suitable member is on leave",
@@ -204,6 +206,7 @@ CAUSE_LABELS = {
 CAUSE_ORDER = list(CAUSE_LABELS)
 
 STRICT_ORDER = [
+    "sunday_not_allowed",
     "scope_member_excluded",
     "scope_unit_excluded",
     "inactive_member",
@@ -224,6 +227,7 @@ STRICT_ORDER = [
 ]
 
 STRICT_LABELS = {
+    "sunday_not_allowed": "Sunday allocation is disabled for this duty",
     "scope_member_excluded": "No dated posting to an included unit",
     "scope_unit_excluded": "Duty unit is outside the month's included scope",
     "inactive_member": "Member is not active",
@@ -245,6 +249,7 @@ STRICT_LABELS = {
 
 # Short words for the "cannot be filled" reason ("UNIT I: 3 on leave, 2 resting after 24h").
 REASON_WORDS = {
+    "sunday_not_allowed": "Sunday allocation disabled",
     "scope_member_excluded": "outside the dated monthly roster",
     "scope_unit_excluded": "unit outside scope",
     "inactive_member": "inactive",
@@ -1449,6 +1454,10 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         Looks at every active member in every unit they are posted to (or, unposted, at the
         slot's own unit), whatever the mode, so the fix names the real obstacle."""
         rule = rule_for_slot(slot, rules)
+        if (slot.duty_date.weekday() == 6 and rule is not None and not rule.allocate_on_sunday):
+            return ('duty_calendar',
+                    'Review this Sunday requirement and rebuild the template under the current rules, or enable Sunday allocation in Rota Rules if the duty actually runs',
+                    Counter())
         posted = ctx.person_units(slot.duty_date)
         eligible_any = usable_any = False
         counts: Counter = Counter()

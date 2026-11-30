@@ -271,6 +271,7 @@ def duty_eligibility(
         result[rule.key] = {
             "effective_call_levels": _sort_levels(levels),
             "eligible_now": count,
+            "scheduled_today": day.weekday() != 6 or rule.allocate_on_sunday,
             "eligible_by_level": dict(by_level),
         }
     return result
@@ -374,7 +375,7 @@ def rule_problems(
                                          f"{label}: group {group.name} has no members today.",
                                          "Add members to the group, or remove it here."))
         info = duties.get(rule.key)
-        if info is not None and info["eligible_now"] == 0 and effective:
+        if info is not None and info["eligible_now"] == 0 and effective and info.get("scheduled_today", True):
             levels = info["effective_call_levels"]
             problems.append(_problem(rule.key, "allowed_cluster_keys" if rule.allowed_cluster_keys else "allowed_call_levels",
                                      "nobody_eligible", "warning",
@@ -560,6 +561,8 @@ def eligibility_gaps(db: Session, month: str) -> list[dict[str, Any]]:
         found = False
         levels = effective_call_levels(rule, groups)
         for day in days:
+            if day.weekday() == 6 and not rule.allocate_on_sunday:
+                continue
             slot = _probe_slot(rule, day)
             for member in snapshots_by_day[day]:
                 decision = eligibility(member, slot, rule, groups, member.group_keys)

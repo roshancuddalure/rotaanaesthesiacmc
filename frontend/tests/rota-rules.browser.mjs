@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 
 const HINT = {
   active: "The duty exists in this department. Inactive duties are hidden from templates and never generated.",
-  mandatory: "Generated automatically every day when a month's template is built, and the generator must fill it first.",
+  mandatory: "Generated automatically on permitted days when a month's template is built, and the generator must fill it first.",
   adjustable: "Optional: not generated unless you tick it in the template's duty list for that month.",
   sameDay: "Whoever does this duty cannot take another duty that same day. 24-hour duties always do this.",
   nextDay: "Whoever does this duty is rested the next day and gets no duty then. 24-hour duties always do this.",
@@ -45,7 +45,7 @@ const unitOf = (token) => UNITS.find((u) => u.id === token) ?? UNITS.find((u) =>
 function duty(key, label, group, extra = {}) {
   return {
     key, label, group, campus: "Main campus", duration_hours: 8, start_time: "08:00", end_time: "16:00",
-    is_24hr: false, counts_in_main_24hr: false, is_mandatory: false, is_adjustable: false,
+    allocate_on_sunday: group !== "pac", is_24hr: false, counts_in_main_24hr: false, is_mandatory: false, is_adjustable: false,
     blocks_elective_same_day: false, blocks_elective_next_day: false, active: true,
     allowed_call_levels: [], allowed_cluster_keys: [], excluded_cluster_keys: [],
     allowed_designations: [], allowed_units: [], excluded_units: [], ...extra,
@@ -107,7 +107,7 @@ function checkOf(body, notSingle = false) {
   return { problems, duties };
 }
 
-async function openPage({ width, scheme, duties = initialDuties(), unitsInRules = true, canEditLimits = false, notSingle = false }) {
+async function openPage({ width, scheme, duties = initialDuties(), unitsInRules = true, canEditLimits = false, notSingle = false, sunday = false }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
   const page = await context.newPage();
   const errors = [];
@@ -124,7 +124,12 @@ async function openPage({ width, scheme, duties = initialDuties(), unitsInRules 
     const path = new URL(req.url()).pathname;
     const method = req.method();
     if (path.endsWith("/rota-rules/phase-one") && method === "GET") return route.fulfill({ json: doc(server.revision, server.duties) });
-    if (path.endsWith("/rota-rules/phase-one/check")) { server.checks += 1; return route.fulfill({ json: checkOf(req.postDataJSON(), notSingle) }); }
+    if (path.endsWith("/rota-rules/phase-one/check")) {
+      server.checks += 1;
+      const checked = checkOf(req.postDataJSON(), notSingle);
+      if (sunday && checked.duties.PAC_DUTY) Object.assign(checked.duties.PAC_DUTY, {eligible_now: 0, scheduled_today: false});
+      return route.fulfill({json: checked});
+    }
     if (path.endsWith("/rota-rules/phase-one") && method === "PUT") {
       const body = req.postDataJSON();
       server.puts.push(body);
@@ -240,6 +245,10 @@ try {
   step("live preview and unsaved bar");
 
   // Switches are keyboard operable.
+  const sunday = pacRow.locator('[data-flag="allocate_on_sunday"]');
+  assert.equal(await sunday.getAttribute("aria-checked"), "false", "PAC Sunday default is off");
+  await sunday.click();
+  assert.equal(await sunday.getAttribute("aria-checked"), "true", "Sunday allocation can be enabled independently");
   const mandatory = pacRow.locator('[data-flag="is_mandatory"]');
   await mandatory.focus();
   await page.keyboard.press("Space");
@@ -288,6 +297,7 @@ try {
   const put = server.puts.at(-1);
   assert.equal(put.base_revision, "rev-2");
   const savedPac = put.duty_rules.find((d) => d.key === "PAC_DUTY");
+  assert.equal(savedPac.allocate_on_sunday, true, "Sunday choice survives review, stale merge and save");
   assert.deepEqual([...savedPac.allowed_cluster_keys].sort(), ["pac_senior", "pac_sr"]);
   assert.equal(put.duty_rules.find((d) => d.key === "RC_2ND_CALL").label, "RC 2nd call (renamed)", "the other admin's change is kept");
   assert.equal("groups" in put || "revision" in put || "rule_version" in put, false, "server-only fields are not sent");
@@ -457,6 +467,15 @@ try {
   assert.deepEqual(old.errors, []);
   step("units from GET /units on older servers; 390px dark");
   await old.context.close();
+  const sundayView = await openPage({width: 390, scheme: "light", sunday: true});
+  await sundayView.page.getByText("No Sunday allocation", {exact: true}).waitFor();
+  await row(sundayView.page, "PAC_DUTY").locator(".rr-duty__toggle").click();
+  assert.match(await row(sundayView.page, "PAC_DUTY").innerText(), /Not scheduled today: Sunday allocation is disabled/);
+  assert.equal(await row(sundayView.page, "PAC_DUTY").locator(".rr-count.is-zero").count(), 0);
+  await axeClean(sundayView.page, "Sunday calendar message");
+  assert.deepEqual(sundayView.errors, []);
+  step("Sunday-disabled duties are not misreported as nobody eligible");
+  await sundayView.context.close();
   console.log(`${passed} rota rules checks passed`);
 } finally {
   await browser.close();

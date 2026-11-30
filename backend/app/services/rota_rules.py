@@ -102,6 +102,7 @@ class DutyRule(BaseModel):
     counts_in_main_24hr: bool = False
     is_mandatory: bool = True
     is_adjustable: bool = False
+    allocate_on_sunday: bool = True
     blocks_elective_same_day: bool = True
     blocks_elective_next_day: bool = False
     active: bool = True
@@ -114,6 +115,18 @@ class DutyRule(BaseModel):
     # Eligibility groups snapshot attached by ``get_phase_one_rules`` (not serialised); lets
     # ``rota_eligibility.effective_call_levels(rule)`` add each active group's call level.
     _groups: dict | None = PrivateAttr(default=None)
+
+    @model_validator(mode="before")
+    @classmethod
+    def sunday_default(cls, value):
+        # Legacy JSON has no Sunday flag. PAC runs Monday-Saturday by owner policy;
+        # an explicitly saved True remains an intentional administrator choice.
+        if isinstance(value, dict) and "allocate_on_sunday" not in value:
+            key = str(value.get("key", "")).upper()
+            pac = (str(value.get("group", "")).lower() == "pac"
+                   or key == "PAC" or key.endswith("_PAC") or "_PAC_" in key)
+            return {**value, "allocate_on_sunday": not pac}
+        return value
 
     @field_validator("key", "label", "group", "start_time", "end_time")
     @classmethod

@@ -60,6 +60,11 @@ def write_rules(session: Session, changes: dict[str, dict]) -> None:
     """Persist duty-rule field changes straight into the rule setting (bypasses API checks)."""
     rule_version, rules = get_phase_one_rules(session)
     by_key = rules.duty_rules_by_key
+    # These contract fixtures intentionally use a Sunday to test call levels and
+    # dated groups. Opt into Sunday duties explicitly; calendar defaults and
+    # Sunday exclusions are tested independently in test_sunday_duty_rules.py.
+    for rule in rules.duty_rules:
+        rule.allocate_on_sunday = True
     for key, fields in changes.items():
         for name, value in fields.items():
             setattr(by_key[key], name, value)

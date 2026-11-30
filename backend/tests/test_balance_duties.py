@@ -1195,8 +1195,16 @@ def test_end_to_end_autofill_balance_extra_duty_balance_again(db, user, modes):
         assert check_month(db, MONTH)['ok']
         report['balance_1_summary'] = dict(moves=0, swaps=0, cross_unit=0, extra_moves=0)
     else:
-        result_1 = bd.apply(db, MONTH, first["token"], first["plan_hash"], user)
-        report["balance_1_summary"] = {k: result_1["summary"][k] for k in ("moves", "swaps", "cross_unit", "extra_moves")}
+        if first["moves"]:
+            result_1 = bd.apply(db, MONTH, first["token"], first["plan_hash"], user)
+            report["balance_1_summary"] = {k: result_1["summary"][k] for k in ("moves", "swaps", "cross_unit", "extra_moves")}
+        else:
+            # A bounded residual-burden review may return a valid zero-move
+            # preview. It is informational and cannot be applied.
+            assert all(row['ok'] for row in spread().values())
+            assert check_month(db, MONTH)['ok']
+            assert first['summary']['moves'] == first['summary']['swaps'] == 0
+            report['balance_1_summary'] = dict(moves=0, swaps=0, cross_unit=0, extra_moves=0)
     timings["balance_1_preview"] = perf_counter() - started
     assert check_month(db, MONTH)["ok"]
     assert all(row["ok"] for row in spread().values())

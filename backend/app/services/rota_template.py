@@ -146,6 +146,7 @@ def selected_duty_rules(rules: RotaPhaseOneRules, options: TemplateGenerationOpt
 def duty_rules_for_day(duties: list[DutyRule], day: date, first_day: date) -> list[DutyRule]:
     """Rotate duty-family processing order by day so late families (e.g. CHAD/RUHSA) are not
     always allocated after earlier families have used up small units."""
+    duties = [rule for rule in duties if day.weekday() != 6 or rule.allocate_on_sunday]
     group_order: list[str] = []
     for rule in duties:
         if rule.group not in group_order:
@@ -1433,7 +1434,7 @@ def generate_empty_template(
             return [slot for slot in layout if slot.unit_id is not None and not any(
                 (a.status or "").lower() in ACTIVE_ASSIGNMENT_STATUSES for a in slot.assignments)]
 
-        prospective = [trial_slot(units[0], day, rule) for day in days for rule in duties]
+        prospective = [trial_slot(units[0], day, rule) for day in days for rule in duty_rules_for_day(duties, day, days[0])]
         ot_capacity = TemplateOtCapacity(db, month, prospective)
 
         def ot_assessment(unit, day, rule):
@@ -1888,6 +1889,7 @@ def template_month(db: Session, month: str, run_id: UUID | None = None) -> dict[
                 "group": rule.group,
                 "is_mandatory": rule.is_mandatory,
                 "is_adjustable": rule.is_adjustable,
+                "allocate_on_sunday": rule.allocate_on_sunday,
                 "active": rule.active,
             }
             for rule in rules.duty_rules

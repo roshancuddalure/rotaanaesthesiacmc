@@ -1076,6 +1076,7 @@ export interface DutyRule {
   start_time: string;
   end_time: string;
   is_24hr: boolean;
+  allocate_on_sunday: boolean;
   counts_in_main_24hr: boolean;
   is_mandatory: boolean;
   is_adjustable: boolean;
@@ -2680,7 +2681,7 @@ export interface RotaRuleProblem {
   fix: string;
 }
 
-export interface RotaRuleDutyCheck { effective_call_levels: string[]; eligible_now: number; eligible_by_level: Record<string, number>; }
+export interface RotaRuleDutyCheck { scheduled_today?: boolean; effective_call_levels: string[]; eligible_now: number; eligible_by_level: Record<string, number>; }
 
 export interface RotaRulesCheck { problems: RotaRuleProblem[]; duties: Record<string, RotaRuleDutyCheck>; }
 
