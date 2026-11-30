@@ -1,3 +1,4 @@
+import { planningExecutionHtml, type PlanningExecution } from "./planning-execution";
 import { callLevelDisplayLabel } from "./ui";
 /**
  * Extra-duty layer (docs/extra_duty_contract.md, sections 4 and 8).
@@ -72,7 +73,7 @@ export interface Decision {
 }
 export type Mode = "standard" | "all_units";
 export type Tier = "home" | "fallback" | "same_campus" | "any_unit" | "outside_scope" | "unposted";
-export interface Summary { filled: number; fallback: number; ledger_records: number; unfilled: number; slots_considered: number;
+export interface Summary { compute_execution?: PlanningExecution; filled: number; fallback: number; ledger_records: number; unfilled: number; slots_considered: number;
   fairness?: {call_level: string; minimum: number; maximum: number; gap: number; adjusted_gap?: number}[];
   balance_needed?: boolean; fairness_review?: string;
   mode?: Mode; allocation_mode?: "availability" | "equal_counts"; over_limit_people?: number; cross_unit?: number; unposted_used?: number }
@@ -415,6 +416,7 @@ export async function openExtraDuty(month: string, onApplied: () => void, mode: 
   }
 
   function chips(summary: Partial<Summary>, done = false, overLimit?: number) {
+    const execution = planningExecutionHtml(summary.compute_execution);
     const policy = summary.allocation_mode === 'availability' || summary.allocation_mode === 'equal_counts'
       ? `<p class="extra-duty-notice" data-allocation-mode>Fairness approach: <strong>${summary.allocation_mode === 'availability' ? 'Availability-based fairness' : 'Equal duty counts'}</strong>. Extra-duty justice history keeps its existing priority; safety rules remain mandatory.</p>` : '';
     const fairness = summary.fairness ? `<section data-extra-fairness aria-label="Final call-level count review"><h3>Final duty counts by call level</h3>
@@ -425,14 +427,14 @@ export async function openExtraDuty(month: string, onApplied: () => void, mode: 
       </section>` : '';
     if (all) {
       const over = summary.over_limit_people ?? overLimit ?? 0;
-      return `${policy}${fairness}<ul class="extra-duty-chips fill-all-chips" aria-label="Summary">
+      return `${execution}${policy}${fairness}<ul class="extra-duty-chips fill-all-chips" aria-label="Summary">
       ${chip(summary.filled ?? 0, done ? "filled" : "to fill", "info")}
       ${chip(summary.cross_unit ?? 0, "from other units", "neutral")}
       ${chip(summary.unposted_used ?? 0, "members without a posting", (summary.unposted_used ?? 0) ? "warning" : "neutral")}
       ${chip(over, "over individual limit", over ? "warning" : "neutral")}
       ${chip(summary.unfilled ?? 0, "cannot be filled", (summary.unfilled ?? 0) ? "danger" : "neutral")}</ul>`;
     }
-    return `${policy}${fairness}<ul class="extra-duty-chips" aria-label="Summary">
+    return `${execution}${policy}${fairness}<ul class="extra-duty-chips" aria-label="Summary">
       ${chip(summary.filled ?? 0, done ? "filled" : "to fill", "info")}
       ${chip(summary.fallback ?? 0, "with a fallback unit", "neutral")}
       ${chip(summary.ledger_records ?? 0, "ledger records", "warning")}

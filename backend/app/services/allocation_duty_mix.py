@@ -7,6 +7,40 @@ Targets describe eligible opportunities, not an instruction to override eligibil
 from collections import Counter, defaultdict
 
 
+def _fit_opportunity_targets(matrix, demand, loads, *, iterations=100):
+    """Fit advisory targets without repeatedly scanning unrelated matrix cells.
+
+    Lists retain matrix insertion order, so every floating-point sum has exactly
+    the same operands and order as the original whole-matrix scans. Updates keep
+    the original sorted person/type order as well; this is a performance change,
+    not a change to targets, rounding or the clinical allocation search.
+    """
+    ordered_types, ordered_people = sorted(demand), sorted(loads, key=str)
+    by_type, by_person = defaultdict(list), defaultdict(list)
+    for key in matrix:
+        person, kind = key
+        by_type[kind].append(key)
+        by_person[person].append(key)
+    type_updates = {kind: [(person, kind) for person in ordered_people
+                           if (person, kind) in matrix] for kind in ordered_types}
+    person_updates = {person: [(person, kind) for kind in ordered_types
+                              if (person, kind) in matrix] for person in ordered_people}
+    for _ in range(iterations):
+        for kind in ordered_types:
+            total = demand[kind]
+            amount = sum(matrix[key] for key in by_type[kind])
+            if amount:
+                for key in type_updates[kind]:
+                    matrix[key] *= total / amount
+        for person in ordered_people:
+            total = loads[person]
+            amount = sum(matrix[key] for key in by_person[person])
+            if amount:
+                for key in person_updates[person]:
+                    matrix[key] *= total / amount
+    return matrix
+
+
 def refine_duty_mix(state, *, planner=None, max_trials=512, max_inspections=60000,
                     record_moves=True):
     from app.services import balance_duties as bd
@@ -25,12 +59,20 @@ def refine_duty_mix(state, *, planner=None, max_trials=512, max_inspections=6000
     people = sorted({p for group in state.members_by_level.values() for p in group}, key=state.person_key)
     types = sorted({r['slot'].duty_type for r in state.rows.values()})
 
-    def profile(row):
+    def calculate_profile(row):
         s = row['slot']
         return (int((s.ends_at-s.starts_at).total_seconds()), bool(s.is_24hr),
                 s.duty_date.weekday() >= 5, s.duty_date.isoformat() in holidays,
                 bool(s.is_24hr or s.starts_at.hour >= 18 or s.ends_at.date() > s.starts_at.date()),
                 bool(row.get('extra')))
+
+    # Transfers change holder and unit, never these duty attributes or ledger
+    # classification. Keep this cache local to one refinement, with row objects
+    # alive in state.rows throughout; no mutable clinical feasibility is cached.
+    profile_by_row = {id(row): calculate_profile(row) for row in state.rows.values()}
+
+    def profile(row):
+        return profile_by_row[id(row)]
 
     def counts():
         return Counter((r['person'], r['slot'].duty_type) for r in state.rows.values())
@@ -68,25 +110,9 @@ def refine_duty_mix(state, *, planner=None, max_trials=512, max_inspections=6000
                     opportunities[p, kind] += 1
         matrix = {key: float(opportunities[key]) for key in
                   sorted(opportunities, key=lambda key: (str(key[0]), key[1]))}
-        ordered_types, ordered_people = sorted(demand), sorted(loads, key=str)
         # Current assignment is a feasibility witness for these marginals. The
         # finite fit is an advisory soft target, never a feasibility certificate.
-        for _ in range(100):
-            for kind in ordered_types:
-                total = demand[kind]
-                amount = sum(v for (p, k), v in matrix.items() if k == kind)
-                if amount:
-                    for p in ordered_people:
-                        if (p, kind) in matrix:
-                            matrix[p, kind] *= total / amount
-            for p in ordered_people:
-                total = loads[p]
-                amount = sum(v for (person, k), v in matrix.items() if person == p)
-                if amount:
-                    for kind in ordered_types:
-                        if (p, kind) in matrix:
-                            matrix[p, kind] *= total / amount
-        targets.update(matrix)
+        targets.update(_fit_opportunity_targets(matrix, demand, loads))
 
     def score(counter):
         return sum((counter[p, kind]-targets[p, kind])**2 for p in people for kind in types)

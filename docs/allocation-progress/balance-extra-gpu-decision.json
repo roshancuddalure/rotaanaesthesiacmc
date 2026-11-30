@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-30T17:35:28.060640+00:00",
+  "decision": "Retain server CPU for balancing and extra-duty filling; do not enable slower/unproven GPU offload.",
+  "basis": {
+    "physical_adapters": 2,
+    "hardware_cases": 68,
+    "real_extra_candidate_placements": [
+      121,
+      148
+    ],
+    "gpu_ranking_slower_factor": [
+      215,
+      500
+    ],
+    "includes_exact_result_parity": true,
+    "limitations": [
+      "Ranking microbenchmarks do not establish whole-workflow acceleration.",
+      "Existing GPU kernels do not implement exact balancing gain arithmetic.",
+      "Production November has no open extra duties; extra filling tested on isolated actual planner fixtures."
+    ]
+  },
+  "implemented": [
+    "Exact target fitting indexed by person and duty type.",
+    "Immutable duty profiles cached per refinement; clinical checks remain authoritative.",
+    "Actual server engine and stage timings shown in Balance/extra previews.",
+    "Compute Settings explicitly identifies supported/unsupported GPU workload scope.",
+    "Safe server execution retained independently of browser GPU preference."
+  ],
+  "verification": {
+    "clinical_and_exact_mix_tests": 78,
+    "extra_and_observability_tests": 71,
+    "preview_lifecycle_tests": 12,
+    "frontend_unit_tests": 188,
+    "browser_cases": 6,
+    "production_full_plan_parity": "Identical hash/context/moves/members/duty_mix_summary; zero operational writes.",
+    "backup": "52-table restored and rehashed full DB backup verified before deployment."
+  },
+  "remaining": "Production deployment and live execution verification pending."
+}

@@ -100,6 +100,7 @@ export async function renderComputeSettings(host: HTMLElement) {
       ${gpuSummary(p)}
       ${!caps.enabled ? '<p role="status">Reviewed compute is disabled by the deployment administrator.</p>' : ""}
       ${!caps.browser_gpu ? '<p role="status">Browser GPU is disabled by the deployment administrator.</p>' : ""}
+      <p data-compute-workload-scope><strong>Workload scope:</strong> GPU preferences cover supported generation scoring stages. Balance duties and extra-duty filling currently use the server CPU; their previews report actual planning timings. A GPU preference alone does not enable an unsupported stage.</p>
       <h3>Device preferences</h3>
       <label><input type="checkbox" data-compute-enable ${p.enabled ? "checked" : ""}
         ${!caps.enabled || !caps.browser_gpu || busy ? "disabled" : ""}> Allow GPU computation on this browser</label>

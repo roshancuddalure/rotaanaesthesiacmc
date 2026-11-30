@@ -25,7 +25,7 @@ EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='balance-preview
 ADMISSION = BoundedSemaphore(2)
 LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
-PREVIEW_VERSION = 2  # Duty-type mix targets and net-cycle review boundary.
+PREVIEW_VERSION = 3  # Exact CPU optimizations and measured execution diagnostics.
 ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review current duty-mix balancing.'
 
 

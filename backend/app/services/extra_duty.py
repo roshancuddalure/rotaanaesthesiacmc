@@ -1105,6 +1105,8 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
     )
     from app.services.rota_rules_admin import rules_revision
 
+    from app.services.planning_execution import PlanningExecution
+    execution = PlanningExecution("extra_duty")
     mode = _check_mode(mode)
     all_units = mode == MODE_ALL_UNITS
     period, scope = _draft_period(db, month)
@@ -1631,6 +1633,7 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
                 ranked[index] = (*row[:5], over_limit(slot, row[3], row[0]), row[6])
         return ranked
 
+    execution.mark("load_context_and_prepare_candidates")
     decisions: list[dict[str, Any]] = []
     remaining = sorted(open_slots, key=_slot_order)
     order_of = {slot.id: _slot_order(slot) for slot in remaining}
@@ -1835,6 +1838,7 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         groups.values(), key=lambda g: (-g["count"], CAUSE_ORDER.index(g["cause"]), g["fix"])
     )
 
+    execution.mark("candidate_selection_and_clinical_checks")
     # Who has no posting this month (the board can fix postings instead).
     posted_this_month = {p.person_id for p in candidates.postings if p.unit_id is not None}
     by_level: Counter = Counter()
@@ -1878,6 +1882,8 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
     summary['balance_needed'] = any(not row['policy_within_two'] for row in final_fairness)
     summary['fairness_review'] = ('Review Balance duties before finalising: the selected fairness policy still exceeds a gap of two.'
                                 if summary['balance_needed'] else 'Selected-policy duty gaps are within two.')
+    execution.mark("final_fairness_review")
+    summary["compute_execution"] = execution.report()
     result = {
         "month": month,
         "mode": mode,

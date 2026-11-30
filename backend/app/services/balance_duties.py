@@ -1719,8 +1719,11 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     from app.services.rota_compute import context_hash
     from app.services.rota_rules_admin import rules_revision
 
+    from app.services.planning_execution import PlanningExecution
+    execution = PlanningExecution("balance")
     started = time.monotonic()
     state = _load(db, month)
+    execution.mark("load_context")
     if reviewed_plan is not None and (reviewed_plan.get('month') != month
             or reviewed_plan.get('context_hash') != context_hash(db)
             or reviewed_plan.get('rules_revision') != rules_revision(state.rules)):
@@ -1737,23 +1740,30 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     individual_limit_repair = planner.repair_individual_limit_conflicts()
     if not any(row["movable"] for row in state.rows.values()):
         raise BalanceError("nothing_to_balance", "There are no automatically assigned duties to move.")
+    execution.mark("existing_assignment_repairs")
     planner.run()
+    execution.mark("total_duty_balance")
     weekend_refinement = None
     if fairness_mode(state.rules) == 'equal_counts':
         from app.services.allocation_weekend import refine_weekends
         weekend_refinement = refine_weekends(state, planner=planner)
+    execution.mark("weekend_balance")
     from app.services.allocation_hours import refine_hours
     hours_refinement = refine_hours(state, planner=planner)
+    execution.mark("hours_balance")
     from app.services.allocation_nights import refine_nights
     night_refinement = refine_nights(state, planner=planner)
+    execution.mark("night_balance")
     from app.services.allocation_joint_nights import refine_joint_nights, replay_joint_nights
     try:
         joint_night_refinement = (replay_joint_nights(state, planner=planner, reviewed_plan=reviewed_plan)
                                  if reviewed_plan is not None else refine_joint_nights(state, planner=planner))
     except (KeyError, ValueError) as exc:
         raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
+    execution.mark("joint_night_balance")
     from app.services.allocation_duty_mix import refine_duty_mix
     duty_mix_refinement = refine_duty_mix(state, planner=planner)
+    execution.mark("duty_type_balance")
     residual_nights = Counter()
     for row in state.rows.values():
         slot = row['slot']
@@ -1776,6 +1786,7 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     summary = {
         "mode": BALANCE_MODE,
         "allocation_mode": fairness_mode(state.rules),
+        "compute_execution": execution.report(),
         "membership_repair": membership_repair,
         "clinical_repair": clinical_repair,
         "individual_limit_repair": individual_limit_repair,

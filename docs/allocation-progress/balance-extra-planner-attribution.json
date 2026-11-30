@@ -1,0 +1,693 @@
+{
+  "purpose": "Measured attribution and exact plan parity; no GPU speedup claim.",
+  "limitations": [
+    "cProfile changes timing substantially; cumulative timings overlap.",
+    "Production old-then-new timing pair is affected by warm caches, network and concurrent load; it is not a calibrated end-to-end speedup.",
+    "Production November extra-duty planners refused nothing_to_fill; actual open-slot ranking frames come from the disposable monthly fixture."
+  ],
+  "production_balance_profile": {
+    "workload": "balance",
+    "wall_seconds": 181.48874289999367,
+    "profile_cpu_seconds": 180.7161326000001,
+    "summary": {
+      "moves": 1,
+      "swaps": 78,
+      "work": 4751,
+      "work_budget": 33600
+    },
+    "by_self": [
+      {
+        "function": "~:0:<built-in method select.select>",
+        "calls": 960,
+        "self_seconds": 21.7423718,
+        "cumulative_seconds": 21.7423718
+      },
+      {
+        "function": "attributes.py:555:__get__",
+        "calls": 4933524,
+        "self_seconds": 15.779914300000002,
+        "cumulative_seconds": 16.100241500000003
+      },
+      {
+        "function": "uuid.py:268:__hash__",
+        "calls": 8037924,
+        "self_seconds": 13.1040427,
+        "cumulative_seconds": 18.857687900000002
+      },
+      {
+        "function": "uuid.py:240:__eq__",
+        "calls": 4614819,
+        "self_seconds": 11.4121731,
+        "cumulative_seconds": 14.628571200000001
+      },
+      {
+        "function": "~:0:<built-in method io.open_code>",
+        "calls": 392,
+        "self_seconds": 8.837214000000001,
+        "cumulative_seconds": 8.837214000000001
+      },
+      {
+        "function": "balance_duties.py:564:<listcomp>",
+        "calls": 3068,
+        "self_seconds": 7.678558400000001,
+        "cumulative_seconds": 16.194360800000002
+      },
+      {
+        "function": "allocation_duty_mix.py:62:profile",
+        "calls": 317624,
+        "self_seconds": 7.438436500000001,
+        "cumulative_seconds": 16.7520078
+      },
+      {
+        "function": "~:0:<built-in method builtins.hash>",
+        "calls": 8040500,
+        "self_seconds": 5.756603200000001,
+        "cumulative_seconds": 5.7568533
+      },
+      {
+        "function": "allocation_duty_mix.py:110:<genexpr>",
+        "calls": 642770,
+        "self_seconds": 5.544308900000001,
+        "cumulative_seconds": 9.6804962
+      },
+      {
+        "function": "allocation_duty_mix.py:119:<genexpr>",
+        "calls": 275215,
+        "self_seconds": 3.7699371000000004,
+        "cumulative_seconds": 6.6896960000000005
+      },
+      {
+        "function": "~:0:<method 'read' of '_io.BufferedReader' objects>",
+        "calls": 392,
+        "self_seconds": 3.6344797000000004,
+        "cumulative_seconds": 3.6344797000000004
+      },
+      {
+        "function": "~:0:<built-in method builtins.isinstance>",
+        "calls": 4756706,
+        "self_seconds": 3.3810033,
+        "cumulative_seconds": 3.4032807000000003
+      },
+      {
+        "function": "~:0:<method 'get' of 'dict' objects>",
+        "calls": 1397597,
+        "self_seconds": 3.0793182000000003,
+        "cumulative_seconds": 5.9974262000000005
+      },
+      {
+        "function": "allocation_duty_mix.py:112:gain",
+        "calls": 55043,
+        "self_seconds": 2.7699427,
+        "cumulative_seconds": 12.272178100000001
+      },
+      {
+        "function": "~:0:<built-in method _imp.create_dynamic>",
+        "calls": 57,
+        "self_seconds": 2.7375821,
+        "cumulative_seconds": 3.0337914
+      },
+      {
+        "function": "allocation_duty_mix.py:10:_fit_opportunity_targets",
+        "calls": 12,
+        "self_seconds": 2.3503233000000003,
+        "cumulative_seconds": 6.9544345000000005
+      },
+      {
+        "function": "leave_semantics.py:124:leaves_for_slot",
+        "calls": 28536,
+        "self_seconds": 2.2026761,
+        "cumulative_seconds": 8.0155633
+      },
+      {
+        "function": "allocation_duty_mix.py:44:refine_duty_mix",
+        "calls": 1,
+        "self_seconds": 2.1878087,
+        "cumulative_seconds": 97.57774420000001
+      },
+      {
+        "function": "extra_duty.py:441:eligibility_block",
+        "calls": 33553,
+        "self_seconds": 2.0073323000000003,
+        "cumulative_seconds": 12.4835431
+      },
+      {
+        "function": "~:0:<built-in method nt.stat>",
+        "calls": 1642,
+        "self_seconds": 1.9735508000000002,
+        "cumulative_seconds": 1.9735508000000002
+      },
+      {
+        "function": "allocation_duty_mix.py:133:<lambda>",
+        "calls": 67065,
+        "self_seconds": 1.860999,
+        "cumulative_seconds": 4.436457600000001
+      },
+      {
+        "function": "~:0:<built-in method _ctypes.LoadLibrary>",
+        "calls": 10,
+        "self_seconds": 1.7777179,
+        "cumulative_seconds": 1.7777179
+      },
+      {
+        "function": "uuid.py:280:__str__",
+        "calls": 177957,
+        "self_seconds": 1.6309129,
+        "cumulative_seconds": 1.6309129
+      },
+      {
+        "function": "balance_duties.py:734:structural_block",
+        "calls": 36074,
+        "self_seconds": 1.6158050000000002,
+        "cumulative_seconds": 22.4882853
+      },
+      {
+        "function": "~:0:<built-in method builtins.sum>",
+        "calls": 108870,
+        "self_seconds": 1.5524957000000001,
+        "cumulative_seconds": 19.2791321
+      },
+      {
+        "function": "~:0:<method 'isoformat' of 'datetime.date' objects>",
+        "calls": 317993,
+        "self_seconds": 1.5383791,
+        "cumulative_seconds": 1.5383791
+      },
+      {
+        "function": "balance_duties.py:1153:structural_ok",
+        "calls": 110634,
+        "self_seconds": 1.4104885,
+        "cumulative_seconds": 25.569302200000003
+      },
+      {
+        "function": "rota_eligibility.py:270:eligibility",
+        "calls": 55787,
+        "self_seconds": 1.2432492000000002,
+        "cumulative_seconds": 9.9959083
+      },
+      {
+        "function": "~:0:<built-in method _collections._count_elements>",
+        "calls": 288,
+        "self_seconds": 1.1496343,
+        "cumulative_seconds": 7.913866700000001
+      },
+      {
+        "function": "__init__.py:601:__missing__",
+        "calls": 1666606,
+        "self_seconds": 1.0110464000000001,
+        "cumulative_seconds": 1.0110464000000001
+      },
+      {
+        "function": "rota_eligibility.py:202:member_call_level",
+        "calls": 55922,
+        "self_seconds": 0.9976135,
+        "cumulative_seconds": 2.4794823000000004
+      },
+      {
+        "function": "leave_semantics.py:103:duty_leave_dates",
+        "calls": 28536,
+        "self_seconds": 0.9671404,
+        "cumulative_seconds": 2.2722389
+      },
+      {
+        "function": "balance_duties.py:601:candidate_units",
+        "calls": 32803,
+        "self_seconds": 0.9260755,
+        "cumulative_seconds": 4.9354548000000005
+      },
+      {
+        "function": "rota_call_levels.py:11:normalize_call_level",
+        "calls": 119536,
+        "self_seconds": 0.8407555000000001,
+        "cumulative_seconds": 1.1892610000000001
+      },
+      {
+        "function": "~:0:<method 'total_seconds' of 'datetime.timedelta' objects>",
+        "calls": 383213,
+        "self_seconds": 0.8327649,
+        "cumulative_seconds": 0.8327649
+      },
+      {
+        "function": "balance_duties.py:856:_slot_status",
+        "calls": 7014,
+        "self_seconds": 0.8059846,
+        "cumulative_seconds": 13.628342600000002
+      },
+      {
+        "function": "~:0:<built-in method builtins.getattr>",
+        "calls": 331240,
+        "self_seconds": 0.7330594,
+        "cumulative_seconds": 1.6780137000000002
+      },
+      {
+        "function": "allocation_hours.py:56:<listcomp>",
+        "calls": 15677,
+        "self_seconds": 0.6495659,
+        "cumulative_seconds": 1.3809486000000002
+      },
+      {
+        "function": "allocation_hours.py:13:hours",
+        "calls": 43,
+        "self_seconds": 0.6043871000000001,
+        "cumulative_seconds": 1.3278408000000002
+      },
+      {
+        "function": "allocation_duty_mix.py:70:<genexpr>",
+        "calls": 143811,
+        "self_seconds": 0.6017348,
+        "cumulative_seconds": 1.1898165
+      },
+      {
+        "function": "~:0:<built-in method builtins.any>",
+        "calls": 197913,
+        "self_seconds": 0.5962722,
+        "cumulative_seconds": 1.7607418000000001
+      },
+      {
+        "function": "rota_safety.py:343:person_blockers",
+        "calls": 39335,
+        "self_seconds": 0.5767624,
+        "cumulative_seconds": 1.7929342000000001
+      },
+      {
+        "function": "~:0:<built-in method builtins.__build_class__>",
+        "calls": 651,
+        "self_seconds": 0.5335724000000001,
+        "cumulative_seconds": 1.0677639
+      },
+      {
+        "function": "__init__.py:782:<genexpr>",
+        "calls": 79829,
+        "self_seconds": 0.5092607,
+        "cumulative_seconds": 0.9098378
+      },
+      {
+        "function": "__init__.py:587:__init__",
+        "calls": 55568,
+        "self_seconds": 0.5079937,
+        "cumulative_seconds": 8.5049203
+      }
+    ],
+    "by_cumulative": [
+      {
+        "function": "profile_balance_extra_readonly.py:48:<lambda>",
+        "calls": 1,
+        "self_seconds": 1.88e-05,
+        "cumulative_seconds": 181.2493135
+      },
+      {
+        "function": "balance_duties.py:1711:plan_balance",
+        "calls": 1,
+        "self_seconds": 0.0177489,
+        "cumulative_seconds": 181.2492947
+      },
+      {
+        "function": "balance_duties.py:1716:_plan",
+        "calls": 1,
+        "self_seconds": 0.0204719,
+        "cumulative_seconds": 181.22718840000002
+      },
+      {
+        "function": "allocation_duty_mix.py:44:refine_duty_mix",
+        "calls": 1,
+        "self_seconds": 2.1878087,
+        "cumulative_seconds": 97.57774420000001
+      },
+      {
+        "function": "allocation_duty_mix.py:145:attempt",
+        "calls": 55043,
+        "self_seconds": 0.4008798,
+        "cumulative_seconds": 39.754075
+      },
+      {
+        "function": "allocation_hours.py:5:refine_hours",
+        "calls": 1,
+        "self_seconds": 0.3583411,
+        "cumulative_seconds": 26.667149600000002
+      },
+      {
+        "function": "balance_duties.py:1153:structural_ok",
+        "calls": 110634,
+        "self_seconds": 1.4104885,
+        "cumulative_seconds": 25.569302200000003
+      },
+      {
+        "function": "allocation_duty_mix.py:97:<setcomp>",
+        "calls": 789,
+        "self_seconds": 0.35446360000000005,
+        "cumulative_seconds": 24.499671300000003
+      },
+      {
+        "function": "session.py:2136:_execute_internal",
+        "calls": 62,
+        "self_seconds": 0.0063302,
+        "cumulative_seconds": 24.082084000000002
+      },
+      {
+        "function": "base.py:1375:execute",
+        "calls": 62,
+        "self_seconds": 0.0010382,
+        "cumulative_seconds": 24.011280300000003
+      },
+      {
+        "function": "elements.py:518:_execute_on_connection",
+        "calls": 62,
+        "self_seconds": 0.0007301,
+        "cumulative_seconds": 24.010242100000003
+      },
+      {
+        "function": "base.py:1591:_execute_clauseelement",
+        "calls": 62,
+        "self_seconds": 0.0049407,
+        "cumulative_seconds": 24.009512
+      },
+      {
+        "function": "<frozen importlib._bootstrap>:1165:_find_and_load",
+        "calls": 465,
+        "self_seconds": 0.0272774,
+        "cumulative_seconds": 23.5283716
+      },
+      {
+        "function": "<frozen importlib._bootstrap>:1120:_find_and_load_unlocked",
+        "calls": 465,
+        "self_seconds": 0.19554680000000002,
+        "cumulative_seconds": 23.525592800000002
+      },
+      {
+        "function": "<frozen importlib._bootstrap>:666:_load_unlocked",
+        "calls": 451,
+        "self_seconds": 0.0142979,
+        "cumulative_seconds": 23.502366900000002
+      },
+      {
+        "function": "<frozen importlib._bootstrap_external>:934:exec_module",
+        "calls": 391,
+        "self_seconds": 0.008457600000000001,
+        "cumulative_seconds": 23.437504800000003
+      },
+      {
+        "function": "balance_duties.py:734:structural_block",
+        "calls": 36074,
+        "self_seconds": 1.6158050000000002,
+        "cumulative_seconds": 22.4882853
+      },
+      {
+        "function": "base.py:1791:_execute_context",
+        "calls": 62,
+        "self_seconds": 0.0034274,
+        "cumulative_seconds": 22.3827307
+      },
+      {
+        "function": "base.py:1850:_exec_single_context",
+        "calls": 62,
+        "self_seconds": 0.0047244,
+        "cumulative_seconds": 22.2532296
+      },
+      {
+        "function": "default.py:951:do_execute",
+        "calls": 62,
+        "self_seconds": 0.0006546000000000001,
+        "cumulative_seconds": 22.185154400000002
+      },
+      {
+        "function": "cursor.py:100:execute",
+        "calls": 62,
+        "self_seconds": 0.0019327,
+        "cumulative_seconds": 22.1844998
+      },
+      {
+        "function": "connection.py:476:wait",
+        "calls": 62,
+        "self_seconds": 0.0011372,
+        "cumulative_seconds": 22.1823932
+      },
+      {
+        "function": "waiting.py:251:wait_select",
+        "calls": 62,
+        "self_seconds": 0.029131,
+        "cumulative_seconds": 22.181256
+      },
+      {
+        "function": "<frozen importlib._bootstrap>:233:_call_with_frames_removed",
+        "calls": 1080,
+        "self_seconds": 0.0051625,
+        "cumulative_seconds": 22.1222612
+      },
+      {
+        "function": "~:0:<built-in method builtins.exec>",
+        "calls": 459,
+        "self_seconds": 0.0675567,
+        "cumulative_seconds": 22.0297324
+      },
+      {
+        "function": "allocation_joint_nights.py:1:<module>",
+        "calls": 1,
+        "self_seconds": 0.00046980000000000004,
+        "cumulative_seconds": 21.8124828
+      },
+      {
+        "function": "~:0:<built-in method select.select>",
+        "calls": 960,
+        "self_seconds": 21.7423718,
+        "cumulative_seconds": 21.7423718
+      },
+      {
+        "function": "~:0:<built-in method builtins.__import__>",
+        "calls": 468,
+        "self_seconds": 0.0064286000000000005,
+        "cumulative_seconds": 21.554152400000003
+      },
+      {
+        "function": "<frozen importlib._bootstrap>:1207:_handle_fromlist",
+        "calls": 2525,
+        "self_seconds": 0.0249516,
+        "cumulative_seconds": 19.6932616
+      },
+      {
+        "function": "cp_model.py:1:<module>",
+        "calls": 1,
+        "self_seconds": 0.0003401,
+        "cumulative_seconds": 19.5559151
+      },
+      {
+        "function": "~:0:<built-in method builtins.sum>",
+        "calls": 108870,
+        "self_seconds": 1.5524957000000001,
+        "cumulative_seconds": 19.2791321
+      },
+      {
+        "function": "uuid.py:268:__hash__",
+        "calls": 8037924,
+        "self_seconds": 13.1040427,
+        "cumulative_seconds": 18.857687900000002
+      },
+      {
+        "function": "balance_duties.py:563:movable_rows",
+        "calls": 3068,
+        "self_seconds": 0.118831,
+        "cumulative_seconds": 18.0186235
+      },
+      {
+        "function": "session.py:2291:execute",
+        "calls": 46,
+        "self_seconds": 0.0006084,
+        "cumulative_seconds": 17.192003
+      },
+      {
+        "function": "allocation_hours.py:34:<dictcomp>",
+        "calls": 21,
+        "self_seconds": 0.0696572,
+        "cumulative_seconds": 16.9924082
+      },
+      {
+        "function": "balance_duties.py:1704:_load",
+        "calls": 1,
+        "self_seconds": 0.0008602000000000001,
+        "cumulative_seconds": 16.878942600000002
+      },
+      {
+        "function": "allocation_duty_mix.py:62:profile",
+        "calls": 317624,
+        "self_seconds": 7.438436500000001,
+        "cumulative_seconds": 16.7520078
+      },
+      {
+        "function": "balance_duties.py:564:<listcomp>",
+        "calls": 3068,
+        "self_seconds": 7.678558400000001,
+        "cumulative_seconds": 16.194360800000002
+      },
+      {
+        "function": "attributes.py:555:__get__",
+        "calls": 4933524,
+        "self_seconds": 15.779914300000002,
+        "cumulative_seconds": 16.100241500000003
+      },
+      {
+        "function": "balance_duties.py:1338:transfer",
+        "calls": 475,
+        "self_seconds": 0.060264000000000005,
+        "cumulative_seconds": 15.4934843
+      },
+      {
+        "function": "context.py:296:orm_execute_statement",
+        "calls": 38,
+        "self_seconds": 0.0008783,
+        "cumulative_seconds": 14.7849427
+      },
+      {
+        "function": "uuid.py:240:__eq__",
+        "calls": 4614819,
+        "self_seconds": 11.4121731,
+        "cumulative_seconds": 14.628571200000001
+      },
+      {
+        "function": "__init__.py:1:<module>",
+        "calls": 1,
+        "self_seconds": 0.00045230000000000004,
+        "cumulative_seconds": 14.554606000000001
+      },
+      {
+        "function": "<frozen importlib._bootstrap_external>:1007:get_code",
+        "calls": 391,
+        "self_seconds": 0.0533039,
+        "cumulative_seconds": 13.981111400000001
+      },
+      {
+        "function": "balance_duties.py:944:hard_blocked_ids",
+        "calls": 220,
+        "self_seconds": 0.16545210000000002,
+        "cumulative_seconds": 13.8461154
+      }
+    ],
+    "ranking_functions": [
+      {
+        "function": "allocation_duty_mix.py:112:gain",
+        "calls": 55043,
+        "self_seconds": 2.7699427,
+        "cumulative_seconds": 12.272178100000001
+      }
+    ]
+  },
+  "disposable_extra_profile": {
+    "people": 150,
+    "open_slots": 310,
+    "total_profiled_seconds": 23.625224300000045,
+    "sorting": {
+      "function": "~:0:<method 'sort' of 'list' objects>",
+      "calls": 622,
+      "self_seconds": 0.22508530000000002,
+      "cumulative_seconds": 0.2651729
+    },
+    "rank_candidates": {
+      "function": "D:\\Coding\\Duty Rota software\\backend\\app\\services\\extra_duty.py:1576:rank_candidates",
+      "calls": 310,
+      "self_seconds": 0.4034744,
+      "cumulative_seconds": 6.590416800000001
+    },
+    "instrumented_latency_gate": "Failed because cProfile caused 24.22 seconds against a 10 second gate; attribution is not latency validation.",
+    "unprofiled_existing_test": "Passed full_month_plans_quickly, including preview under 10 seconds, Apply and independent verification."
+  },
+  "production_extra": {
+    "at": "2026-11-30T17:31:04.493411+00:00",
+    "month": "2026-11",
+    "operational_writes": 0,
+    "identifiers_exported": false,
+    "purpose": "Attribution only. Profiling affects latency; cumulative times overlap.",
+    "profiles": [
+      {
+        "workload": "extra_standard",
+        "wall_seconds": 4.892308099981165,
+        "status": "planner_refused",
+        "code": "nothing_to_fill"
+      },
+      {
+        "workload": "extra_all_units",
+        "wall_seconds": 3.5858225999982096,
+        "status": "planner_refused",
+        "code": "nothing_to_fill"
+      }
+    ],
+    "database_enforced_readonly": true,
+    "orm_dirty_count": 0,
+    "orm_new_count": 0,
+    "rollback_complete": true,
+    "status": "ok"
+  },
+  "indexed_only_full_plan_parity": {
+    "month": "2026-11",
+    "operational_writes": 0,
+    "identifiers_exported": false,
+    "source": "same_repeatable_read_snapshot",
+    "runs": [
+      {
+        "name": "preserved",
+        "duty_mix_wall_seconds": 31.386011800001143,
+        "total_wall_seconds": 77.9612842000206,
+        "plan_hash": "cb39757f59126353d1bfd7db8f3680fcad29a0cabad8e15845bc39ead0ee3479",
+        "move_rows": 185,
+        "before_score": 247.4727,
+        "after_score": 89.8165
+      },
+      {
+        "name": "optimized",
+        "duty_mix_wall_seconds": 23.01407529998687,
+        "total_wall_seconds": 46.51282599999104,
+        "plan_hash": "cb39757f59126353d1bfd7db8f3680fcad29a0cabad8e15845bc39ead0ee3479",
+        "move_rows": 185,
+        "before_score": 247.4727,
+        "after_score": 89.8165
+      }
+    ],
+    "database_enforced_readonly": true,
+    "parity": {
+      "plan_hash": true,
+      "context_hash": true,
+      "moves": true,
+      "members": true,
+      "duty_mix_summary": true
+    },
+    "orm_dirty_count": 0,
+    "orm_new_count": 0,
+    "rollback_complete": true,
+    "status": "ok"
+  },
+  "final_indexed_and_cached_full_plan_parity": {
+    "month": "2026-11",
+    "operational_writes": 0,
+    "identifiers_exported": false,
+    "source": "same_repeatable_read_snapshot",
+    "runs": [
+      {
+        "name": "preserved",
+        "duty_mix_wall_seconds": 24.37513110000873,
+        "total_wall_seconds": 58.63566770000034,
+        "plan_hash": "cb39757f59126353d1bfd7db8f3680fcad29a0cabad8e15845bc39ead0ee3479",
+        "move_rows": 185,
+        "before_score": 247.4727,
+        "after_score": 89.8165
+      },
+      {
+        "name": "optimized",
+        "duty_mix_wall_seconds": 15.045091999985743,
+        "total_wall_seconds": 40.54208750001271,
+        "plan_hash": "cb39757f59126353d1bfd7db8f3680fcad29a0cabad8e15845bc39ead0ee3479",
+        "move_rows": 185,
+        "before_score": 247.4727,
+        "after_score": 89.8165
+      }
+    ],
+    "database_enforced_readonly": true,
+    "parity": {
+      "plan_hash": true,
+      "context_hash": true,
+      "moves": true,
+      "members": true,
+      "duty_mix_summary": true
+    },
+    "orm_dirty_count": 0,
+    "orm_new_count": 0,
+    "rollback_complete": true,
+    "status": "ok",
+    "optimized_source_sha256": "5ede082525f335322ae5e554ed638cac83c0d0edf76fa193ee41aae2ad63e664"
+  }
+}

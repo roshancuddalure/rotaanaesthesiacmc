@@ -1,3 +1,4 @@
+import { planningExecutionHtml } from "./planning-execution";
 /**
  * Balance duties (docs/call_level_pool_and_balance_contract.md §2 and §3).
  *
@@ -378,7 +379,7 @@ function reportHtml(source: BalancePreview, month: string, done: boolean): strin
   const nights = source.summary.night_refinement;
   const joint = source.summary.joint_night_refinement;
   const finalJoint = (callLevel: string) => joint?.levels.find(row => row.call_level === callLevel && row.accepted)?.after;
-  return `${chipsHtml(source, done)}
+  return `${planningExecutionHtml(source.summary.compute_execution)}${chipsHtml(source, done)}
     ${source.summary.membership_repair?.repaired ? `<p class="extra-duty-notice" data-membership-repair><strong>${esc(source.summary.membership_repair.repaired)} ineligible assignment(s) ${done ? "reassigned" : "will be reassigned"}.</strong> Recipients require dated postings to included units. Undo cannot restore an ineligible holder; correct the underlying posting only if it is factually valid.</p>` : ""}
     ${source.summary.clinical_repair?.repaired ? `<p class="extra-duty-notice" data-clinical-repair><strong>${esc(source.summary.clinical_repair.repaired)} duty safety conflict(s) ${done ? "repaired" : "will be repaired"}.</strong> Reassignments retain call level, dated postings, rest and staffing checks. Undo cannot restore a duty that still overlaps active leave or breaks rest requirements.</p>` : ""}
     ${source.summary.individual_limit_repair?.repaired ? `<p class="extra-duty-notice" data-individual-limit-repair><strong>Individual duty limits ${done ? "repaired" : "will be repaired"} for ${esc(source.summary.individual_limit_repair.affected_members)} member(s).</strong> ${esc(source.summary.individual_limit_repair.reassigned)} duty change(s) ${done ? "made" : "proposed"}. Saved limits and recorded exceptions stay in force. Undo cannot restore an unapproved limit breach.</p>` : ""}
