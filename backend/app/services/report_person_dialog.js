@@ -36,6 +36,7 @@ function open(button){
  render();dialog.showModal();find('[data-search]').focus();
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-report-person]');if(button)open(button)});
+dialog.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dialog.close()}},true);
 find('[data-close]').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>opener?.focus());
 find('[data-search]').addEventListener('input',()=>{page=0;render()});for(const s of ['[data-kind]','[data-size]'])find(s).addEventListener('change',()=>{page=0;render()});
 find('[data-prev]').addEventListener('click',()=>{page--;render()});find('[data-next]').addEventListener('click',()=>{page++;render()});

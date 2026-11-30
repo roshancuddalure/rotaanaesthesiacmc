@@ -22,7 +22,7 @@ try{for(const[name,engine]of Object.entries({chromium,firefox,webkit}).filter(([
   step=name+' no-match';await page.locator('dialog[open] [data-search]').fill('no-such-duty-xyz');assert((await page.locator('dialog[open] tbody').textContent()).includes('No matching duties'));
   step=name+' clear-search';await page.locator('dialog[open] [data-search]').fill('');await dialog.locator('[data-size]').selectOption('10');await dialog.locator('[data-next]').click();assert((await dialog.locator('[data-page]').textContent()).includes('Page 2'));
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-  await page.keyboard.press('Escape');assert.equal(await page.locator('dialog').evaluate(e=>e.open),false);assert.equal(await button.evaluate(e=>document.activeElement===e),true);
+  await dialog.locator('[data-search]').fill('active search text');await page.keyboard.press('Escape');assert.equal(await page.locator('dialog').evaluate(e=>e.open),false);assert.equal(await button.evaluate(e=>document.activeElement===e),true);
   await button.focus();await page.keyboard.press('Enter');assert.equal(await dialog.isVisible(),true);await dialog.getByRole('button',{name:'Close individual duty statistics'}).click();
   const evil=expected.people.find(p=>p.name.includes('<script>'));
   await page.locator(`[data-report-person="${evil.person_id}"]`).first().click();assert.equal(await dialog.locator('h2').textContent(),evil.name);assert.equal(await dialog.locator('script').count(),0);await page.keyboard.press('Escape');

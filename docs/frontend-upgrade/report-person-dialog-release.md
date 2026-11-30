@@ -9,3 +9,5 @@ Close, Escape and focus restoration are supported. Search resets the page withou
 Validation evidence is recorded in report-person-dialog-browser.json and backend test logs. Early Firefox accessibility-role locator timeouts are preserved in Debug; direct dialog checks passed and the test now targets the actual open dialog. Full production database backup and isolated exact-content restore are required before deployment; see report-person-dialog-backup.json. No duty assignments, rules or publication state are changed.
 
 Validation:42backend/report/parity tests pass;2embedded-JSON safety tests pass;6offline browser cases pass across Chromium/Firefox/WebKit at390/1440. Backup exact-content restore verified and archive rehashed. Production checks follow deployment.
+
+Live validation found that native search consumed the first Escape to clear text. The dialog now captures Escape and closes immediately even with an active search; a regression case covers all three engines. The initial live check failure was this close behavior, not table overflow. Production endpoint/data-guard checks passed.
