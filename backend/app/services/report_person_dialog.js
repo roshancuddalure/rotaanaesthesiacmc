@@ -17,7 +17,7 @@ function render(){
   const tr=document.createElement('tr');for(const value of[r.date,r.duty_label,r.unit,r.starts_at,r.ends_at,r.hours,r.weekend?'Yes':'No',r.category,r.status]){const td=document.createElement('td');td.textContent=value===null||value===undefined?'Unavailable':String(value).replace('T',' ');tr.append(td)}body.append(tr);
  }
  if(!matches.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='No matching duties.';tr.append(td);body.append(tr)}
- text('[data-page]',`${matches.length? page*size+1:0}?${Math.min((page+1)*size,matches.length)} of ${matches.length} duties ? Page ${page+1} of ${pages}`);
+ text('[data-page]',`${matches.length? page*size+1:0}-${Math.min((page+1)*size,matches.length)} of ${matches.length} duties | Page ${page+1} of ${pages}`);
  find('[data-prev]').disabled=page===0;find('[data-next]').disabled=page>=pages-1;
 }
 function open(button){
@@ -28,11 +28,11 @@ function open(button){
  const metrics=[['Total duties',p.total],['Weekend duties',p.weekend],['24-hour duties',p.hours24],['Regular duties',p.regular],['Known hours',p.hours],['Holiday duties',p.holidays],['Ordinary duties',p.ordinary],['Extra duties',p.extra],['Available days',p.available_days??'Unavailable'],['Unknown timings',p.unknown_hours_duties??0]];
  const container=find('[data-metrics]');container.replaceChildren();for(const[label,value]of metrics){const box=document.createElement('div'),title=document.createElement('span'),number=document.createElement('strong');title.textContent=label;number.textContent=value;box.append(title,number);container.append(box)}
  const peers=data.people.filter(other=>other.call_level===p.call_level),rank=1+peers.filter(other=>other.total>p.total).length,ties=peers.filter(other=>other.total===p.total).length;
- text('[data-ranking]',`Duty-count rank ${rank} of ${peers.length} in ${p.call_level}${ties>1?` (shared by ${ties} people)`:''}. Call-level range ${Math.min(...peers.map(x=>x.total))}?${Math.max(...peers.map(x=>x.total))}; mean ${(peers.reduce((n,x)=>n+x.total,0)/peers.length).toFixed(1)} duties.`);
+ text('[data-ranking]',`Duty-count rank ${rank} of ${peers.length} in ${p.call_level}${ties>1?` (shared by ${ties} people)`:''}. Call-level range ${Math.min(...peers.map(x=>x.total))}-${Math.max(...peers.map(x=>x.total))}; mean ${(peers.reduce((n,x)=>n+x.total,0)/peers.length).toFixed(1)} duties.`);
  const otherRanks=[['weekend','Weekend'],['hours24','24-hour duty'],['hours','Known-hours']].map(([key,label])=>`${label} rank ${1+peers.filter(other=>other[key]>p[key]).length} of ${peers.length}`).join('; ');find('[data-ranking]').append(document.createTextNode(' '+otherRanks+'.'));
  const typeText=data.by_duty_type.filter(t=>p.duty_type_counts[t.key]).map(t=>`${t.label}: ${p.duty_type_counts[t.key]}`).join('; ');
  const agrees=rows.length===p.total&&rows.filter(r=>r.weekend).length===p.weekend&&rows.filter(r=>r.is_24hr).length===p.hours24&&Math.abs(rows.reduce((n,r)=>n+(r.hours??0),0)-p.hours)<0.11;
- text('[data-tally]',`${agrees?'Totals reconciled with this person?s saved assignments.':'Totals need review: assignment register and summary differ.'} Duty breakdown: ${typeText||'No assigned duties'}. Weekend and holiday counts may overlap. This downloaded report is a snapshot.`);
+ text('[data-tally]',`${agrees?'Totals reconciled with saved assignments for this person.':'Totals need review: assignment register and summary differ.'} Duty breakdown: ${typeText||'No assigned duties'}. Weekend and holiday counts may overlap. This downloaded report is a snapshot.`);
  render();dialog.showModal();find('[data-search]').focus();
 }
 document.addEventListener('click',event=>{const button=event.target.closest('[data-report-person]');if(button)open(button)});
