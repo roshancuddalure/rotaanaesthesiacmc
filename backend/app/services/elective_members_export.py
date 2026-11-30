@@ -1,7 +1,8 @@
 """Daily elective availability export from canonical interval and locked-scope inputs."""
 
 from collections import defaultdict
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
+from math import ceil
 from io import BytesIO
 
 import xlsxwriter
@@ -29,14 +30,32 @@ def _write_daily_sheet(book, day, starts, ends, units, rows, ambiguous_count, wa
     sheet = book.add_worksheet(day.isoformat())
     sheet.hide_gridlines(2)
     sheet.set_tab_color("#F59E0B" if day.weekday() >= 5 else "#7C3AED")
-    sheet.set_column("A:B", 4)
-    sheet.set_column("C:D", 23)
-    sheet.set_column("E:F", 17)
-    sheet.set_default_row(24)
+    sheet.set_zoom(95)
+    sheet.set_column("A:B", 3.5)
+    sheet.set_column("C:D", 24)
+    sheet.set_column("E:F", 16)
+    sheet.set_default_row(26)
     sheet.merge_range("A1:F1", "ELECTIVE MEMBERS | DAILY AVAILABILITY", formats["eyebrow"])
     sheet.merge_range("A2:F2", day.strftime("%A, %d %B %Y"), formats["title"])
-    sheet.set_row(1, 36)
+    sheet.set_row(0, 25)
+    sheet.set_row(1, 40)
+    sheet.set_row(2, 25)
+    sheet.set_row(3, 28)
+    sheet.set_row(4, 32)
+    sheet.set_row(5, 10)
     sheet.merge_range("A3:F3", f"{starts}–{ends} hospital-local time | Locked included units", formats["subtitle"])
+    first, last = month_bounds(day.strftime("%Y-%m"))
+    for left, right, target, label in [
+        (0, 1, day - timedelta(days=1) if day > first else None, "Back"),
+        (2, 3, "Availability data", "View filterable data"),
+        (4, 5, day + timedelta(days=1) if day < last else None, "Next day"),
+    ]:
+        sheet.merge_range(3, left, 3, right, "", formats["navigation"])
+        if target is not None:
+            tab = target.isoformat() if hasattr(target, "isoformat") else target
+            sheet.write_url(3, left, f"internal:'{tab}'!A1", formats["navigation"], label)
+        else:
+            sheet.write(3, left, "First day" if left == 0 else "Last day", formats["navigation_muted"])
     members = [r for r in rows if r[2] != "No confirmed available members"]
     pending = sum(r[4].startswith("Pending") for r in members)
     sheet.merge_range("A5:D5", f"{len(members)} available members  ·  {len(units)} included units", formats["summary"])
@@ -45,10 +64,11 @@ def _write_daily_sheet(book, day, starts, ends, units, rows, ambiguous_count, wa
     for unit in units:
         found = [r for r in members if r[1] == unit.code and r[0] == unit.name]
         sheet.merge_range(row, 0, row, 5, f"{unit.name} ({unit.code})  |  {len(found)} available", formats["unit"])
-        sheet.set_row(row, 31)
+        sheet.set_row(row, max(34, ceil(len(f"{unit.name} ({unit.code})  |  {len(found)} available") / 75) * 19))
         row += 1
         if not found:
             sheet.merge_range(row, 0, row, 5, "No confirmed available members", formats["empty"])
+            sheet.set_row(row + 1, 10)
             row += 2
             continue
         grouped = defaultdict(list)
@@ -65,13 +85,15 @@ def _write_daily_sheet(book, day, starts, ends, units, rows, ambiguous_count, wa
             row += 1
             for index, record in enumerate(group, 1):
                 body = formats["stripe"] if index % 2 == 0 else formats["body"]
-                sheet.merge_range(row, 0, row, 1, index, body)
+                sheet.merge_range(row, 0, row, 1, index, formats["number_stripe"] if index % 2 == 0 else formats["number"])
                 # Names occupy column C, without repeating their unit or call level.
                 sheet.merge_range(row, 2, row, 3, record[2], body)
                 risk = record[4].startswith("Pending")
                 sheet.merge_range(row, 4, row, 5, "Overlaps — confirm" if risk else "No overlap", formats["risk"] if risk else body)
-                sheet.set_row(row, 32 if len(record[2]) > 45 else 25)
+                # Merged cells don't auto-fit in Excel; allow wrapped long names.
+                sheet.set_row(row, max(30, ceil(len(record[2]) / 44) * 17 + 10))
                 row += 1
+        sheet.set_row(row, 10)
         row += 1
     notes = [f"Availability window: {starts}-{ends}, hospital-local time. Full-window availability required.",
              "Excludes approved leave, overlapping duties and configured post-duty rest. Pending leave is a risk, not approval.",
@@ -82,12 +104,14 @@ def _write_daily_sheet(book, day, starts, ends, units, rows, ambiguous_count, wa
     sheet.merge_range(row, 0, row, 5, "READ BEFORE ASSIGNING", formats["call"])
     for offset, text in enumerate(notes, 1):
         sheet.merge_range(row + offset, 0, row + offset, 5, text, formats["note"])
-        sheet.set_row(row + offset, 34)
-    sheet.freeze_panes(6, 2)
+        sheet.set_row(row + offset, max(22, ceil(len(text) / 110) * 12 + 5))
+    # Daily sheets read continuously, without frozen columns or rows.
+    sheet.set_selection("A1")
     sheet.set_paper(9)
     sheet.set_portrait()
     sheet.fit_to_pages(1, 0)
-    sheet.set_margins(.3, .3, .4, .4)
+    sheet.set_margins(.35, .35, .45, .45)
+    sheet.center_horizontally()
     sheet.repeat_rows(0, 2)
     sheet.print_area(0, 0, row + len(notes), 5)
     sheet.set_header(f"&C{day.isoformat()} | Elective availability {starts}-{ends}")
@@ -95,19 +119,23 @@ def _write_daily_sheet(book, day, starts, ends, units, rows, ambiguous_count, wa
 
 
 def _formats(book):
-    base = {"font_name": "Calibri", "font_size": 11, "valign": "vcenter", "text_wrap": True}
+    base = {"font_name": "Aptos", "font_size": 11, "valign": "vcenter", "text_wrap": True}
     definitions = {
         "eyebrow": {"bold": True, "font_size": 10, "font_color": "#7C3AED", "bg_color": "#F5F3FF"},
-        "title": {"bold": True, "font_size": 21, "font_color": "#0F172A"},
+        "title": {"bold": True, "font_size": 22, "font_color": "#252044", "bg_color": "#FAF9FE"},
         "subtitle": {"font_color": "#475569"},
         "summary": {"bold": True, "font_color": "#115E59", "bg_color": "#CCFBF1"},
-        "unit": {"bold": True, "font_size": 13, "font_color": "#FFFFFF", "bg_color": "#6D28D9"},
-        "call": {"bold": True, "font_color": "#075985", "bg_color": "#E0F2FE"},
+        "unit": {"bold": True, "font_size": 13, "font_color": "#FFFFFF", "bg_color": "#51408B", "indent": 1},
+        "call": {"bold": True, "font_color": "#115E59", "bg_color": "#E8F6F3", "indent": 1},
         "column": {"bold": True, "font_color": "#475569", "bg_color": "#F1F5F9", "bottom": 1, "bottom_color": "#CBD5E1"},
         "body": {"font_color": "#0F172A", "bottom": 1, "bottom_color": "#E2E8F0"},
         "stripe": {"font_color": "#0F172A", "bg_color": "#F8FAFC", "bottom": 1, "bottom_color": "#E2E8F0"},
         "risk": {"bold": True, "font_color": "#92400E", "bg_color": "#FEF3C7"},
         "empty": {"italic": True, "font_color": "#64748B", "bg_color": "#F8FAFC"},
+        "navigation": {"bold": True, "font_size": 10, "font_color": "#6551A0", "align": "center", "bg_color": "#F5F3FC"},
+        "navigation_muted": {"font_size": 10, "font_color": "#64748B", "align": "center", "bg_color": "#F8FAFC"},
+        "number": {"align": "center", "font_color": "#64748B", "bottom": 1, "bottom_color": "#E2E8F0"},
+        "number_stripe": {"align": "center", "font_color": "#64748B", "bg_color": "#F8FAFC", "bottom": 1, "bottom_color": "#E2E8F0"},
         "note": {"font_size": 10, "font_color": "#475569", "valign": "top"},
     }
     return {key: book.add_format({**base, **value}) for key, value in definitions.items()}
@@ -188,6 +216,13 @@ def elective_members_export(db, month, starts="08:00", ends="17:00"):
                            sum(w.get('day') == day.isoformat() or 'day' not in w for w in availability['warnings']), formats)
         detail_rows.extend([[day.isoformat(), *row] for row in rows if row[2] != "No confirmed available members"])
     write_rows(book, "Availability data", ["Date", "Unit", "Unit Code", "Available Member", "Dated Call Level", "Pending leave risk"], detail_rows)
-    book.worksheets()[-1].set_tab_color("#0D9488")
+    detail = book.worksheets()[-1]
+    detail.set_tab_color("#0D9488")
+    detail.set_zoom(90)
+    detail.set_row(0, 38)
+    for col, width in enumerate((14, 34, 15, 38, 19, 36)):
+        detail.set_column(col, col, width)
+    detail.set_header("&CElective availability | Filterable source details")
+    detail.set_footer("&LAvailability only | Regenerate after saved inputs change&RPage &P of &N")
     book.close()
     return f"elective-list-members-{month}.xlsx", output.getvalue()

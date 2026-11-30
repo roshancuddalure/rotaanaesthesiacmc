@@ -224,7 +224,23 @@ def test_daily_hierarchy_natural_call_order_names_only_and_filterable_details(co
     assert len(details(book, "2026-05-02")) == 3
     assert "No confirmed available members" in str(values)
     assert sheet.sheet_view.showGridLines is False
-    assert sheet.freeze_panes == "C7"
+    assert sheet.freeze_panes is None
+    assert sheet.sheet_view.pane is None
+    assert sheet.sheet_view.zoomScale == 95
+    assert sheet["C4"].hyperlink.location == "'Availability data'!A1"
+    assert sheet["A4"].hyperlink.location == "'2026-05-01'!A1"
+    assert sheet["E4"].hyperlink.location == "'2026-05-03'!A1"
+    assert book["2026-05-01"]["A4"].hyperlink is None
+    assert book["2026-05-31"]["E4"].hyperlink is None
+    for tab in book.worksheets[:-1]:
+        assert tab.freeze_panes is None
+        assert tab.sheet_view.pane is None
+        for row in tab:
+            for cell in row:
+                if cell.hyperlink:
+                    target = cell.hyperlink.location.split("!")[0].strip("'")
+                    assert target in book.sheetnames
+    assert book["Availability data"].freeze_panes == "A2"
     assert sheet.page_setup.orientation == "portrait"
     assert sheet.sheet_properties.pageSetUpPr.fitToPage is True
     # Excel's default width is one page; xlsxwriter omits that default attribute.

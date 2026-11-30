@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-11-30T14:12:03.273716+00:00",
+  "scope": "Elective member workbook presentation upgrade; canonical availability selection and API contract unchanged.",
+  "features": [
+    "Daily sheets have no frozen rows or columns; detail sheet retains header-only freeze.",
+    "Aptos typography, violet unit headings, teal call sections, amber pending-leave risk and restrained zebra rows.",
+    "Month-bounded internal date navigation and filterable data shortcut.",
+    "Explicit wrapping height for long member/unit labels; compact A4 layout retains full safety notes."
+  ],
+  "local_tests": {
+    "passed": 8,
+    "failed": 0,
+    "duration_seconds": 93.45,
+    "log": "Debug/elective-premium-final-gates.log",
+    "coverage": "Leave/duty/24h-rest, inactive/out-of-scope, partial/pending leave, duplicate/ambiguous postings, transfers, month lengths, API authentication, formula safety, hierarchy and all daily no-freeze/navigation checks."
+  },
+  "excel_verification": {
+    "application": "Microsoft Excel COM",
+    "synthetic_data_only": true,
+    "daily_frozen_panes": false,
+    "daily_split_columns": 0,
+    "sample_pdf_pages": 1,
+    "visual_inspection": "Pass: header/group/member/risk/notes readable; all six safety notes present."
+  },
+  "source_sha256": {
+    "backend/app/services/elective_members_export.py": "67a9f3b61ac1cb3e88616230fc4c2554fe418c0281b1474e29d313df4334f9c8",
+    "backend/tests/test_elective_members_export.py": "d4f0fcdc9e900acd94a045c4ff280c318e9de52967a360b0ee680a22e0e68ae3"
+  },
+  "production_release": "pending",
+  "canonical_input_AST_unchanged": true,
+  "sample_artifacts": {
+    "workbook": "Debug/elective-premium-synthetic.xlsx",
+    "excel_pdf": "Debug/elective-premium-final.pdf",
+    "inspected_image": "Debug/elective-premium-final.png",
+    "data": "Explicitly fictional demonstration names; no production data"
+  },
+  "regression_note": "Initial run used an already-loaded prior freeze expectation while source was edited; preserved failed log. Final frozen-source8tests passed.",
+  "predeployment_backup": {
+    "status": "backup_verified",
+    "tables": 52,
+    "application_rows": 9138,
+    "all_table_hashes_match": true,
+    "all_row_counts_match": true,
+    "archive_bytes": 4178358,
+    "archive_sha256": "382963c3d20b622c1e996a5f8d9777b552b4d1242d8785a6fd2c6189aa822d75",
+    "private_archive_not_committed": true,
+    "production_data_changed": false
+  }
+}
