@@ -1,61 +1,14 @@
-Duty Rota frontend and elective export upgrade - 29 November 2026
+Duty Rota frontend programme - FINAL RELEASE REPORT
+2026-11-30T13:49:04.165124+00:00
 
-Scope delivered in source:
-Bright responsive desktop/mobile visual system; preserved semantic status colors;
-comfortable/compact table spacing; explicit proposed-versus-saved fairness;
-context breadcrumbs and keyboard-labelled table regions; native mobile filter
-panels for unit postings/mappings/review; preserved month context on analysis
-failure; single responsive paginator and readable narrow pager controls.
-Elective Excel: each date tab groups unit -> call group -> individual names,
-with counts, pending-leave risk and print layout. Filterable data is retained in
-an additional detail sheet. Canonical eligibility inputs/rules remain unchanged.
+All100 approved frontend deliverables verified within the recorded browser/emulation scope. Current code release79231649bb52ff9907b8be96edadf77fbea95080 deployedSUCCESS (5496fe2a-8935-4061-aca6-a9d5cf39c4ca).
 
-Verification:
-Final frontend build passed.169 frontend unit tests passed; dedicated pagination
-browser regression passed;8 export tests passed; actual synthetic workbook
-rendered in Microsoft Excel and inspected. Component64checks/editor36checks,
-error-recovery12checks and mobile integration6cases/10interactions passed.
-Baseline144 screen/width/theme combinations passed; final32 affected-screen
-rechecks passed. These are144baseline+32rechecks, not176distinct application
-screens. Final source/build checksums and actual screenshots are retained.
+Delivered: responsive light/dark visual system; workflow navigation and month context; keyboard/dialog/draft safeguards; semantic status and canonical duty-family labels; native mobile filters/cards; profile/posting/audit/import clarity; fair-comparison chart geometry and population filters; exact chart tables/print; sticky member controls; elective Excel date/unit/call/name hierarchy.
 
-Three-engine verification/performance is recorded separately; current findings
-and exact limitations remain in its receipt. Screenshots do not certify every
-interactive state or physical mobile browser. Copied-database overview test
-failed to load; its failed evidence is preserved separately from synthetic API
-passes. Earlier test-locator, hidden-pager and screenshot-readiness failures were
-preserved; fixes and subsequent passes are distinguished.
+Final candidate: buildPASS,188unit testsPASS;144fourviewport page cases plus32unchanged-finalsource affected-view casesPASS; native100/200/400percent zoom24cases and2actualsticky/4card probesPASS; responsive3engine36cases306checksPASS; sticky3engine24cases180checksPASS; feedback6cases102checksPASS; charts3engine12casesPASS. Workflow/import/reference/draft/retry and Review/scope gates retained in linked receipts. Cases overlap by purpose; these are not counts of distinct screens.
 
-The100-item scope remains intact in action-tracker.json. This release does not
-claim every item is fully implemented/verified. Remaining gaps include original
-preimplementation mockup timing, exhaustive interaction/design review, physical
-mobile/native zoom checks and measured rendering optimization. Saved November
-allocations are not changed by this presentation release.
+Production:9endpoint/exportchecksPASS;4NovemberReview/Template/Leave/authorizedLimits phone/desktop light/darkcasesPASS;zerooperationalwrites;exactprotectedoperationalhashesunchanged. Fresh predeployment full backup independently restored52tables8647applicationrows, allcounts/contenthashesmatch; archives remain private in datedmonthfolder.
 
-Operations:
-Fresh production full backup before deployment was independently restored and
-matched52tables/8639applicationrows. Archive location and SHA are kept in the
-local .git/production-backup-checkpoint.json and private dated month folder.
-No private workbook/credentials/backup is included in Git. No DB migration.
-Rollback instructions and exact owned paths are provided alongside this report.
-Deployment and postdeployment results will be recorded in the local finalreceipt.
+Limits: no physicalphone/tablet, actualsoftwarekeyboard or human screen-reader-audio session. Browser viewport/safe-area simulations are explicitly labelled. Mockups were delivered after implementation; this verifies the current deliverable and does not reconstruct missed preimplementation review. Code-only rollback instructions preserve institute records; no database restore/migration needed. The frontend release does not regenerate or rebalance the saved November rota.
 
-Final cross-browser result:36 critical layouts across Chromium/Firefox/WebKit
-and6CSSzoom-equivalent reflow cases rendered without overflow, JavaScript
-errors or stuckloading. Pixel regression findings remain: checklist status
-settled after the first image baseline. These findings are retained, not
-waived or represented as a fully passing visual-regression certificate.
-Physical mobile/browser-native zoom remain unverified.
-
-POSTDEPLOYMENT FINAL RECEIPT 2026-11-29T11:40:20.301994+00:00
-Commit cb25f7d737d6fe37ae992a7b25b263c2e00ea77f deployed SUCCESS.
-Nine live checks passed, including30 November date sheets plus one detail sheet.
-Full-column before/after operational guards match; no allocation writes.
-Independent pixel rerun terminated with Firefox screenshot timeout, with15 exact matches and one checklist-loading baseline mismatch recorded before termination. No baseline overwritten or masked.
-100-item acceptance remains incomplete. Status counts: {'new_implemented': 22, 'partial': 44, 'existing_supported': 26, 'verified': 5, 'unverified': 3}; fully verified items: 5.
-Remaining: exhaustive workflow/keyboard/state audits, physical mobile/native zoom, deterministic historical visual comparisons, measured rendering optimization, and unresolved requested design deliverables.
-
-Live authenticated desktop1440/phone390 shell checks PASS: no overflow or JavaScript errors. Shell only: completed analytics loading and full workflows not certified. Initial screenshot zero/no-data cards must not be interpreted as zero saved duties. Private screenshots retained in ignored Debug folder.
-
-POSTDEPLOYMENT 2026-11-29T12:19:15.929415+00:00
-2cd65ba766fe7d8e4b9c952da65ae736a598628c deployed SUCCESS, deployment71a20155-a4be-4c4c-9199-35a9f1d56646. Nine live endpoint checks PASS, November workbook30date+detail sheets, protected full-column guards unchanged. Four real authenticated Review cases PASS at390/1440 light/dark. Phone person column remained fixed during220pxscroll; native Escape focus returned to menu button; no overflow/JSerrors/operational writes. Private screenshots remain ignored. Additional emptyOverview40assertions PASS, test/evidence local after release commit. Full100 incomplete:8verified,21newimplemented,44partial,26existingsupported,1unverified.
+Evidence: action-tracker.json, release-manifest.json, seventh60-final-gates.json, seventh60-source-freeze.json, seventh60-production-backup-receipt.json, DEMO_CHECKLIST.txt, ROLLBACK.txt; production receipts in docs/allocation-progress/frontend-seventh60-production-*.json.
