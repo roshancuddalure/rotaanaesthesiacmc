@@ -70,11 +70,23 @@ def main():
     legacy = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(legacy)
     current = mix.refine_duty_mix
+    import os
+    if os.environ.get('SIMULATE_SUNDAY_ALLOWED'):
+        # In-memory only: lets the duty-type phase be compared on a month whose saved
+        # Sunday duties predate the Sunday policy. No rule or duty is written.
+        original_load = balance._load
+        def load(*args, **kwargs):
+            state = original_load(*args, **kwargs)
+            for rule in state.rules.duty_rules:
+                rule.allocate_on_sunday = True
+            return state
+        balance._load = load
     variables = json.loads(sys.stdin.read())
     url = variables['DATABASE_PUBLIC_URL'].replace('postgresql://', 'postgresql+psycopg://', 1)
     engine = create_engine(url, connect_args={'connect_timeout': 12,
         'options': '-c default_transaction_read_only=on -c statement_timeout=60000'})
-    evidence = {'month': month, 'operational_writes': 0, 'identifiers_exported': False, 'runs': []}
+    evidence = {'month': month, 'operational_writes': 0, 'identifiers_exported': False, 'runs': [],
+                'simulated_sunday_allowed': bool(os.environ.get('SIMULATE_SUNDAY_ALLOWED'))}
     try:
         with Session(engine, autoflush=False) as db:
             db.execute(text('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY'))
