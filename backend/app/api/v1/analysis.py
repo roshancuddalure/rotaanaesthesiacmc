@@ -1,10 +1,10 @@
-"""Duty analysis dashboard endpoints (historical + published months).
+"""Authenticated duty analysis: historical dashboards and current saved-month statistics.
 
-SECURITY (handbook S3): endpoints are unauthenticated and expose per-person duty data.
+All routes require the current user; monthly statistics are read-only.
 ``/analysis/manual-review`` reads CSV artefacts from ``Plan/Data/analysis_rebuild`` on disk.
 """
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -27,3 +27,13 @@ def get_analysis_preflight(db: Session = Depends(get_db)) -> dict[str, object]:
 @router.get("/analysis/manual-review")
 def get_analysis_manual_review(limit: int = 300) -> dict[str, object]:
     return analysis_manual_review(limit=limit)
+
+
+@router.get("/analysis/monthly-statistics")
+def get_monthly_statistics(month: str, db: Session = Depends(get_db)) -> dict:
+    from app.services.duty_statistics import build_monthly_statistics
+    try:
+        with db.no_autoflush:
+            return build_monthly_statistics(db, month)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Choose a valid month in YYYY-MM format.") from exc

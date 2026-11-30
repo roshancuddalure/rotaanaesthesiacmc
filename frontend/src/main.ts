@@ -1,3 +1,4 @@
+import {monthlyStatisticsPlaceholder, mountMonthlyStatistics} from "./monthly-duty-statistics";
 import { installInterfaceExperience } from "./interface-experience";
 import { installWorkspaceOrientation } from "./workspace-orientation";
 import { installMobileFilterPanels } from "./mobile-filter-panel";
@@ -525,6 +526,7 @@ onDataChange(() => {
   rejectedRotaCandidates.clear();
   // Refresh only after every dependent cache, including the old checklist, is invalidated.
   void refreshWorkflowTracker();
+  void refreshChangedAnalysis();
 });
 
 const DUTY_CALL_LEVELS = [
@@ -644,7 +646,7 @@ function renderTicket(): () => boolean {
 }
 
 const WORKING_MONTH_KEY = "duty_rota_working_month";
-const MONTH_VIEWS = new Set(["leave", "units", "rota-setup", "rota-template", "rota-review", "rota-publish"]);
+const MONTH_VIEWS = new Set(["analysis", "leave", "units", "rota-setup", "rota-template", "rota-review", "rota-publish"]);
 const WORKFLOW_STEPS = [
   { id: "setup", view: "rota-setup", label: "Setup" },
   { id: "template", view: "rota-template", label: "Build template" },
@@ -2916,6 +2918,7 @@ function renderManualReview(review: AnalysisManualReview): string {
 // ── Tab bar + main renderAnalysis ─────────────────────────────────────────────
 const ANALYSIS_TABS = [
   { id: "overview", label: "Board Summary" },
+  { id: "monthly-report", label: "Monthly Duty Report" },
   { id: "personnel", label: "People" },
   { id: "weekend", label: "Weekend Load" },
   { id: "duty-types", label: "Duty Mix" },
@@ -2928,6 +2931,8 @@ const ANALYSIS_TABS = [
 
 function renderAnalysisTabContent(): string {
   switch (analysisTab) {
+    case "monthly-report":
+      return monthlyStatisticsPlaceholder();
     case "personnel":
       return renderAnalysisPersonnelTab();
     case "weekend":
@@ -2949,10 +2954,18 @@ function renderAnalysisTabContent(): string {
   }
 }
 
+let disposeMonthlyStatistics: (() => void) | undefined;
+function mountMonthlyReport() {
+  disposeMonthlyStatistics?.();
+  const host = document.querySelector<HTMLElement>("[data-monthly-statistics]");
+  disposeMonthlyStatistics = host ? mountMonthlyStatistics(host, rotaPublishMonth, month => { applyWorkingMonth(month); }) : undefined;
+}
+
 function refreshAnalysisTabContent() {
   const body = document.querySelector<HTMLDivElement>("#analysis-tab-body");
   if (!body) return;
   body.innerHTML = renderAnalysisTabContent();
+  mountMonthlyReport();
   body.setAttribute("aria-labelledby", `analysis-tab-${analysisTab}`);
   document.querySelectorAll<HTMLButtonElement>("[data-analysis-tab]").forEach((btn) => {
     const selected = btn.dataset.analysisTab === analysisTab;
@@ -2991,14 +3004,34 @@ function bindAnalysisTabs() {
   revealAnalysisTab(rail.querySelector('[aria-selected="true"]'));
 }
 
+let analysisRefreshSequence = 0;
+async function refreshChangedAnalysis() {
+  if (activeView !== "analysis" || document.visibilityState !== "visible") return;
+  const sequence = ++analysisRefreshSequence, route = viewSeq;
+  const freshness = document.querySelector<HTMLElement>("[data-analysis-freshness]");
+  if (freshness) freshness.textContent = "Checking saved Analysis figures...";
+  try {
+    const latest = await getAnalysisDashboard();
+    if (sequence !== analysisRefreshSequence || activeView !== "analysis" || route !== viewSeq) return;
+    analysis = latest;
+    if (freshness) freshness.textContent = `Analysis checked at ${new Date().toLocaleTimeString()}. Monthly report shows its saved-rota status separately.`;
+    if (analysisTab !== "monthly-report") refreshAnalysisTabContent();
+  } catch {
+    if (freshness && sequence === analysisRefreshSequence) freshness.textContent = "Analysis could not refresh. Previously loaded figures may be outdated; reopen Analysis to retry.";
+  }
+}
+window.addEventListener("focus", () => { void refreshChangedAnalysis(); });
+document.addEventListener("visibilitychange", () => { void refreshChangedAnalysis(); });
+window.setInterval(() => { void refreshChangedAnalysis(); }, 60000);
+
 async function renderAnalysis() {
   const current = renderTicket();
   setHeader("Analysis", "Duty workload and distribution");
   if (!viewRoot) return;
   viewRoot.innerHTML = pageSkeleton("analysis");
   try {
-    // Reuse the loaded dashboard; any data change clears it (see onDataChange).
-    if (!analysis) {
+    // Confirm current approved/history data whenever Analysis is opened.
+    {
       const result = await getAnalysisDashboard();
       if (!current()) return;
       analysis = result;
@@ -3019,11 +3052,13 @@ async function renderAnalysis() {
   const months = [...analysis.months].sort();
   if (months.length) setHeader("Analysis", `Duty analysis · ${formatMonth(months[0])}${months.length > 1 ? ` – ${formatMonth(months[months.length - 1])}` : ""}`);
   viewRoot.innerHTML = `
+    <p data-analysis-freshness role="status">Analysis loaded from saved data. Monthly report shows its own saved-rota status and freshness.</p>
     <p class="analysis-tabs-hint" id="analysis-tabs-hint">Choose a section. Scroll for more sections; use arrow keys to move and Enter or Space to open.</p>
     <nav class="analysis-tabs" role="tablist" aria-label="Analysis sections" aria-orientation="horizontal" aria-describedby="analysis-tabs-hint">${tabButtons}</nav>
     <div id="analysis-tab-body" role="tabpanel" tabindex="0" aria-labelledby="analysis-tab-${analysisTab}">${renderAnalysisTabContent()}</div>
   `;
   bindAnalysisTabs();
+  mountMonthlyReport();
 }
 
 function renderMappingFilters() {

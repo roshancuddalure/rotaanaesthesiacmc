@@ -114,6 +114,8 @@ SECTIONS: list[tuple[str, str]] = [
     ("summary", "Executive summary"),
     ("coverage", "Coverage"),
     ("workload", "Member workload"),
+    ("individual_statistics", "Individual duty statistics"),
+    ("duty_register", "Complete duty register"),
     ("fairness", "Fairness"),
     ("individual_limits", "Individual limits exceeded"),
     ("units", "Units"),
@@ -130,6 +132,8 @@ XLSX_SHEETS = [
     "Executive summary",
     "Coverage",
     "Member workload",
+    "Individual statistics",
+    "Duty register",
     "Fairness",
     "Over limit",
     "Units",
@@ -746,6 +750,13 @@ def _build_coverage(ctx: ReportContext) -> dict[str, Any]:
             for key, (slots, filled) in sorted(by_duty.items(), key=lambda item: ctx.duty_labels.get(item[0], item[0]).lower())
         ],
     }
+
+
+def _monthly_statistics(ctx: ReportContext) -> dict[str, Any]:
+    if "monthly_statistics" not in ctx.cache:
+        from app.services.duty_statistics import build_monthly_statistics
+        ctx.cache["monthly_statistics"] = build_monthly_statistics(ctx.db, ctx.core.month, context=ctx)
+    return ctx.cache["monthly_statistics"]
 
 
 def _build_workload(ctx: ReportContext) -> list[dict[str, Any]]:
@@ -1474,6 +1485,8 @@ EMPTY_SECTIONS: dict[str, Callable[[], Any]] = {
     "summary": dict,
     "coverage": lambda: {"by_day": [], "by_unit": [], "by_duty": []},
     "workload": list,
+    "individual_statistics": dict,
+    "duty_register": list,
     "fairness": lambda: {"by_call_level": [], "overall": {}},
     "individual_limits": lambda: {"configured": False, "limits": [], "people": []},
     "units": list,
@@ -1546,6 +1559,8 @@ def build_report_data(
             ("summary", lambda: _build_summary(ctx)),
             ("coverage", lambda: _build_coverage(ctx)),
             ("workload", lambda: _build_workload(ctx)),
+            ("individual_statistics", lambda: _monthly_statistics(ctx)),
+            ("duty_register", lambda: _monthly_statistics(ctx)["register"]),
             ("fairness", lambda: _build_fairness(ctx)),
             ("individual_limits", lambda: _build_individual_limits(ctx, month)),
             ("units", lambda: _build_units(ctx)),
@@ -1732,6 +1747,8 @@ p{margin:0 0 10px}
 .defs dd{display:inline;margin:0;color:var(--ink-2)}
 /* tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:0 0 6px}
+table.stats-print :is(th,td){white-space:normal;word-break:normal;overflow-wrap:normal}
+@media print{.sheet table.stats-print{font-size:9px}table.stats-print :is(th,td){padding:4px;min-width:0}}
 table.tbl{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--paper)}
 .tbl caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding:9px 12px;background:var(--soft);border-bottom:1px solid var(--line)}
 .tbl caption b{color:var(--ink);font-weight:650;margin-right:6px}
@@ -2928,10 +2945,14 @@ def _html_audit(data: dict[str, Any]) -> str:
     )
 
 
+from app.services.duty_statistics_render import html_statistics, html_register
+
 HTML_SECTIONS: dict[str, tuple[Callable[[dict[str, Any]], str], str]] = {
     "summary": (_html_summary, "The month at a glance"),
     "coverage": (_html_coverage, "Are all duties covered?"),
     "workload": (_html_workload, "Who did how much"),
+    "individual_statistics": (html_statistics, "Person totals and duty-type breakdown"),
+    "duty_register": (html_register, "Every assignment and unassigned slot"),
     "fairness": (_html_fairness, "How evenly duties were shared"),
     "individual_limits": (_html_individual_limits, "Members above their own duty limits"),
     "units": (_html_units, "Slots, extra and fallback per unit"),
@@ -2969,7 +2990,7 @@ def render_html(data: dict[str, Any]) -> str:
                 body = renderer(data)
             except Exception as exc:  # noqa: BLE001
                 body = f'<div class="unavailable" role="note">Section unavailable: {e(_reason(exc))}</div>'
-        sections_html.append(_sec(index, sid, title, e(lede), body, wide=sid == "calendar"))
+        sections_html.append(_sec(index, sid, title, e(lede), body, wide=sid in {"calendar", "individual_statistics", "duty_register"}))
     toc = "".join(
         f'<li><a href="#{sid}">{e(title)}{"<span class=err>unavailable</span>" if sid in errors else ""}</a></li>'
         for sid, title in SECTIONS
@@ -3270,6 +3291,14 @@ def render_xlsx(data: dict[str, Any], *, workbook: Any = None) -> bytes:
                 ws.write_formula(r + n + 1, col, f"=SUBTOTAL(9,{letter}{first + 1}:{letter}{last + 1})", F["total"], total)
             ws.freeze_panes(r + 1, 1)
 
+    def individual_statistics(ws: Any) -> None:
+        from app.services.duty_statistics_render import write_statistics
+        write_statistics(ws, data, table, heading, unavailable, F)
+
+    def duty_register(ws: Any) -> None:
+        from app.services.duty_statistics_render import write_register
+        write_register(ws, data, table, heading, unavailable)
+
     # ------------------------------------------------------------------ Fairness
     def fairness(ws: Any) -> None:
         r = heading(ws, "Fairness", "Within each call level. Gini 0 = equal; spread = max - min.")
@@ -3498,7 +3527,9 @@ def render_xlsx(data: dict[str, Any], *, workbook: Any = None) -> bytes:
 
     for name, key, fn in [
         ("Cover", None, cover), ("Executive summary", "summary", summary), ("Coverage", "coverage", coverage),
-        ("Member workload", "workload", workload), ("Fairness", "fairness", fairness),
+        ("Member workload", "workload", workload),
+        ("Individual statistics", "individual_statistics", individual_statistics),
+        ("Duty register", "duty_register", duty_register), ("Fairness", "fairness", fairness),
         ("Over limit", "individual_limits", over_limit), ("Units", "units", units),
         ("Rota calendar", "calendar", cal), ("Extra duties", "extra_duties", extra), ("Superadmin", "superadmin", superadmin), ("Compliance", "compliance", compliance),
         ("Trend", "trend", trend), ("Audit trail", "audit_trail", audit),

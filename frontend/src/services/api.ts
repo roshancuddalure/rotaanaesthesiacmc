@@ -582,7 +582,7 @@ export interface AnalysisDashboard {
       total_24hr: number;
       weekend_24hr: number;
       persons: number;
-      duty_type_counts: Record<string, number>;
+      unknown_hours_duties: number; duty_type_counts: Record<string, number>;
     }
   >;
   days: string[];
@@ -2935,4 +2935,31 @@ export interface BalanceStatus {
   balanced: boolean;
   levels: (Partial<BalanceLevel> & { call_level: string; label?: string; min?: number; max?: number; gap?: number; allowed_gap?: number; ok?: boolean })[];
   batches: BalanceBatch[];
+}
+
+
+export interface MonthlyDutyPerson {
+  person_id: string; name: string; call_level: string; unit: string | null;
+  total: number; hours24: number; regular: number; hours: number; weekend: number;
+  holidays: number; ordinary: number; extra: number; available_days: number | null;
+  unknown_hours_duties: number; duty_type_counts: Record<string, number>;
+}
+export interface MonthlyDutyEntry {
+  assignment_id: string | null; slot_id: string; person_id: string | null; person: string | null;
+  date: string; unit: string | null; unit_id: string | null; call_level: string | null;
+  duty_call_level: string | null; duty_type: string; duty_label: string; starts_at: string | null;
+  ends_at: string | null; hours: number | null; is_24hr: boolean; weekend: boolean; holiday: boolean;
+  category: string; status: string;
+}
+export interface MonthlyDutyStatistics {
+  month: string; period_id: string | null; period_status: string; allocation_mode: string;
+  data_fingerprint: string; people: MonthlyDutyPerson[]; register: MonthlyDutyEntry[];
+  totals: {duties: number; hours: number; ordinary: number; extra: number; unassigned: number; people: number};
+  by_call_level: {call_level: string; label: string; total: number; min: number; max: number; spread: number}[];
+  by_duty_type: {key: string; label: string; total: number}[];
+  by_unit: {unit_id: string | null; unit: string | null; total: number}[];
+  availability_error: string | null; duplicate_person_slot_assignments: unknown[];
+}
+export function getMonthlyDutyStatistics(month: string, signal?: AbortSignal): Promise<MonthlyDutyStatistics> {
+  return request(`/api/v1/analysis/monthly-statistics?month=${encodeURIComponent(month)}`, {signal});
 }
