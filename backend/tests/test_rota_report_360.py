@@ -307,7 +307,7 @@ def test_html_is_self_contained_and_escapes_names(monkeypatch):
     text = report.render_html(data)
     assert text.startswith("<!doctype html>")
     assert "http://" not in text and "https://" not in text
-    assert not re.search(r"<(script|link|iframe|img|object|embed)\b", text, re.I)
+    assert not re.search(r"<(link|iframe|img|object|embed)\b", text, re.I)
     assert not re.search(r"\b(src|href)\s*=\s*[\"']?(//|[a-z]+:)", text, re.I)
     assert "&lt;script&gt;" in text and "&amp; Co" in text
     assert "&lt;img src=x" in text
@@ -633,7 +633,7 @@ def test_individual_limits_section_lists_members_over_limit(seeded, monkeypatch)
     assert f"{len(people)} member(s) are above an individual duty limit" in text
     assert "Section unavailable" not in text
     assert "http://" not in text and "https://" not in text
-    assert not re.search(r"<(script|link|iframe|img|object|embed)\b", text, re.I)
+    assert not re.search(r"<(link|iframe|img|object|embed)\b", text, re.I)
 
     workbook = openpyxl.load_workbook(BytesIO(report.render_xlsx(data)))
     assert workbook.sheetnames == report.XLSX_SHEETS

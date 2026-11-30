@@ -38,6 +38,14 @@ def test_monthly_register_person_types_hours_and_report_parity(monkeypatch):
         text=report.render_html(data)
         assert 'Individual duty statistics' in text and 'Complete duty register' in text
         assert '<script>alert' not in text
+        assert 'id="person-duty-data"' in text
+        assert 'data-report-person="'+stats['people'][0]['person_id']+'"' in text
+        assert '<script src=' not in text
+        import re
+        embedded=re.search(r'<script type="application/json" id="person-duty-data">(.*?)</script>',text,re.S).group(1)
+        import json
+        assert json.loads(embedded)['register']==stats['register']
+        assert '<' not in embedded
         assert stats['data_fingerprint'] in text
         workbook=openpyxl.load_workbook(BytesIO(report.render_xlsx(data)),data_only=True)
         assert 'Individual statistics' in workbook.sheetnames and 'Duty register' in workbook.sheetnames

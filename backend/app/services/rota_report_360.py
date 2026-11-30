@@ -8,7 +8,7 @@ Three public functions:
     non-initialising reader. Every section is built independently; a failing section is
     replaced by an empty value and its reason is recorded in ``section_errors``.
 ``render_html(data)``
-    One self-contained HTML file: inline CSS, inline SVG charts drawn here (no JavaScript,
+    One self-contained HTML file: inline CSS, inline SVG charts drawn here (offline person-detail JavaScript,
     no fonts or images from the network), A4 print layout with a page per section.
 ``render_xlsx(data)``
     The same sections as xlsxwriter sheets, in the same order.
@@ -58,6 +58,7 @@ from app.models import (
     RuleSetting,
     Unit,
 )
+from app.services.report_person_dialog import person_button, dialog_assets
 from app.services.leave import month_bounds
 from app.services.rota_call_levels import normalize_call_level
 
@@ -613,7 +614,7 @@ def fairness_from_workload(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "mean_24hr": round(sum(h24) / len(h24), 2) if h24 else 0.0,
                 "gini_24hr": round(gini(h24), 3),
                 "values": sorted(
-                    ({"name": r["name"], "total": r["total"]} for r in level_rows),
+                    ({"name": r["name"], "person_id": r.get("person_id"), "total": r["total"]} for r in level_rows),
                     key=lambda item: (item["total"], item["name"].lower()),
                 ),
             }
@@ -2551,7 +2552,7 @@ def _html_workload(data: dict[str, Any]) -> str:
                           if r["extra"] else '<td class="num">0</td>')
             out.append(
                 "<tr>"
-                f'<td class="name">{e(r["name"])}</td><td>{e(r["unit"] or "–")}</td>'
+                f'<td class="name">{person_button(r.get("person_id"), r["name"])}</td><td>{e(r["unit"] or "–")}</td>'
                 f'<td class="num"><span class="barcell">{fmt_num(r["total"])}<span class="track"><i style="width:{width:.1f}%"></i></span></span></td>'
                 f'<td class="num">{fmt_num(r["hours24"])}</td><td class="num">{fmt_num(r["weekend"])}</td>'
                 f'<td class="num">{fmt_num(r["weekend24"])}</td><td class="num">{fmt_num(r["nights"])}</td>'
@@ -2589,7 +2590,7 @@ def _html_fairness(data: dict[str, Any]) -> str:
     table = _table(head, rows, caption="Workload fairness by call level", foot=foot, row_headers=True)
     dist_table = _table(
         [("Call level", ""), ("Member", ""), ("Duties", "num")],
-        [[e(lvl["label"]), e(v["name"]), fmt_num(v["total"])] for lvl in levels for v in lvl.get("values", [])],
+        [[e(lvl["label"]), person_button(v.get("person_id"),v["name"]), fmt_num(v["total"])] for lvl in levels for v in lvl.get("values", [])],
         caption="Duties per member",
     )
     fig = _figure(
@@ -2671,7 +2672,7 @@ def _html_call_level_targets(f: dict[str, Any]) -> str:
     off_table = _table(
         [("Call level", ""), ("Member", ""), ("Duties", "num"), ("Extra duties", "num"), ("From target", "num"),
          ("Leave days", "num")],
-        [[e(t["label"]), e(m["name"]), fmt_num(m["duties"]), fmt_num(m["extra_duties"]),
+        [[e(t["label"]), person_button(m.get("person_id"),m["name"]), fmt_num(m["duties"]), fmt_num(m["extra_duties"]),
           f"{m['diff_from_target']:+.2f}", fmt_num(m["leave_days"])] for t, m in off],
         caption="Members off target",
     ) if off else '<p class="muted small">Every member is on target (within one duty).</p>'
@@ -2745,6 +2746,10 @@ def _html_calendar(data: dict[str, Any]) -> str:
     for r in rows:
         duty_order.setdefault(r["duty_type"], r["label"])
     duties = sorted(duty_order, key=lambda k: duty_order[k].lower())
+    register_by_slot = defaultdict(list)
+    for entry in data.get("duty_register", []):
+        if entry.get("assignment_id"):
+            register_by_slot[entry["slot_id"]].append(entry)
     by_cell: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     dates: dict[str, str] = {}
     for r in rows:
@@ -2769,7 +2774,8 @@ def _html_calendar(data: dict[str, Any]) -> str:
             pieces = []
             for c in cell:
                 code = f'<span class="uc">{e(c.get("unit_code") or "")}</span>' if len(cell) > 1 and c.get("unit_code") else ""
-                who = e(c["person"]) if c["person"] else "Open"
+                holders = register_by_slot[c["slot_id"]]
+                who = "; ".join(person_button(r.get("person_id"), r.get("person")) for r in holders) if holders else e(c["person"]) if c["person"] else "Open"
                 mark = '<span class="x" title="Extra-duty layer"></span>' if c.get("extra") else ""
                 pieces.append(f'<span class="who">{code}{who}{mark}</span>')
             out.append(f'<td{" class=open" if open_cell else ""}>{"".join(pieces)}</td>')
@@ -3015,7 +3021,8 @@ def render_html(data: dict[str, Any]) -> str:
         f'<main id="report">{"".join(sections_html)}'
         f'<p class="footer">{e(REPORT_TITLE)} · {e(meta.get("department"))} · {e(meta.get("month_label"))} · '
         f'data fingerprint <span class="mono">{e(meta.get("data_fingerprint") or "–")}</span></p>'
-        "</main></div></body></html>"
+        "</main></div>"
+        + dialog_assets(data) + "</body></html>"
     )
 
 
