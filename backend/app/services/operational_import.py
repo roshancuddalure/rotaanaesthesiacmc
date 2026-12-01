@@ -124,6 +124,11 @@ def read_rows(
     mapping = settings.get("mapping") or {}
     if not isinstance(mapping, dict):
         raise ValueError("Column mapping must be an object")
+    if kind == "leave":
+        from app.services.leave_entry_sheet import entry_sheet_rows, is_entry_sheet
+
+        if is_entry_sheet(filename, content):
+            return [], entry_sheet_rows(db, filename, content, month)
     tables = tabular_records(filename, content)
     if (
         kind == "units"

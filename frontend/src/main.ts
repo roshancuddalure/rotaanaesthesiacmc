@@ -145,6 +145,7 @@ import {
   downloadRotaExport,
   downloadRotaReviewExport,
   downloadElectiveMembersExport,
+  downloadLeaveEntrySheet,
   downloadRotaTemplateCallWiseExport,
   downloadRotaTemplateEagleEyeExport,
   forgotPassword,
@@ -4316,6 +4317,7 @@ function renderLeaveSnapshot(): string {
       <div class="page-toolbar__actions">
         <button type="button" class="primary" data-add-operational-record="leave">Add leave</button>
         <button type="button" class="icon-button" data-open-normalized-import="leave">Import leave CSV</button>
+        <button type="button" class="icon-button" id="download-leave-entry-sheet" data-month="${escapeHtml(summary.month)}" title="Date-wise Excel calendar; name cells accept only department members">Download leave entry sheet</button>
         ${isAdminUser() ? `<button type="button" class="icon-button" data-approve-month-leave ${pendingApprovals ? "" : "disabled"}>Approve all pending (${pendingApprovals})</button>` : ""}
         ${isAdminUser() ? `<button type="button" class="icon-button" data-leave-repairs>Review approved-leave repairs</button>` : ""}
         <details class="row-menu">
@@ -10711,6 +10713,20 @@ function bindViewEvents() {
         showToast(error instanceof Error ? error.message : "Failed to reject exchange", "error");
         resetButton(rejectExchangeBtn);
       }
+      return;
+    }
+
+    if (target.closest("#download-leave-entry-sheet")) {
+      const btn = target.closest<HTMLButtonElement>("#download-leave-entry-sheet");
+      const month = btn?.dataset.month || "";
+      setButtonLoading(btn, true, "Preparing leave entry sheet");
+      try {
+        const {blob,filename} = await downloadLeaveEntrySheet(month);
+        const url = URL.createObjectURL(blob), link = document.createElement('a');
+        link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        showToast('Leave entry sheet sent to your browser. Upload it from Import leave when filled.', 'success');
+      } catch (error) { showToast(error instanceof Error ? error.message : 'Unable to download the leave entry sheet', 'error'); }
+      finally { resetButton(btn); }
       return;
     }
 

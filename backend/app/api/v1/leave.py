@@ -10,6 +10,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session, selectinload
 
@@ -399,6 +400,21 @@ def get_leave_history_page(
         return history(db, leave_id, category=category, cursor=cursor, limit=limit)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/leave/entry-sheet")
+def download_leave_entry_sheet(
+    month: str = Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
+    _user: UserAccount = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    from app.services.leave_entry_sheet import build_entry_sheet
+    try:
+        filename, payload = build_entry_sheet(db, month)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return StreamingResponse(iter([payload]), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
 
 
 @router.get("/leave/calendar")

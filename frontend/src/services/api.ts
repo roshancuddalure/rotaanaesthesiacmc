@@ -2475,6 +2475,10 @@ export async function downloadElectiveMembersExport(month: string, starts: strin
   return downloadSpreadsheet(`/api/v1/rota-publish/elective-members-export?month=${encodeURIComponent(month)}&starts=${encodeURIComponent(starts)}&ends=${encodeURIComponent(ends)}`, `elective-list-members-${month}.xlsx`);
 }
 
+export async function downloadLeaveEntrySheet(month: string): Promise<{ blob: Blob; filename: string }> {
+  return downloadSpreadsheet(`/api/v1/leave/entry-sheet?month=${encodeURIComponent(month)}`, `leave-entry-sheet-${month}.xlsx`);
+}
+
 export async function downloadProposalReviewExport(id: string, revision: number): Promise<{ blob: Blob; filename: string }> {
   return downloadSpreadsheet(`/api/v1/rota-compute/jobs/${encodeURIComponent(id)}/review.xlsx?revision=${revision}`, 'rota-review.xlsx');
 }
