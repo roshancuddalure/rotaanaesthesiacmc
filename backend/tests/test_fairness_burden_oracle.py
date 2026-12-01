@@ -56,7 +56,8 @@ def test_all_equal_count_partitions_respect_burden_before_preferences(policy, mo
     def oracle(sequence):
         minutes = [sum(hours[i]*60 for i, q in enumerate(sequence) if q == p) for p in people]
         extras = [sum(i in (0, 2, 4) for i, q in enumerate(sequence) if q == p) for p in people]
-        result = [-6, -6, 0, 0, -1200,
+        # One duty type: the rounds tier is zero; type spread is 3 people x 2 squared.
+        result = [-6, -6, 0, 0, -1200, 0, 3 * 2 * 2,
                   sum(n*n for n in minutes), sum(n*n for n in extras)]
         # The existing workload policy normalizes by all six compatible slots.
         # Check its integer marginal costs independently, including their rounding.

@@ -388,7 +388,8 @@ def solve_month(
             equality_lower += min(increments)
     bounds["call_level_equality"] = 0 if covered_enabled(context) else equality_lower
     bounds["preferences"] = pref_lower
-    bounds.update({name: 0 for name in ("worst_call_gap", "call_gap_total", "hours_burden", "extra_burden")})
+    bounds.update({name: 0 for name in ("worst_call_gap", "call_gap_total", "duty_rounds", "duty_type_spread",
+                                        "hours_burden", "extra_burden")})
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = 17
@@ -415,7 +416,7 @@ def solve_month(
         tier_proven = False
         tier_found = False
         remaining = max(0, search_deadline - perf_counter())
-        tier_weights = [4 if n in {"required_coverage", "coverage", "worst_call_gap", "call_gap_total", "call_level_equality"}
+        tier_weights = [4 if n in {"required_coverage", "coverage", "worst_call_gap", "call_gap_total", "call_level_equality", "duty_rounds"}
                         else 1 for n, _ in tiers[tier_index:]]
         tier_deadline = min(search_deadline, perf_counter() + remaining * tier_weights[0] / sum(tier_weights))
         while perf_counter() < tier_deadline:

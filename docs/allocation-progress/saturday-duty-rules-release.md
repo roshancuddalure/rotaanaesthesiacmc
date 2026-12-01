@@ -12,6 +12,10 @@ Verification so far: production build passed; 188 frontend unit tests and 22 des
 
 Fresh full-database backup: `backups/production/2026/12-December/2026-12-01_05-21-30_IST_73f8d687fee3/`. Restore/content verification passed before deployment. The archive and credentials are excluded from Git.
 
-Backend verification: 278 unique cases passed across the calendar/rules/template/eligibility, API history, compute replay, extra-duty and balancing suites. The large-month runtime check initially exceeded its 10-second threshold at 11.72 seconds; the separate rerun passed the unchanged threshold and completed Apply plus the safety audit. An added compute test initially used an incorrect expected status; corrected to the existing completed-state contract, both workflows passed. Local GPU workflow tests used reference rankings, not a hardware performance benchmark.
+Before integrating the concurrent rounds release, backend verification covered 278 unique passing cases across the calendar/rules/template/eligibility, API history, compute replay, extra-duty and balancing suites. The large-month runtime check initially exceeded its 10-second threshold at 11.72 seconds; the separate rerun passed the unchanged threshold and completed Apply plus the safety audit. An added compute test initially used an incorrect expected status; corrected to the existing completed-state contract, both workflows passed. Local GPU workflow tests used reference rankings, not a hardware performance benchmark.
 
 Live release verification is performed by `tools/verify_saturday_duty_rules_release.py`; its generated evidence is `docs/allocation-progress/saturday-duty-rules-live-verification.json`. It checks both labels, authenticated rules, unchanged Saturday defaults, preserved PAC Sunday rules and the saved rota fingerprint without Apply or rule writes.
+
+Integration: remote duty-rounds commits `07bf41b` and `f2453c6` were preserved by merge. The combined calendar/rounds/preview suite passed 74 cases and the combined frontend build passed. Preview version 6 invalidates pre-integration cached plans.
+
+A second full backup after the concurrent release also passed isolated restore/content verification: `backups/production/2026/12-December/2026-12-01_05-38-55_IST_927a6811dbeb/`.

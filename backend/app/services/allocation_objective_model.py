@@ -14,6 +14,7 @@ from app.services.rota_safety import rule_for_slot
 from app.services.allocation_equality import equality_terms
 from app.services.allocation_fairness_policy import person_target
 from app.services.allocation_covered_targets import enabled as covered_enabled
+from app.services.allocation_duty_rounds import add_convex, add_rounds_cost, rounds_cost, rounds_excess
 
 
 @dataclass
@@ -107,7 +108,32 @@ def build_objectives(model, variables, candidates, slots, context, *, targets,
     equality_tiers = enhanced if covered else enhanced[:2] + [
         ("call_level_equality", sum(equality_costs)),
     ] + enhanced[2:]
-    tiers += equality_tiers + [
+    # Duty-type rounds (approved 30 November 2026): after equal totals, before
+    # hours/weekend/night burden. Eligible types are those of a person's valid
+    # candidate slots; month duties already held count towards each round.
+    base_types = {person: defaultdict(int) for person in by_person}
+    for person in by_person:
+        for a in context.assignments_by_person.get(UUID(person), []):
+            base_types[person][a.duty_slot.duty_type] += 1
+    eligible_types = {person: sorted({slots[s].duty_type for s, _ in rows}) for person, rows in by_person.items()}
+    rounds_terms, spread_terms = [], []
+    for person, rows in by_person.items():
+        counts = []
+        for kind in eligible_types[person]:
+            options = [v for s, v in rows if slots[s].duty_type == kind]
+            base = base_types[person][kind]
+            count = model.new_int_var(base, base + len(options), f"type{person}{kind}")
+            model.add(count == base + sum(options))
+            counts.append(count)
+            spread_terms.append(add_convex(model, base, options, lambda c: c * c))
+        if len(counts) > 1:
+            top = max(base_types[person].values(), default=0) + len(rows)
+            rounds_terms.append(add_rounds_cost(model, counts, top))
+    tiers += equality_tiers
+    rounds_index = next((i for i, (name, _) in enumerate(tiers) if name == "hours_burden"), len(tiers))
+    tiers[rounds_index:rounds_index] = [("duty_rounds", sum(rounds_terms)),
+                                        ("duty_type_spread", sum(spread_terms))]
+    tiers += [
         ("weekend_burden", weekends),
         ("night_burden", nights),
         ("holiday_burden", sum(holiday_costs)),
@@ -184,6 +210,15 @@ def build_objectives(model, variables, candidates, slots, context, *, targets,
                     if 0 < days <= 7 and not incompatible(slots[s], slots[t], context.rules):
                         ranked += (8 - days) * weights["spacing"]
         result.append(ranked)
+        rounds_value = spread_value = 0
+        for person, rows in by_person.items():
+            held = dict(base_types[person])
+            for s, _ in rows:
+                if choices.get(s) == person:
+                    held[slots[s].duty_type] = held.get(slots[s].duty_type, 0) + 1
+            rounds_value += rounds_cost(rounds_excess(held, eligible_types[person]))
+            spread_value += sum(held.get(k, 0) ** 2 - base_types[person][k] ** 2 for k in eligible_types[person])
+        result[rounds_index:rounds_index] = [rounds_value, spread_value]
         if mode != "preferences" or enhance_equality:
             result.append(pref)
         if originals and enhance_equality:
