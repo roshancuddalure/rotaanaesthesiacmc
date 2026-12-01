@@ -6,7 +6,7 @@ The shared duty-calendar policy filters template requirements and allocation eli
 
 These switches refer to the start date of a duty. Overnight duties retain their full duration and rest requirements. Call-level, dated monthly posting, leave, staffing and overlap checks remain in force.
 
-Existing assignments are never deleted automatically. If assigned duties conflict with a disabled weekend day, the safety report flags them and balancing requires a template review. Existing November Sunday PAC requirements therefore still need a separate reviewed template correction. This release does not rewrite the saved rota.
+Existing assignments are never deleted automatically. If assigned duties conflict with a disabled weekend day, the safety report flags them and balancing requires a template review. Any such existing requirements need a separate reviewed template correction. This release does not rewrite the saved rota.
 
 Verification so far: production build passed; 188 frontend unit tests and 22 desktop/mobile browser checks passed, including accessibility, keyboard controls, independent switches, stale edits and save payloads. A dedicated backend API test verified save, history and restore of the two flags.
 
@@ -19,3 +19,7 @@ Live release verification is performed by `tools/verify_saturday_duty_rules_rele
 Integration: remote duty-rounds commits `07bf41b` and `f2453c6` were preserved by merge. The combined calendar/rounds/preview suite passed 74 cases and the combined frontend build passed. Preview version 6 invalidates pre-integration cached plans.
 
 A second full backup after the concurrent release also passed isolated restore/content verification: `backups/production/2026/12-December/2026-12-01_05-38-55_IST_927a6811dbeb/`.
+
+Live verification accepts either a completed safe preview or a calendar-review refusal when saved assignments actually conflict. It does not assume that earlier November conflicts remain present. No Apply action or rule write is sent.
+
+Production verification passed on 1 December 2026: 9 checks; both controls present, all 12 PAC variants Sunday-disabled, Saturday defaults preserved, a completed preview and an unchanged saved-rota fingerprint. No Apply action or rule write occurred.
