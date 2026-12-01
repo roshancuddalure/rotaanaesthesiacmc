@@ -466,6 +466,16 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         return chosen
 
     option_count = Counter((p, state.rows[aid]['slot'].duty_type) for aid in movable for p in eligible[aid])
+    type_slots = Counter(row['slot'].duty_type for row in state.rows.values())
+    type_people = Counter(kind for p in people for kind in eligible_types[p])
+
+    def pressure(p, counter, lowest):
+        """Repeated types with more duties than eligible people: their holders must repeat them."""
+        parts = [f'{kind} has {type_slots[kind]} duties for {type_people[kind]} eligible people '
+                 f'({type_slots[kind] / type_people[kind]:.1f} each)'
+                 for kind in sorted(eligible_types[p]) if counter[p, kind] >= lowest + 2
+                 and type_slots[kind] > type_people[kind]]
+        return ('; '.join(parts) + ', so the people who can do it must repeat it. ') if parts else ''
 
     def round_status(p, counter, holder_of):
         """``(exception, note)`` for one person; both ``None`` within the rounds rule.
@@ -489,8 +499,9 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         if exhausted:
             return None, ('; '.join(parts) + '. Every one they could take is held by someone with no more '
                           'than one more of it, so the type is used up for this round.')
-        reason = ('; '.join(parts) + '. Those exchanges are blocked by rest, same-day, monthly-limit or '
-                  'staffing rules, or by the weekend/night/hours bounds.')
+        reason = (pressure(p, counter, lowest) + '; '.join(parts) + '. Those exchanges are blocked by rest, '
+                  'same-day, monthly-limit or staffing rules, by the weekend/night/hours bounds, or by '
+                  'the repeats above.')
         if not proven:
             reason += ' The search stopped at its limit, so a better arrangement may exist.'
         return reason, None

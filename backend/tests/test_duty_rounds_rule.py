@@ -109,6 +109,9 @@ def test_a_blocked_fair_exchange_is_reported_as_an_exception_with_its_cause(db):
     rows = {row['person_id']: row for row in result['people']}
     # B holds four R_SHORT-free months next to protected 24-hour duties: rest blocks it.
     assert rows[str(b.id)]['round_exception'] and 'blocked by rest' in rows[str(b.id)]['round_exception']
+    # Staffing pressure is named: four R_LONG duties need two people to hold two each.
+    assert rows[str(b.id)]['round_exception'].startswith(
+        'R_LONG has 4 duties for 2 eligible people (2.0 each), so the people who can do it must repeat it.')
     assert result['round_exceptions_after'] >= 1
 
 
@@ -139,6 +142,52 @@ def test_random_mixed_lengths_weekends_and_nights_keep_totals_bounds_and_safety(
     counts = type_mix(state)
     assert result['rounds_after'] == sum(
         rounds_excess(counts[p.id], eligible[str(p.id)]) ** 2 for p in people)
+
+
+def test_every_premature_repeat_counts_and_the_cp_sat_cost_is_exact():
+    from ortools.sat.python import cp_model
+    from app.services.allocation_duty_rounds import add_rounds_cost, rounds_cost
+    kinds = 'ABCDEFGH'
+    # Production pattern (1 December 2026): three types twice, four never.
+    assert rounds_excess(dict(A=2, B=2, C=1, D=2), kinds) == 3
+    assert rounds_excess(dict(A=2, B=2, C=1, D=1, E=1), kinds) == 2  # one repeat moved is progress
+    assert rounds_excess(dict(A=1, B=1, C=1, D=1, E=1, F=1, G=1), kinds) == 0
+    assert rounds_excess(dict(A=3, B=2, C=2), 'ABC') == 0 and rounds_excess(dict(A=9), 'A') == 0
+    rng = random.Random(3)
+    for _ in range(60):
+        values = [rng.randint(0, 9) for _ in range(rng.randint(2, 5))]
+        expected = rounds_cost(rounds_excess(dict(zip(kinds, values)), kinds[:len(values)]))
+        for exact in (True, False):
+            model = cp_model.CpModel()
+            counts = [model.new_int_var(v, v, '') for v in values]
+            cost = add_rounds_cost(model, counts, 9, exact=exact)
+            if not exact:
+                model.minimize(cost)
+            solver = cp_model.CpSolver()
+            assert solver.solve(model) == cp_model.OPTIMAL
+            assert solver.value(cost) == expected, (values, exact)
+
+
+@pytest.mark.parametrize('search', SEARCH)
+def test_several_repeats_each_move_to_an_unheld_type(db, search):
+    # Under a worst-gap score no single exchange helped, so the local search stopped here.
+    kinds = [(f'R{i}', 8, 8) for i in range(1, 9)]
+    edit_rules(db, rules_for(kinds))
+    unit = make_unit(db, 'ROUNDS_REPEATS')
+    a, b = member(db, 'Repeats A', unit, level='2ND_CALL'), member(db, 'Repeats B', unit, level='2ND_CALL')
+    setup_month(db, [unit])
+    for person, types, first in ((a, ['R1', 'R1', 'R2', 'R2', 'R3', 'R3', 'R4'], 1),
+                                 (b, ['R5', 'R5', 'R6', 'R6', 'R7', 'R7', 'R8'], 2)):
+        for offset, kind in enumerate(types):
+            assign(db, make_slot(db, unit, date(2026, 5, first + 4 * offset), level='2ND_CALL',
+                                 duty_type=kind, hours=8), person)
+    db.commit()
+    state, _planner, result = run(db, **search)
+    counts = type_mix(state)
+    assert result['people_outside_rounds_before'] == 2 and result['rounds_before'] == 2 * 3 * 3
+    assert result['people_outside_rounds_after'] == 0
+    for person in (a, b):
+        assert sum(counts[person.id].values()) == 7 and max(counts[person.id].values()) == 1
 
 
 def test_reviewed_steps_replay_on_apply_and_a_changed_baseline_is_refused(db, user):

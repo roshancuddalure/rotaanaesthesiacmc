@@ -16,9 +16,17 @@ GREEDY_CAP = 90_000
 
 
 def rounds_excess(counts, eligible):
-    """How far a person's eligible type counts exceed the rounds rule (spread above one)."""
+    """Premature repeats: duties beyond one round ahead of the person's least-held eligible type.
+
+    Every such duty counts, so each repeat moved to an unheld type is progress
+    (counts 2,2,2,1,0 score 3, not just the worst gap of 1). Zero exactly when
+    the eligible counts differ by at most one.
+    """
     values = [counts.get(kind, 0) for kind in eligible]
-    return max(0, max(values) - min(values) - 1) if len(values) > 1 else 0
+    if len(values) < 2:
+        return 0
+    low = min(values)
+    return sum(max(0, value - low - 1) for value in values)
 
 
 def rounds_cost(excess):
@@ -29,23 +37,29 @@ def rounds_cost(excess):
 
 
 def add_rounds_cost(model, counts, top, *, exact=True):
-    """Linear ``rounds_cost`` of the spread of the CP-SAT ``counts`` (two or more).
+    """Linear ``rounds_cost`` of the ``rounds_excess`` of the CP-SAT ``counts`` (two or more).
 
     ``exact`` makes the expression equal the cost for any fixed counts. When it
-    is only minimised, pairwise lower bounds give the same optimum with a much
-    tighter linear relaxation (``exact=False``).
+    is only minimised, a free floor no higher than every count gives the same
+    optimum (the cost falls as the floor rises) with a lighter model.
     """
-    excess = model.new_int_var(0, top, '')
+    low = model.new_int_var(0, top, '')
     if exact:
-        high, low = model.new_int_var(0, top, ''), model.new_int_var(0, top, '')
-        model.add_max_equality(high, counts)
         model.add_min_equality(low, counts)
-        model.add_max_equality(excess, [0, high - low - 1])
     else:
-        for first in counts:
-            for second in counts:
-                if first is not second:
-                    model.add(excess >= first - second - 1)
+        for count in counts:
+            model.add(low <= count)
+    repeats = []
+    for count in counts:
+        repeat = model.new_int_var(0, top, '')
+        if exact:
+            model.add_max_equality(repeat, [0, count - low - 1])
+        else:
+            model.add(repeat >= count - low - 1)
+        repeats.append(repeat)
+    top *= len(counts)
+    excess = model.new_int_var(0, top, '')
+    model.add(excess == sum(repeats))
     # Exact split: ordered units, and a tail only once every unit is used.
     units = [model.new_bool_var('') for _ in range(ROUND_UNITS)]
     for earlier, later in zip(units, units[1:]):

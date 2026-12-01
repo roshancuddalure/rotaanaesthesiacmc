@@ -22,7 +22,8 @@
 # Revision19 completes reviewed member drafts with safe holder/unit balancing
 # and closes cross-unit eligibility bypasses. Earlier previews must be rebuilt.
 # Revision21 adds the duty-type rounds rule after equal totals in generation and Balance.
-OPTIMIZER_OBJECTIVE_REVISION = 21
+# Revision22 counts every premature repeat in the rounds rule, not only the worst gap.
+OPTIMIZER_OBJECTIVE_REVISION = 22
 
 
 def describe_objectives(mode, targets, *, policy='equal_counts', personal_targets=None):

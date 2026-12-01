@@ -25,7 +25,7 @@ EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='balance-preview
 ADMISSION = BoundedSemaphore(2)
 LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
-PREVIEW_VERSION = 6  # Combined duty-type rounds and independent weekend calendar policy.
+PREVIEW_VERSION = 7  # 7 counts every premature repeat; 6 combined duty-type rounds and the weekend calendar policy.
 ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review duty-mix rounds balancing and weekend calendar rules.'
 
 
