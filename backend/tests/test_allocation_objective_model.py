@@ -69,7 +69,10 @@ def test_shared_model_and_incumbent_scores_match_independent_arithmetic(mode, re
         optional_type = {p: int(sequence[1] == p) for p in (a, b)}
         rounds = sum(max(0, abs(required_type[p]-optional_type[p])-1)**2 for p in (a, b))
         spread = sum(required_type[p]**2-1+optional_type[p]**2 for p in (a, b))
-        expected.extend([equality, rounds, spread, weekend, night, holiday, workload, ranking])
+        first_turns = sum(optional_type[p] == 0 for p in (a, b))
+        outside_rounds = sum(abs(required_type[p] - optional_type[p]) > 1 for p in (a, b))
+        # People are in distinct call levels, so each type has a singleton peer cohort.
+        expected.extend([equality, 0, first_turns, rounds, outside_rounds, spread, weekend, night, holiday, workload, ranking])
         if mode != "preferences":
             expected.append(pref)
         solver = cp_model.CpSolver()

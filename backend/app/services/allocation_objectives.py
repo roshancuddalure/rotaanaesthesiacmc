@@ -23,7 +23,8 @@
 # and closes cross-unit eligibility bypasses. Earlier previews must be rebuilt.
 # Revision21 adds the duty-type rounds rule after equal totals in generation and Balance.
 # Revision22 counts every premature repeat in the rounds rule, not only the worst gap.
-OPTIMIZER_OBJECTIVE_REVISION = 22
+# Revision23 shares zero-aware type fairness and reviewed joint count/mix repairs.
+OPTIMIZER_OBJECTIVE_REVISION = 23
 
 
 def describe_objectives(mode, targets, *, policy='equal_counts', personal_targets=None):

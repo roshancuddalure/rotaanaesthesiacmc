@@ -8,7 +8,7 @@ rules, equal total counts, this rule, then weekend/hours/night balance, which
 may move only within the per-call-level bounds below (approved option "b").
 
 An exact CP-SAT model chooses the final holders of movable duties. Each
-person's total and extra-duty credit count stay fixed. Every change still goes
+person's extra-duty credit count stays fixed; achieved count fairness is protected. Every change still goes
 through the planner's transfer checks (leave, rest, limits, staffing, OT);
 rejected exchanges become no-goods and the model is solved again. The applied
 transfer steps are recorded so the reviewed Apply replays them exactly.
@@ -23,7 +23,8 @@ from uuid import UUID
 
 from ortools.sat.python import cp_model
 
-from app.services.allocation_duty_rounds import add_convex, add_rounds_cost, rounds_cost, rounds_excess
+from app.services.allocation_duty_rounds import add_convex, add_rounds_cost, rounds_cost, rounds_excess, type_fairness_vector, add_type_fairness_terms
+from app.services.duty_count_fairness import count_fairness, count_fairness_preserved, add_count_fairness_bounds
 
 # Weekend, night, holiday and 24-hour counts may differ by this much within a
 # call level (or by the gap already present, if larger); hours by 12 hours.
@@ -38,7 +39,7 @@ NEIGHBOURHOOD_SIZE = 8
 # Neighbourhood solves are wall-clock limited, so two previews of a large month may
 # differ; Apply replays the reviewed transfer steps exactly and refuses on any change.
 NEIGHBOURHOOD_SECONDS = 0.6
-NEIGHBOURHOOD_BUDGET_SECONDS = 40.0
+NEIGHBOURHOOD_BUDGET_SECONDS = 60.0
 MAX_NEIGHBOURHOODS = 400
 SCALE = 100  # fixed-point precision of fractional opportunity targets
 METRICS = ('minutes', 'weekend', 'night', 'holiday', 'is_24hr')
@@ -95,6 +96,23 @@ def duties_conflict(a, b, min_gap_hours):
 
 def _cycles(edges):
     """Split ``{aid: (from, to)}`` with balanced people into closed cycles of aids."""
+    if Counter(frm for frm, _ in edges.values()) != Counter(to for _, to in edges.values()):
+        # Joint count/mix repairs may be open chains. Preserve their connected
+        # components for atomic canonical validation instead of inventing a cycle.
+        remaining, groups = set(edges), []
+        while remaining:
+            first = min(remaining, key=str)
+            members, component = set(edges[first]), {first}
+            changed = True
+            while changed:
+                additions = {aid for aid in remaining if set(edges[aid]) & members}
+                changed = not additions <= component
+                component |= additions
+                for aid in additions:
+                    members.update(edges[aid])
+            remaining -= component
+            groups.append(sorted(component, key=str))
+        return groups
     remaining = set(edges)
     groups = []
     while remaining:
@@ -153,7 +171,7 @@ def _merge(base, later, changed_reason):
     return out
 
 
-def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=60000,
+def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200000,
                     record_moves=True, reviewed=None, tier_seconds=TIER_SECONDS,
                     max_rounds=MAX_ROUNDS, full_model_options=FULL_MODEL_OPTIONS,
                     max_neighbourhoods=MAX_NEIGHBOURHOODS,
@@ -173,6 +191,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
     holidays = set(calendar(state.db))
     rules, ctx = state.rules, state.ctx
     before_counts, before_extra = dict(state.duties), dict(state.extra_count)
+    count_baseline = count_fairness(before_counts, state.members_by_level, state.share)
     people = sorted({p for group in state.members_by_level.values() for p in group}, key=state.person_key)
     types = sorted({r['slot'].duty_type for r in state.rows.values()})
 
@@ -225,10 +244,10 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
     for aid in movable:
         eligible[aid] = {p for p in people if planner.structural_ok(p, aid) is None}
         allowed[aid] = sorted(eligible[aid] | {state.rows[aid]['person']}, key=str)
-    eligible_types = defaultdict(set)
-    for aid in movable:
-        for p in eligible[aid]:
-            eligible_types[p].add(state.rows[aid]['slot'].duty_type)
+    from app.services.duty_type_opportunities import opportunity_index
+    eligible_types = opportunity_index(
+        [(aid, row['slot']) for aid, row in state.rows.items()], people,
+        lambda p, aid: p in eligible[aid] if aid in eligible else planner.structural_ok(p, aid) is None)
 
     # Advisory opportunity targets (shown to reviewers and used as the second
     # objective): iterative proportional fitting fixes each person's movable
@@ -258,6 +277,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                 for p in people}
 
     level_of = {p: level for level, members in state.members_by_level.items() for p in members}
+    fairness_before = type_fairness_vector(before, eligible_types, cohorts=level_of)
     window = ed._rest_window_days(rules)
     min_gap = ctx.min_gap_hours
     views = {}
@@ -320,8 +340,11 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         persons = sorted(set(by_person) | set(movable_load), key=str)
         for p in persons:
             rows = by_person.get(p, [])
-            model.add(sum(v for _, v in rows) == movable_load[p])
             model.add(sum(v for aid, v in rows if state.rows[aid].get('extra')) == extra_load[p])
+        totals = {p: state.duties.get(p, 0) - movable_load[p] + sum(v for _, v in by_person.get(p, []))
+                  for p in people}
+        add_count_fairness_bounds(model, totals, before_counts,
+                                  state.members_by_level, state.share, len(state.rows))
         # Duty/rest conflicts with fixed duties (other months included) and between
         # movable duties. A conflict the person already holds is not made worse.
         for p in persons:
@@ -394,6 +417,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                 model.add(sum(x[key] for key in pairs) <= len(pairs) - 1)
         # Objective tiers: rounds shortfall, then opportunity-share deviation, then stability.
         rounds_terms, share_terms = [], []
+        all_type_exprs = {}
         share_span = 0
         for p in persons:
             kinds = sorted(eligible_types.get(p, ()))
@@ -404,6 +428,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                 count = model.new_int_var(fixed_type[p, kind], fixed_type[p, kind] + len(chosen_kind), '')
                 model.add(count == fixed_type[p, kind] + sum(chosen_kind))
                 type_exprs[kind] = count
+                all_type_exprs[p, kind] = count
                 if chosen_kind:
                     goal = round(targets[p, kind] * SCALE)
                     cost = (lambda c, goal=goal: (c * SCALE - goal) ** 2)
@@ -413,6 +438,19 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
             if len(type_exprs) > 1:
                 top = max(fixed_type[p, k] for k in kinds) + len(rows)
                 rounds_terms.append(add_rounds_cost(model, list(type_exprs.values()), top, exact=False))
+        for p in people:
+            for kind in eligible_types[p]:
+                all_type_exprs.setdefault((p, kind), fixed_type[p, kind])
+        rounds_terms.append(sum(rounds_cost(rounds_excess(
+            {k: fixed_type[p, k] for k in eligible_types[p]}, eligible_types[p]))
+            for p in people if p not in persons))
+        type_tiers = add_type_fairness_terms(model, all_type_exprs,
+            eligible_types, len(state.rows), cohorts=level_of)
+        # Protect first turns, peer disparity and repeat severity. Raw outside-
+        # rounds counts are an objective, not a hard bound under scarce supply.
+        for index, ((_, expression), baseline_value) in enumerate(zip(type_tiers, fairness_before)):
+            if index < 2:  # first turns and raw peer gaps are protected; scarcity can affect rounds
+                model.add(expression <= baseline_value)
         changes = sum(1 - x[aid, start[aid][0]] for aid in active if (aid, start[aid][0]) in x)
         solver = cp_model.CpSolver()
         solver.parameters.num_search_workers = 1
@@ -439,15 +477,25 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
             return None
         hint_all()
         solver.parameters.max_deterministic_time = seconds
-        tiers = [('rounds_shortfall', sum(rounds_terms)), ('type_share_deviation', sum(share_terms)),
-                 ('changed_holders', changes)]
+        tiers = list(reversed(type_tiers[:2])) + [('rounds_shortfall', sum(rounds_terms))] + type_tiers[2:] + [
+                 ('type_share_deviation', sum(share_terms)), ('changed_holders', changes)]
         if weighted:
             # One solve with the same priority: each weight exceeds the whole range
             # of everything after it. Small models solve faster without presolve.
-            share_weight = len(active) + 1
-            rounds_weight = 2 * share_span * share_weight + share_weight
-            tiers = [('weighted_rounds_share_changes',
-                      rounds_weight * sum(rounds_terms) + share_weight * sum(share_terms) + changes)]
+            # Build lexicographic integer weights from each complete lower-tier
+            # range; a small neighbourhood uses one bounded solve.
+            expressions = [expression for _, expression in tiers]
+            ranges = [2 * (len(state.rows) * SCALE +
+                max((abs(round(v * SCALE)) for v in targets.values()), default=0)), len(all_type_exprs),
+                sum(rounds_cost(len(state.rows) * len(eligible_types[p])) for p in persons), len(people),
+                2 * share_span, len(active)]
+            weight, coefficients = 1, []
+            for span in reversed(ranges):
+                coefficients.append(weight)
+                weight *= max(1, span) + 1
+            if weight < 10**15:
+                tiers = [('weighted_type_fairness', sum(coefficient * expression
+                    for coefficient, expression in zip(reversed(coefficients), expressions)))]
             solver.parameters.cp_model_presolve = False
             solver.parameters.clear_max_deterministic_time()
             solver.parameters.max_time_in_seconds = seconds
@@ -469,13 +517,33 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
     type_slots = Counter(row['slot'].duty_type for row in state.rows.values())
     type_people = Counter(kind for p in people for kind in eligible_types[p])
 
-    def pressure(p, counter, lowest):
-        """Repeated types with more duties than eligible people: their holders must repeat them."""
-        parts = [f'{kind} has {type_slots[kind]} duties for {type_people[kind]} eligible people '
-                 f'({type_slots[kind] / type_people[kind]:.1f} each)'
-                 for kind in sorted(eligible_types[p]) if counter[p, kind] >= lowest + 2
-                 and type_slots[kind] > type_people[kind]]
-        return ('; '.join(parts) + ', so the people who can do it must repeat it. ') if parts else ''
+    observed_refusals = defaultdict(Counter)
+
+    def type_diagnostic(p, kind, counter):
+        candidates = [aid for aid in movable if state.rows[aid]['slot'].duty_type == kind and p in eligible[aid]]
+        fixed_blocked = sum(blocked_by_fixed(aid, p) for aid in candidates)
+        if not candidates:
+            code = 'protected_or_no_movable_duty'
+            message = 'No movable duty of this type is available within the dated eligibility rules.'
+        elif (all(state.rows[aid].get('extra') for aid in candidates)
+              and not any(state.rows[aid]['person'] == p and state.rows[aid].get('extra') for aid in movable)):
+            code = 'extra_ledger_bound'
+            message = 'Only ledger-backed extra duties are movable; this person has no movable extra credit to exchange while preserving the extra-duty fairness result.'
+        elif fixed_blocked == len(candidates):
+            code = 'fixed_rest_or_overlap'
+            message = 'All movable opportunities are blocked by rest or overlap with fixed duties.'
+        elif type_slots[kind] < (counter[p, kind] + 1) * type_people[kind]:
+            code = 'aggregate_supply_limit'
+            message = (f'{kind} has {type_slots[kind]} duties for {type_people[kind]} eligible people; '
+                       'there are too few for everyone to receive another. This does not prove that '
+                       'a safe rotation for this particular person is impossible.')
+        else:
+            code = 'model_constrained' if proven else 'search_incomplete'
+            message = ('No better arrangement was proved in the stated holder model.' if proven else
+                       'A better safe arrangement has not been ruled out; review the search limits.')
+        return dict(duty_type=kind, held=counter[p, kind], structural_opportunities=len(candidates),
+                    fixed_rest_blocked=fixed_blocked, reason_code=code, message=message,
+                    observed_refusals=dict(observed_refusals[p, kind]))
 
     def round_status(p, counter, holder_of):
         """``(exception, note)`` for one person; both ``None`` within the rounds rule.
@@ -496,24 +564,23 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
             parts.append(f'{kind}: {counter[p, kind]} held; {option_count[p, kind]} reassignable '
                          f'{kind} dut{"y was" if option_count[p, kind] == 1 else "ies were"} open to them'
                          + (f', {richer} held by people with at least two more' if richer else ''))
-        if exhausted:
-            return None, ('; '.join(parts) + '. Every one they could take is held by someone with no more '
-                          'than one more of it, so the type is used up for this round.')
-        reason = (pressure(p, counter, lowest) + '; '.join(parts) + '. Those exchanges are blocked by rest, '
-                  'same-day, monthly-limit or staffing rules, by the weekend/night/hours bounds, or by '
-                  'the repeats above.')
-        if not proven:
-            reason += ' The search stopped at its limit, so a better arrangement may exist.'
-        return reason, None
+        details = [type_diagnostic(p, kind, counter) for kind in sorted(eligible_types[p])
+                   if counter[p, kind] == lowest]
+        if exhausted and all(row['reason_code'] == 'aggregate_supply_limit' for row in details):
+            return None, ('; '.join(parts) + '. The type is used up for an equal next turn: '
+                          + ' '.join(row['message'] for row in details))
+        return ('; '.join(parts) + '. ' + ' '.join(row['message'] for row in details)), None
 
     trials = 0
     refusals = Counter()
     solves, steps, failed_cycles = [], [], []
-    search_enabled = bool(movable) and max_trials > 0 and max_inspections > 0
+    search_enabled = (bool(movable) and any(len(eligible_types[p]) > 1 for p in people)
+                      and max_trials > 0 and max_inspections > 0)
     inspections = sum(len(allowed[aid]) for aid in movable) if search_enabled else 0
     neighbourhood_search = inspections > full_model_options
     proven = False
     neighbourhoods = 0
+    search_limit = False
 
     def place(chosen):
         """Apply ``chosen`` through the planner; refused complete cycles are returned."""
@@ -523,12 +590,34 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         if not changed:
             return []
         trials += 1
+        proposed_counts = counts()
+        proposed_totals = Counter(state.duties)
+        for aid, p in changed:
+            kind = state.rows[aid]['slot'].duty_type
+            proposed_counts[state.rows[aid]['person'], kind] -= 1
+            proposed_counts[p, kind] += 1
+            proposed_totals[state.rows[aid]['person']] -= 1
+            proposed_totals[p] += 1
+        if not count_fairness_preserved(proposed_totals, count_baseline, state.members_by_level, state.share):
+            refusals['count_fairness'] += 1
+            return [changed]
+        if any(value > baseline for value, baseline in zip(
+                counter_objective(proposed_counts)[:2], (fairness_before[1], fairness_before[0]))):
+            refusals['type_fairness_regression'] += 1
+            return [changed]
+        # Bounded solves can return a safe FEASIBLE assignment worse than the
+        # actual current holders. Preserve the independently scored incumbent.
+        if counter_objective(proposed_counts) >= counter_objective(counts()):
+            refusals['no_objective_improvement'] += 1
+            return [changed]
         ok, code, placed = planner.transfer(changed)
         if ok:
             planner.touched.update(state.rows[aid]['slot'].id for aid, *_ in placed)
             steps.append([[str(aid), str(p)] for aid, p in changed])
             return []
         refusals[code or 'no_safe_exchange'] += 1
+        for aid, p in changed:
+            observed_refusals[p, state.rows[aid]['slot'].duty_type][code or 'no_safe_exchange'] += 1
         # Apply complete cycles one at a time; retry refused ones while others progress.
         edges = {aid: (state.rows[aid]['person'], p) for aid, p in changed}
         batches = [[(aid, chosen[aid]) for aid in group] for group in _cycles(edges)]
@@ -539,6 +628,21 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                 if trials >= max_trials or planner.exhausted:
                     pending.append(batch)
                     continue
+                trial_counts, trial_totals = counts(), Counter(state.duties)
+                for aid, p in batch:
+                    frm, kind = state.rows[aid]['person'], state.rows[aid]['slot'].duty_type
+                    trial_counts[frm, kind] -= 1
+                    trial_counts[p, kind] += 1
+                    trial_totals[frm] -= 1
+                    trial_totals[p] += 1
+                value = counter_objective(trial_counts)
+                if (value >= counter_objective(counts()) or any(new > old for new, old in
+                        zip(value[:2], (fairness_before[1], fairness_before[0])))
+                        or not count_fairness_preserved(trial_totals, count_baseline,
+                                                       state.members_by_level, state.share)):
+                    refusals['component_fairness_regression'] += 1
+                    pending.append(batch)
+                    continue
                 trials += 1
                 ok, code, placed = planner.transfer(batch)
                 if ok:
@@ -547,19 +651,23 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                     progress = True
                 else:
                     refusals[code or 'no_safe_exchange'] += 1
+                    for aid, p in batch:
+                        observed_refusals[p, state.rows[aid]['slot'].duty_type][code or 'no_safe_exchange'] += 1
                     pending.append(batch)
             batches = pending
         failed_cycles.extend(batches)
         return batches
 
-    def objective():
-        current = counts()
-        excess = rounds_of(current)
-        return (sum(rounds_cost(excess[p]) for p in people),
+    def counter_objective(current):
+        vector = type_fairness_vector(current, eligible_types, cohorts=level_of)
+        return (vector[1], vector[0], vector[3], vector[2],
                 sum((current[p, k] * SCALE - round(targets[p, k] * SCALE)) ** 2
                     for p in people for k in eligible_types[p]))
 
-    def partners(focus, current):
+    def objective():
+        return counter_objective(counts())
+
+    def partners(focus, current, size=NEIGHBOURHOOD_SIZE):
         """People who could exchange usefully with ``focus``: they hold the types the
         focus person is shortest of (and may take), or could take their surplus."""
         kinds = eligible_types[focus]
@@ -578,27 +686,27 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                         take[p] += 1
         ranked = sorted((p for p in set(give) | set(take) if p in level_of),
                         key=lambda p: (-(give[p] > 0 and take[p] > 0), -(give[p] + take[p]), state.person_key(p)))
-        return [focus, *ranked[:NEIGHBOURHOOD_SIZE - 1]]
+        return [focus, *ranked[:size - 1]]
 
-    def exchange_search(deadline):
+    def exchange_search(deadline, inspection_limit, *, peer_pressure=True, preserve_prefix=False):
         """Fast targeted exchanges before the neighbourhood solves: for each person
         outside the rounds rule, a pair swap or three-person rotation that gives
         them a type they are short of. Each candidate is screened here (rest,
         bounds, objective) and then checked in full by the planner's transfer."""
-        nonlocal trials
+        nonlocal trials, inspections
         current = counts()
+        current_objective = counter_objective(current)
+        from app.services.duty_type_search_score import DutyTypeSearchScore
+        search_score = DutyTypeSearchScore(current, eligible_types, level_of, targets, SCALE)
         totals = metric_totals()
         held = defaultdict(set)
         for aid in movable:
             held[state.rows[aid]['person']].add(aid)
         refused = set()  # exchanges the planner refused are not retried
 
-        goals = {p: [(k, round(targets[p, k] * SCALE)) for k in sorted(eligible_types[p])] for p in people}
-
-        def person_cost(p):
-            values = {k: current[p, k] for k in eligible_types[p]}
-            return (rounds_cost(rounds_excess(values, eligible_types[p])),
-                    sum((current[p, k] * SCALE - goal) ** 2 for k, goal in goals.get(p, ())))
+        def local_budget_left():
+            return (perf_counter() < deadline and inspections < inspection_limit
+                    and trials < max_trials and not planner.exhausted)
 
         def fits(p, incoming, outgoing):
             if blocked_by_fixed(incoming, p):
@@ -622,29 +730,42 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         def attempt(pairs, feasible):
             """``pairs``: [(aid, to)]. Apply if it improves the objective, then passes the
             ``feasible`` screen (rest), the bounds and the planner's full transfer."""
-            nonlocal trials
+            nonlocal trials, current_objective, inspections
+            if not local_budget_left() or inspections + len(pairs) > inspection_limit:
+                return False
+            inspections += len(pairs)
             key = tuple(sorted((str(aid), str(to)) for aid, to in pairs))
             if key in refused:
                 return False
             people_touched = {state.rows[aid]['person'] for aid, _ in pairs} | {to for _, to in pairs}
-            before_cost = [person_cost(p) for p in people_touched]
+            before_cost = current_objective
             changes = defaultdict(Counter)
+            proposed_totals = Counter(state.duties)
             for aid, to in pairs:
                 frm, kind = state.rows[aid]['person'], state.rows[aid]['slot'].duty_type
                 current[frm, kind] -= 1
                 current[to, kind] += 1
+                proposed_totals[frm] -= 1
+                proposed_totals[to] += 1
                 for m in METRICS:
                     changes[frm][m] -= measure[aid][m]
                     changes[to][m] += measure[aid][m]
-            after_cost = [person_cost(p) for p in people_touched]
-            better = (sum(c[0] for c in after_cost), sum(c[1] for c in after_cost)) < (
-                sum(c[0] for c in before_cost), sum(c[1] for c in before_cost))
-            ok = better and feasible() and bounds_ok(changes) and trials < max_trials and not planner.exhausted
+            score_trial = search_score.trial(current, people_touched)
+            after_cost = score_trial[0]
+            better = (after_cost < before_cost and all(value <= base for value, base
+                      in zip(after_cost[:2], (fairness_before[1], fairness_before[0]))))
+            if preserve_prefix:
+                better = better and all(new <= old for new, old in zip(after_cost[:2], before_cost[:2]))
+            ok = (better and count_fairness_preserved(proposed_totals, count_baseline,
+                  state.members_by_level, state.share) and feasible() and bounds_ok(changes)
+                  and trials < max_trials and not planner.exhausted)
             if ok:
                 trials += 1
                 ok, code, placed = planner.transfer(pairs)
                 if not ok:
                     refusals[code or 'no_safe_exchange'] += 1
+                    for aid, to in pairs:
+                        observed_refusals[to, state.rows[aid]['slot'].duty_type][code or 'no_safe_exchange'] += 1
                     refused.add(key)
             if not ok:
                 for aid, to in pairs:
@@ -652,6 +773,8 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                     current[frm, kind] += 1
                     current[to, kind] -= 1
                 return False
+            current_objective = after_cost
+            search_score.accept(score_trial)
             for aid, frm, _ub, to, _ua in placed:
                 held[frm].discard(aid)
                 held[to].add(aid)
@@ -663,40 +786,99 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
             return True
 
         exchanges, improved = 0, True
-        while improved and perf_counter() < deadline and trials < max_trials and not planner.exhausted:
+        while improved and local_budget_left():
             improved = False
+            # A person can be within their own rounds while holding more of a
+            # particular type than an eligible peer. Search that axis explicitly;
+            # the personal shortest-type search below cannot discover every such
+            # exchange. The shared score and canonical transfer remain decisive.
+            pressure = []
+            for b in movable if peer_pressure else ():
+                q = state.rows[b]['person']
+                kind = state.rows[b]['slot'].duty_type
+                for p in eligible[b] - {q}:
+                    if level_of.get(p) != level_of.get(q):
+                        continue
+                    gap = current[q, kind] - current[p, kind]
+                    if gap > 1:
+                        pressure.append((-gap, state.person_key(p), str(b), b, p))
+            for _, _, _, b, p in sorted(pressure):
+                if not local_budget_left():
+                    break
+                q = state.rows[b]['person']
+                kind = state.rows[b]['slot'].duty_type
+                if current[q, kind] <= current[p, kind] + 1:
+                    continue
+                if not state.rows[b].get('extra') and attempt([(b, p)], lambda: fits(p, b, None)):
+                    improved = True
+                    exchanges += 1
+                    break
+                alternatives = sorted(held[p], key=lambda aid: (
+                    current[q, state.rows[aid]['slot'].duty_type] - current[p, state.rows[aid]['slot'].duty_type], str(aid)))
+                for a in alternatives:
+                    if not local_budget_left():
+                        break
+                    if (state.rows[a]['slot'].duty_type == kind
+                            or state.rows[a].get('extra') != state.rows[b].get('extra')
+                            or q not in eligible[a]):
+                        continue
+                    if attempt([(a, q), (b, p)], lambda: fits(p, b, a) and fits(q, a, b)):
+                        improved = True
+                        exchanges += 1
+                        break
+                if improved:
+                    break
+            if improved:
+                continue
             excess = rounds_of(current)
-            for p in sorted((q for q in people if excess[q]), key=lambda q: (-excess[q], state.person_key(q))):
-                if perf_counter() >= deadline:
+            missing = {p: sum(current[p, k] == 0 for k in eligible_types[p]) for p in people}
+            for p in sorted((q for q in people if excess[q] or missing[q]),
+                            key=lambda q: (-excess[q], -missing[q], state.person_key(q))):
+                if not local_budget_left():
                     break
                 values = {k: current[p, k] for k in eligible_types[p]}
-                if not rounds_excess(values, eligible_types[p]):
+                if not values or (not rounds_excess(values, eligible_types[p]) and all(values.values())):
                     continue
                 low, high = min(values.values()), max(values.values())
-                surplus = sorted(aid for aid in held[p] if values.get(state.rows[aid]['slot'].duty_type) == high)
+                surplus = sorted((aid for aid in held[p] if values.get(state.rows[aid]['slot'].duty_type, 0) >= low + 2
+                                  or values.get(state.rows[aid]['slot'].duty_type) == high),
+                                 key=lambda aid: (-values.get(state.rows[aid]['slot'].duty_type, 0), str(aid)))
                 wanted = sorted((aid for aid in movable if values.get(state.rows[aid]['slot'].duty_type) == low
                                  and state.rows[aid]['person'] != p and p in eligible[aid]),
                                 key=lambda aid: (-current[state.rows[aid]['person'], state.rows[aid]['slot'].duty_type],
                                                  str(aid)))
                 done = False
                 for b in wanted:
+                    if not local_budget_left():
+                        break
                     q = state.rows[b]['person']
+                    if not state.rows[b].get('extra') and attempt([(b, p)], lambda: fits(p, b, None)):
+                        done = True
+                        break
                     for a in surplus:
+                        if not local_budget_left():
+                            break
                         if state.rows[a].get('extra') != state.rows[b].get('extra') or q not in eligible[a]:
                             continue
                         if attempt([(a, q), (b, p)], lambda: fits(p, b, a) and fits(q, a, b)):
                             done = True
                             break
-                    if done or perf_counter() >= deadline:
+                    if done or not local_budget_left():
                         break
                     # Rotation: q gives b to p, p gives a to r, r gives c to q.
                     for a in surplus:
+                        if not local_budget_left():
+                            break
                         if state.rows[a].get('extra') != state.rows[b].get('extra') or not fits(p, b, a):
                             continue
                         for r in sorted(eligible[a] - {p, q}, key=str):
+                            if not local_budget_left():
+                                break
                             if blocked_by_fixed(a, r):
                                 continue
                             for c in sorted(held[r], key=str):
+                                if not local_budget_left():
+                                    break
                                 if state.rows[c].get('extra') != state.rows[a].get('extra') or q not in eligible[c]:
                                     continue
                                 if attempt([(b, p), (a, r), (c, q)], lambda: fits(q, c, b) and fits(r, a, c)):
@@ -704,9 +886,9 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                                     break
                             if done:
                                 break
-                        if done or perf_counter() >= deadline:
+                        if done or not local_budget_left():
                             break
-                    if done or perf_counter() >= deadline:
+                    if done or not local_budget_left():
                         break
                 if done:
                     exchanges += 1
@@ -741,31 +923,40 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
             nogoods.extend(refused)
             if trials >= max_trials or planner.exhausted:
                 break
+        search_limit = not proven
     elif search_enabled:
         nogoods, tried = [], set()
         improved = True
         deadline = perf_counter() + neighbourhood_budget_seconds
         # Fast targeted exchanges first; exact neighbourhoods use any time left once
         # they stop finding improvements.
-        local_exchanges = exchange_search(deadline)
+        local_started = perf_counter()
+        local_inspection_limit = inspections + int(max(0, max_inspections - inspections) * .60)
+        local_exchanges = exchange_search(local_started + max(0, neighbourhood_budget_seconds) * .50,
+                                         local_inspection_limit)
+        local_seconds = perf_counter() - local_started
+        solver_deadline = deadline - max(0, neighbourhood_budget_seconds) / 6
 
         def budget_left():
-            return (neighbourhoods < max_neighbourhoods and trials < max_trials and not planner.exhausted
-                    and perf_counter() < deadline)
+            return (neighbourhoods < max_neighbourhoods and trials < max_trials
+                    and inspections < max_inspections and not planner.exhausted
+                    and perf_counter() < solver_deadline)
 
-        while improved and budget_left():
+        neighbourhood_size = NEIGHBOURHOOD_SIZE
+        while budget_left():
             improved = False
             current = counts()
             excess = rounds_of(current)
+            missing = {p: sum(current[p, k] == 0 for k in eligible_types[p]) for p in people}
             deviation = {p: max((abs(current[p, k] - targets[p, k]) for k in eligible_types[p]), default=0)
                          for p in people}
-            focus_order = sorted((p for p in people if excess[p] or deviation[p] > 1 + 1e-9),
-                                 key=lambda p: (-excess[p], -deviation[p], state.person_key(p)))
+            focus_order = sorted((p for p in people if missing[p] or excess[p] or deviation[p] > 1 + 1e-9),
+                                 key=lambda p: (-excess[p], -missing[p], -deviation[p], state.person_key(p)))
             for focus in focus_order:
                 if not budget_left():
                     break
                 current = counts()
-                members = partners(focus, current)
+                members = partners(focus, current, neighbourhood_size)
                 held = tuple(sorted((str(aid), str(state.rows[aid]['person'])) for aid in movable
                                     if state.rows[aid]['person'] in members))
                 key = (frozenset(members), held)
@@ -782,38 +973,59 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                 nogoods.extend(place(chosen))
                 if objective() < before_value:
                     improved = True
-        solves.append(dict(local_exchanges=local_exchanges, neighbourhoods=neighbourhoods,
+            if not improved:
+                if neighbourhood_size >= min(32, len(people)):
+                    break
+                neighbourhood_size = min(32, len(people), neighbourhood_size * 2)
+        # Constraint neighborhoods can unlock a short ordinary exchange chain.
+        # Reserve a final personal-rounds pass instead of ending immediately at
+        # the last solver's incumbent. The same full objective and guards apply.
+        polish_started = perf_counter()
+        polish_exchanges = exchange_search(deadline, max_inspections,
+                                           peer_pressure=False, preserve_prefix=True)
+        polish_seconds = perf_counter() - polish_started
+        search_limit = not budget_left()
+        solves.append(dict(local_exchanges=local_exchanges, local_seconds=round(local_seconds, 3),
+                           polish_exchanges=polish_exchanges, polish_seconds=round(polish_seconds, 3),
+                           inspections=inspections, transfer_trials=trials, neighbourhoods=neighbourhoods,
                            refused_exchanges=len(failed_cycles), budget_reached=not budget_left()))
         final_counts, final_holder = counts(), {aid: state.rows[aid]['person'] for aid in movable}
-        proven = not any(round_status(p, final_counts, final_holder)[0] for p in people)
+        # A local search/supply heuristic is never a global optimality proof.
+        proven = False
     after, after_totals = counts(), metric_totals()
     after_gaps = level_gaps(after_totals)
-    assert dict(state.duties) == before_counts
-    assert dict(state.extra_count) == before_extra
+    if not count_fairness_preserved(state.duties, count_baseline, state.members_by_level, state.share):
+        raise ValueError('Duty-type exchanges worsened the selected count-fairness policy')
+    if dict(state.extra_count) != before_extra:
+        raise ValueError('Duty-type exchanges changed personal extra-duty credits')
+    fairness_after = type_fairness_vector(after, eligible_types, cohorts=level_of)
+    if any(value > baseline for value, baseline in zip(fairness_after[:2], fairness_before[:2])):
+        raise ValueError('Duty-type exchanges worsened a protected fairness measure')
     final = holders()
     net = {aid: (aid, *start[aid], *final[aid]) for aid in movable if start[aid] != final[aid]}
     swaps = cycles = 0
-    changed_reason = ('Duty-type rounds: each person works through every duty type they are eligible for '
-                      'before repeating one. Individual totals and extra-duty credits are unchanged; weekend, '
+    changed_reason = ('Duty-type rounds and fairness: eligible first turns and peer distribution precede repeats. '
+                      'The achieved total-count fairness policy and extra-duty credits are preserved; weekend, '
                       'night, holiday, 24-hour and hours balance stay within the call-level bounds.')
     if net:
         base_moves = list(planner.moves)
         groups = _cycles({aid: (item[1], item[3]) for aid, item in net.items()})
         for group in groups:
-            swaps += int(len(group) == 2)
-            cycles += int(len(group) > 2)
+            balanced = Counter(net[aid][1] for aid in group) == Counter(net[aid][3] for aid in group)
+            swaps += int(balanced and len(group) == 2)
+            cycles += int(balanced and len(group) > 2)
             if record_moves:
                 first_move = len(planner.moves)
-                planner.record('swap' if len(group) > 1 else 'move', [net[aid] for aid in group])
+                planner.record('swap' if balanced and len(group) > 1 else 'move', [net[aid] for aid in group])
                 for move in planner.moves[first_move:]:
                     move['reason'] = changed_reason
             else:
                 planner.touched.update(state.rows[aid]['slot'].id for aid in group)
         if record_moves:
             planner.moves = _merge(base_moves, planner.moves[len(base_moves):], changed_reason)
-            planner.swaps += len(groups)
+            planner.swaps += swaps + cycles
     rounds_before, rounds_after = rounds_of(before), rounds_of(after)
-    mix_budget_exhausted = trials >= max_trials or planner.exhausted
+    mix_budget_exhausted = trials >= max_trials or inspections >= max_inspections or planner.exhausted
     planner.exhausted = earlier_budget_exhausted or planner.exhausted
 
     start_holder = {aid: start[aid][0] for aid in movable}
@@ -821,17 +1033,34 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
     status_before = {p: round_status(p, before, start_holder) for p in people}
     status_after = {p: round_status(p, after, final_holder) for p in people}
 
+    type_coverage = []
+    for level, members in sorted(state.members_by_level.items()):
+        for kind in sorted({k for p in members for k in eligible_types[p]}):
+            peers = [p for p in members if kind in eligible_types[p]]
+            old, new = [before[p, kind] for p in peers], [after[p, kind] for p in peers]
+            type_coverage.append(dict(call_level=level, duty_type=kind, eligible_members=len(peers),
+                assigned=sum(new), zero_before=old.count(0), zero_after=new.count(0),
+                minimum_before=min(old), maximum_before=max(old), minimum_after=min(new), maximum_after=max(new),
+                first_turn_capacity_upper_bound=min(len(peers), sum(new))))
     status = 'replayed_review' if reviewed is not None else (
         'proposal_refinement' if record_moves else 'offline_study_only')
     result = dict(
-        status=status, rule='rounds', swaps=swaps, cycles=cycles, search_steps=len(steps),
+        status=status, rule='rounds', type_coverage=type_coverage, swaps=swaps, cycles=cycles, search_steps=len(steps),
         trials=trials, trial_limit=max_trials, inspections=inspections, inspection_limit=max_inspections,
-        limit_reached=bool(search_enabled and not proven) or mix_budget_exhausted,
+        limit_reached=search_limit or mix_budget_exhausted,
         method='neighbourhoods' if neighbourhood_search else 'exact_model', neighbourhoods=neighbourhoods,
+        target_basis='phase_start_movable_load',
         optimal=proven, prior_stage_budget_exhausted=earlier_budget_exhausted,
+        proof_scope='current_holder_model_and_canonical_transfer_cuts' if proven else None,
+        search_status='model_optimal' if proven else 'best_found' if search_enabled else 'not_searched',
         mix_work=planner.work - earlier_work, mix_budget_exhausted=mix_budget_exhausted,
         refusals=dict(refusals), refused_exchanges=len(failed_cycles),
         before_score=round(score(before), 4), after_score=round(score(after), 4),
+        disparity_basis='eligible_call_level_peers',
+        first_turn_misses_before=fairness_before[0], first_turn_misses_after=fairness_after[0],
+        worst_type_disparity_before=fairness_before[1] / SCALE,
+        worst_type_disparity_after=fairness_after[1] / SCALE,
+        people_outside_rounds_nonworsening=fairness_after[2] <= fairness_before[2],
         rounds_before=sum(v * v for v in rounds_before.values()),
         rounds_after=sum(v * v for v in rounds_after.values()),
         people_outside_rounds_before=sum(1 for v in rounds_before.values() if v),
@@ -840,6 +1069,9 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
         round_exceptions_after=sum(1 for v in status_after.values() if v[0]),
         supply_limited_after=sum(1 for v in status_after.values() if v[1]),
         duty_counts_preserved=dict(state.duties) == before_counts,
+        total_count_fairness_preserved=True,
+        personal_count_changes=[dict(person_id=str(p), before=before_counts.get(p, 0), after=state.duties.get(p, 0))
+                                for p in people if before_counts.get(p, 0) != state.duties.get(p, 0)],
         extra_credits_preserved=dict(state.extra_count) == before_extra,
         profile_counts_preserved=profiles() == before_profiles,
         level_bounds=[dict(call_level=level, **{
@@ -854,11 +1086,15 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=600
                      after={k: after[p, k] for k in types if after[p, k]},
                      targets={k: round(targets[p, k], 3) for k in types if targets[p, k]},
                      eligible_types=sorted(eligible_types[p]),
+                     total_before=before_counts.get(p, 0), total_after=state.duties.get(p, 0),
+                     missing_types=sorted(k for k in eligible_types[p] if not after[p, k]),
+                     type_diagnostics=[type_diagnostic(p, k, after) for k in sorted(eligible_types[p])
+                                       if not after[p, k] or rounds_after[p]],
                      rounds_before=rounds_before[p], rounds_after=rounds_after[p],
                      round_exception=status_after[p][0], round_note=status_after[p][1]) for p in people],
         limitations=['Rounds rule: within each person\'s eligible duty types, a type repeats only when the '
-                     'others are done for the round or impossible for them. Each person\'s total duties and '
-                     'extra-duty credits stay fixed. Weekend, night, holiday and 24-hour counts may differ by '
+                     'others are done for the round or impossible for them. Total-count fairness and '
+                     'extra-duty credits stay protected; personal duty totals may change. Weekend, night, holiday and 24-hour counts may differ by '
                      f'up to {COUNT_TOLERANCE} within a call level (or the existing gap, if larger) and hours by '
                      f'up to {HOURS_TOLERANCE_MINUTES // 60} (or the existing gap). Fixed rows stay fixed; '
                      'ledger-backed duties exchange only with each other. Reviewed Apply and independent '

@@ -109,9 +109,8 @@ def test_a_blocked_fair_exchange_is_reported_as_an_exception_with_its_cause(db):
     rows = {row['person_id']: row for row in result['people']}
     # B holds four R_SHORT-free months next to protected 24-hour duties: rest blocks it.
     assert rows[str(b.id)]['round_exception'] and 'blocked by rest' in rows[str(b.id)]['round_exception']
-    # Staffing pressure is named: four R_LONG duties need two people to hold two each.
-    assert rows[str(b.id)]['round_exception'].startswith(
-        'R_LONG has 4 duties for 2 eligible people (2.0 each), so the people who can do it must repeat it.')
+    assert any(d['duty_type'] == 'R_SHORT' and d['reason_code'] == 'fixed_rest_or_overlap'
+               for d in rows[str(b.id)]['type_diagnostics'])
     assert result['round_exceptions_after'] >= 1
 
 
@@ -233,5 +232,9 @@ def test_rounds_never_trade_a_duty_into_a_rest_conflict_with_a_fixed_24_hour_dut
         assign(db, make_slot(db, unit, date(2026, 5, day), level='2ND_CALL', duty_type='R_LONG', hours=12), b)
     db.commit()
     state, planner, result = run(db)
-    assert type_mix(state)[a.id] == Counter({'R_SHORT': 4})
-    assert not planner.moves and result['people_outside_rounds_after'] == 2
+    assert type_mix(state)[b.id]['R_SHORT'] == 0
+    # Other safe transfers may improve the original 4-versus-8 total imbalance.
+    assert result['total_count_fairness_preserved']
+    for aid, row in state.rows.items():
+        if not row['movable']:
+            assert row['person'] == db.get(DutyAssignment, aid).person_id

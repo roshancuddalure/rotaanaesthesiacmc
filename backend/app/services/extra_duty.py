@@ -1364,10 +1364,11 @@ def _build_plan(db: Session, month: str, mode: str = MODE_STANDARD, *, cache_jus
         previous = [slot.starts_at - e.ends_at for e in entries if e.ends_at <= slot.starts_at]
         target = slot_target(slot, pid)
         type_counts = Counter(e.duty_type for e in month_entries)
+        from app.services.duty_type_opportunities import structural_types
         result = {
             "ledger_count": int(base["count"]) + plan_ledger[pid],
             "same_duty_type": type_counts[slot.duty_type],
-            "duty_rounds": greedy_penalty(type_counts, slot.duty_type),
+            "duty_rounds": greedy_penalty(type_counts, slot.duty_type, structural_types(ctx, pid)),
             "last_extra_date": last.isoformat() if last else None,
             "month_duties": len(month_entries),
             "month_24hr": sum(1 for e in month_entries if e.is_24hr),

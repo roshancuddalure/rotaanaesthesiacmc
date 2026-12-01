@@ -18,7 +18,6 @@ def test_copied_snapshot_loads_scope_once_and_new_snapshot_sees_scope_change(db)
     setup_month(db, [unit])
     slots = [make_slot(db, unit, date(2026, 5, day)) for day in (3, 7, 11)]
     db.commit()
-    context = candidate_context(db, '2026-05')
     queries = []
 
     def observe(_connection, _cursor, statement, _parameters, _context, _many):
@@ -27,6 +26,7 @@ def test_copied_snapshot_loads_scope_once_and_new_snapshot_sees_scope_change(db)
 
     event.listen(db.bind, 'before_cursor_execute', observe)
     try:
+        context = candidate_context(db, '2026-05')
         for slot in slots:
             narrowed = replace(context, postings=list(context.postings))
             result = validate_assignment(db, slot=slot, person=person,

@@ -388,7 +388,8 @@ def solve_month(
             equality_lower += min(increments)
     bounds["call_level_equality"] = 0 if covered_enabled(context) else equality_lower
     bounds["preferences"] = pref_lower
-    bounds.update({name: 0 for name in ("worst_call_gap", "call_gap_total", "duty_rounds", "duty_type_spread",
+    bounds.update({name: 0 for name in ("worst_call_gap", "call_gap_total", "type_first_turns", "worst_type_disparity",
+                                        "people_outside_type_rounds", "duty_rounds", "duty_type_spread",
                                         "hours_burden", "extra_burden")})
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = 1

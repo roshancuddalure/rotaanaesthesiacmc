@@ -14,7 +14,7 @@ from app.services.rota_safety import rule_for_slot
 from app.services.allocation_equality import equality_terms
 from app.services.allocation_fairness_policy import person_target
 from app.services.allocation_covered_targets import enabled as covered_enabled
-from app.services.allocation_duty_rounds import add_convex, add_rounds_cost, rounds_cost, rounds_excess
+from app.services.allocation_duty_rounds import add_convex, add_rounds_cost, rounds_cost, rounds_excess, type_fairness_vector, add_type_fairness_terms
 
 
 @dataclass
@@ -115,8 +115,13 @@ def build_objectives(model, variables, candidates, slots, context, *, targets,
     for person in by_person:
         for a in context.assignments_by_person.get(UUID(person), []):
             base_types[person][a.duty_slot.duty_type] += 1
-    eligible_types = {person: sorted({slots[s].duty_type for s, _ in rows}) for person, rows in by_person.items()}
+    from app.services.duty_type_opportunities import structural_types
+    type_context = getattr(context, 'duty_type_context', None)
+    eligible_types = {person: sorted({slots[s].duty_type for s, _ in rows} |
+        (set(structural_types(type_context, UUID(person))) if type_context is not None else set()))
+        for person, rows in by_person.items()}
     rounds_terms, spread_terms = [], []
+    type_exprs = {}
     for person, rows in by_person.items():
         counts = []
         for kind in eligible_types[person]:
@@ -125,13 +130,17 @@ def build_objectives(model, variables, candidates, slots, context, *, targets,
             count = model.new_int_var(base, base + len(options), f"type{person}{kind}")
             model.add(count == base + sum(options))
             counts.append(count)
+            type_exprs[person, kind] = count
             spread_terms.append(add_convex(model, base, options, lambda c: c * c))
         if len(counts) > 1:
             top = max(base_types[person].values(), default=0) + len(rows)
             rounds_terms.append(add_rounds_cost(model, counts, top))
     tiers += equality_tiers
     rounds_index = next((i for i, (name, _) in enumerate(tiers) if name == "hours_burden"), len(tiers))
-    tiers[rounds_index:rounds_index] = [("duty_rounds", sum(rounds_terms)),
+    type_tiers = add_type_fairness_terms(model, type_exprs, eligible_types,
+        sum(len(rows) for rows in by_person.values()) +
+        max((sum(counts.values()) for counts in base_types.values()), default=0), cohorts=level_of)
+    tiers[rounds_index:rounds_index] = list(reversed(type_tiers[:2])) + [("duty_rounds", sum(rounds_terms))] + type_tiers[2:] + [
                                         ("duty_type_spread", sum(spread_terms))]
     tiers += [
         ("weekend_burden", weekends),
@@ -211,14 +220,18 @@ def build_objectives(model, variables, candidates, slots, context, *, targets,
                         ranked += (8 - days) * weights["spacing"]
         result.append(ranked)
         rounds_value = spread_value = 0
+        type_counts = {}
         for person, rows in by_person.items():
             held = dict(base_types[person])
             for s, _ in rows:
                 if choices.get(s) == person:
                     held[slots[s].duty_type] = held.get(slots[s].duty_type, 0) + 1
+            type_counts.update({(person, kind): held.get(kind, 0) for kind in eligible_types[person]})
             rounds_value += rounds_cost(rounds_excess(held, eligible_types[person]))
             spread_value += sum(held.get(k, 0) ** 2 - base_types[person][k] ** 2 for k in eligible_types[person])
-        result[rounds_index:rounds_index] = [rounds_value, spread_value]
+        result[rounds_index:rounds_index] = [*reversed(type_fairness_vector(
+            type_counts, eligible_types, cohorts=level_of)[:2]), rounds_value,
+            type_fairness_vector(type_counts, eligible_types, cohorts=level_of)[2], spread_value]
         if mode != "preferences" or enhance_equality:
             result.append(pref)
         if originals and enhance_equality:

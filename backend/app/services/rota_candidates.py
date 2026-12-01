@@ -104,10 +104,12 @@ class CandidateContext:
     # Scope is immutable within this planning snapshot. Keep it when dataclass
     # copies narrow postings for individual validation; dynamic attributes vanish.
     allocation_scope_cache: dict = field(default_factory=dict)
+    duty_type_context: object | None = None
 
 
 def candidate_context(db: Session, month: str, *, prospective_slots=(), rules=None) -> CandidateContext:
     began = perf_counter()
+    prospective_slots = tuple(prospective_slots)
     starts_on, ends_on = month_bounds(month)
     if rules is None:
         _rule_version, rules = get_phase_one_rules(db)
@@ -169,6 +171,28 @@ def candidate_context(db: Session, month: str, *, prospective_slots=(), rules=No
         timings={"load_ms": 0.0, "validation_ms": 0.0, "scoring_ms": 0.0, "safety_ms": 0.0},
     )
     result.ot_guard = ot_guard
+    # Reuse the canonical dated eligibility context without coupling structural
+    # opportunities to the changing provisional-assignment order.
+    from app.models import Unit
+    from app.services.extra_duty import ExtraDutyContext
+    from app.services.allocation_scope import locked_unit_ids
+    opportunity_slots = list(db.scalars(select(DutySlot).where(
+            DutySlot.duty_date >= starts_on, DutySlot.duty_date <= ends_on,
+            DutySlot.source == PHASE4_SLOT_SOURCE)))
+    opportunity_slots = list({getattr(s, 'id', None) or (
+        s.duty_date, s.duty_type, s.unit_id, s.starts_at, s.ends_at): s
+        for s in [*opportunity_slots, *prospective_slots]}.values())
+    result.duty_type_context = ExtraDutyContext(month=month, rules=rules, postings=postings,
+        leaves=leaves, assignments=[], slots=[],
+        units={u.id: u for u in db.scalars(select(Unit))})
+    result.duty_type_context.slots = opportunity_slots
+    period_id = next((getattr(s, 'rota_period_id', None) for s in opportunity_slots
+                      if getattr(s, 'rota_period_id', None)), None)
+    if period_id is None:
+        period_id = db.scalar(select(RotaPeriod.id).where(
+            RotaPeriod.starts_on == starts_on, RotaPeriod.ends_on == ends_on))
+    if period_id is not None:
+        result.duty_type_context.included_unit_ids = locked_unit_ids(db, period_id, result)
     result.timings["load_ms"] = (perf_counter() - began) * 1000
     return result
 
@@ -227,7 +251,7 @@ def active_slots_for_person(assignments: list[DutyAssignment], slot: DutySlot) -
 
 
 def duty_counts(
-    slots: list[DutySlot], target_slot: DutySlot, rules: RotaPhaseOneRules
+    slots: list[DutySlot], target_slot: DutySlot, rules: RotaPhaseOneRules, eligible_types=None
 ) -> dict[str, int]:
     target_group = rule_group_for_slot(target_slot, rules)
     target_campus = campus_for_slot(target_slot)
@@ -243,7 +267,7 @@ def duty_counts(
         "weekend_24hr": sum(1 for slot in slots if slot.is_24hr and slot.duty_date.weekday() >= 5),
         "same_group": sum(1 for slot in slots if rule_group_for_slot(slot, rules) == target_group),
         "same_duty_type": sum(1 for slot in slots if slot.duty_type == target_slot.duty_type),
-        "duty_rounds": greedy_penalty(Counter(slot.duty_type for slot in slots), target_slot.duty_type),
+        "duty_rounds": greedy_penalty(Counter(slot.duty_type for slot in slots), target_slot.duty_type, eligible_types),
         "same_campus": sum(
             1 for slot in slots if target_campus and campus_for_slot(slot) == target_campus
         ),
@@ -470,7 +494,10 @@ def candidate_to_dict(
         context.assignments_by_person.get(person_id, []),
         slot,
     )
-    counts = duty_counts(person_slots, slot, context.rules)
+    from app.services.duty_type_opportunities import structural_types
+    opportunity_context = getattr(context, "duty_type_context", None)
+    types = structural_types(opportunity_context, person_id) if opportunity_context is not None else None
+    counts = duty_counts(person_slots, slot, context.rules, types)
     rest_gap_hours = nearest_rest_gap_hours(
         nearby_duties(
             db,

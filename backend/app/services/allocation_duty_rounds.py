@@ -80,13 +80,82 @@ def add_convex(model, base, options, cost):
     return sum((cost(base + n) - cost(base + n - 1)) * step for n, step in enumerate(steps, 1))
 
 
-def greedy_penalty(type_counts, duty_type):
+def greedy_penalty(type_counts, duty_type, eligible_types=None):
     """Ranking penalty for giving a person one more ``duty_type``.
 
-    Only types the person already holds are compared, so a type they cannot do
-    never counts against them. Fewer of this type, and this type being their
-    least-held, rank first.
+    Zero-held eligible types count. An omitted eligibility set is a legacy
+    fallback for callers with no scheduling context; all allocation paths supply
+    the dated opportunity set. An ineligible type never creates a false deficit.
     """
     held = type_counts.get(duty_type, 0)
-    lowest = min([held, *(count for count in type_counts.values() if count)])
+    kinds = set(type_counts) if eligible_types is None else set(eligible_types)
+    kinds.add(duty_type)
+    lowest = min(type_counts.get(kind, 0) for kind in kinds)
     return min(GREEDY_CAP, REPEAT_WEIGHT * (held - lowest) + TYPE_WEIGHT * held)
+
+
+def type_fairness_vector(counts, eligible, *, targets=None, cohorts=None, scale=100):
+    """Independent value of the shared type objectives (lower is better).
+
+    First turns and worst peer disparity precede reducing the number of people
+    outside rounds, then repeat severity. Opportunity targets centre peer gaps
+    when availability or fixed duties differ. No ineligible zero is counted.
+    """
+    from collections import defaultdict
+    peers = defaultdict(list)
+    missing = outside = repeat = 0
+    for person, kinds in eligible.items():
+        values = {kind: counts.get((person, kind), 0) for kind in kinds}
+        missing += sum(value == 0 for value in values.values())
+        excess = rounds_excess(values, kinds)
+        outside += bool(excess)
+        repeat += rounds_cost(excess)
+        for kind, value in values.items():
+            target = 0 if targets is None else targets.get((person, kind), 0)
+            peers[(None if cohorts is None else cohorts.get(person), kind)].append(
+                value * scale - round(target * scale))
+    worst = max((max(values) - min(values) for values in peers.values()), default=0)
+    return missing, worst, outside, repeat
+
+
+def add_type_fairness_terms(model, counts, eligible, top, *, targets=None, cohorts=None, scale=100):
+    """Exact model expressions corresponding to the first three vector fields."""
+    from collections import defaultdict
+    zeros, outside, peers = [], [], defaultdict(list)
+    target_bound = max((abs(round(value * scale)) for value in (targets or {}).values()), default=0)
+    bound = max(1, top * scale + target_bound)
+    for person, kinds in eligible.items():
+        values = []
+        for kind in kinds:
+            count = counts.get((person, kind), 0)
+            values.append(count)
+            if isinstance(count, int):
+                zero = int(count == 0)
+            else:
+                zero = model.new_bool_var('')
+                model.add(count == 0).only_enforce_if(zero)
+                model.add(count >= 1).only_enforce_if(zero.Not())
+            zeros.append(zero)
+            target = 0 if targets is None else targets.get((person, kind), 0)
+            peers[(None if cohorts is None else cohorts.get(person), kind)].append(
+                count * scale - round(target * scale))
+        if len(values) > 1 and all(isinstance(value, int) for value in values):
+            outside.append(int(max(values) - min(values) > 1))
+        elif len(values) > 1:
+            high, low = model.new_int_var(0, top, ''), model.new_int_var(0, top, '')
+            model.add_max_equality(high, values)
+            model.add_min_equality(low, values)
+            bad = model.new_bool_var('')
+            model.add(high - low >= 2).only_enforce_if(bad)
+            model.add(high - low <= 1).only_enforce_if(bad.Not())
+            outside.append(bad)
+    gaps = []
+    for values in peers.values():
+        high, low = model.new_int_var(-bound, bound, ''), model.new_int_var(-bound, bound, '')
+        model.add_max_equality(high, values)
+        model.add_min_equality(low, values)
+        gaps.append(high - low)
+    worst = model.new_int_var(0, 2 * bound, '')
+    model.add_max_equality(worst, gaps or [0])
+    return [('type_first_turns', sum(zeros)), ('worst_type_disparity', worst),
+            ('people_outside_type_rounds', sum(outside))]

@@ -56,7 +56,16 @@ def run(db, **kwargs):
     counts, credits = dict(state.duties), dict(state.extra_count)
     covered = {aid: row['slot'].id for aid, row in state.rows.items()}
     result = refine_duty_mix(state, planner=planner, **kwargs)
-    assert dict(state.duties) == counts
+    # Joint count/mix repairs may change personal totals while preserving or
+    # improving every level's achieved count-fairness measures.
+    for members in state.members_by_level.values():
+        before = [counts.get(p, 0) - state.share.get(p, 0) for p in members]
+        after = [state.duties.get(p, 0) - state.share.get(p, 0) for p in members]
+        if members:
+            assert sum(state.duties.get(p, 0) for p in members) == sum(counts.get(p, 0) for p in members)
+            assert max(after) - min(after) <= max(before) - min(before) + 1e-6
+            assert max(map(abs, after)) <= max(map(abs, before)) + 1e-6
+            assert sum(v*v for v in after) <= sum(v*v for v in before) + 1e-6
     assert dict(state.extra_count) == credits
     assert {aid: row['slot'].id for aid, row in state.rows.items()} == covered
     independently_safe(db, state, original)
@@ -106,8 +115,10 @@ def test_rest_after_24_hours_blocks_otherwise_eligible_variety_swap(db):
             duty_type=TYPES[2], hours=24), b, source='manual_rota_board')
     db.commit()
     state, planner, result = run(db)
-    assert result['swaps'] == 0 and not planner.moves
-    assert mix(state)[a.id] == Counter({TYPES[0]: 4})
+    assert not any(move['to_person_id'] == str(b.id) and move['duty_type'] == TYPES[0]
+                   for move in planner.moves)
+    assert result['total_count_fairness_preserved']
+    assert mix(state)[a.id][TYPES[0]] == 4
 
 
 def test_ineligible_call_out_of_scope_and_unposted_people_never_receive_mix_rows(db):

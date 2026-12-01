@@ -1,0 +1,91 @@
+Duty-type fairness - approved audit implementation
+Status: source-stable production comparison passed; deployment and live checks pending. Production unchanged.
+
+Implemented scope
+1. Dated person/type opportunities are shared across ordinary candidate ranking,
+   extra-duty filling and exact generation objectives. Eligible zero-held types
+   remain visible. Scope, dated postings, configured call pools and leave apply.
+2. Both personal variety and same-type peer concentration are optimized. The
+   worst peer gap and missing first turns are explicitly measured, guarded and
+   reported. Repeat severity follows them; advisory targets remain advisory.
+3. Joint count/mix repair may change individual ordinary-duty totals only when
+   the selected monthly count policy is preserved: per-level total, target gap,
+   maximum target deviation and squared deviation cannot worsen. Individual
+   extra-credit totals stay fixed. Canonical clinical transfer validation remains.
+4. Large-month search reserves time AND inspections for local exchanges,
+   constraint neighborhoods and final polishing. Neighborhoods widen8/16/32.
+   Explicit peer-pressure exchanges repair cases missed by personal rounds alone.
+   Indexed trial scores preserve the exact full objective. Polishing cannot
+   worsen either the incumbent peer gap or first-turn coverage.
+5. Review tables show duty-type coverage by call level and individual counts,
+   missing types, actual opportunity counts, observed refusal codes and limits.
+   Aggregate scarcity is not claimed as individual infeasibility. Local search
+   never claims global optimality. Reviewed Apply replays validated steps.
+
+Preserved constraints
+Configured call eligibility; dated posting to an included unit; active status;
+leave including fractional-day rules; same-day/overlap and24-hour rest;
+protected rows; individual limits; staffing and OT; Saturday/Sunday duty rules;
+extra-duty ledger attribution; selected availability/equal-count mode.
+
+Verification evidence (Debug artifacts contain aggregate evidence or isolated fixtures)
+- duty-type-broad-final.xml:187 passed.
+- duty-type-generation-final.xml:55 passed.
+- duty-type-peer-search.xml:97 passed.
+- duty-type-gap-objective-parity.xml:35 passed.
+- duty-type-polish-current.xml:36 current-source audit checks passed.
+- duty-type-gap-integration.xml:122 passed.
+- duty-type-pipeline-final.xml:both complete workflow variants passed.
+- duty-type-large-performance.xml:measured large preview4.52s, existing10s gate passed.
+- duty-type-count-policy-oracle.log:84 exhaustive small count partitions matched.
+- duty-type-incremental-score.log:750 randomized accepted/rejected trial scores matched.
+- duty-type-browser-final.log:six browser/viewport scenarios passed.
+Some runs overlap and precede the final polishing guard; final current-source
+pipeline/rules/build/browser and production comparison are separate release gates.
+
+November comparison checkpoint8 (not final source-stable evidence)
+795 assignment rows preserved. Candidate vs deployed baseline:
+missing eligible person/type pairs125 vs126; worst same-type gap2 vs2;
+repeat-concentration cost166 vs171; people outside raw personal rounds53 vs54.
+No new independent clinical, quota or staffing issues. Reviewed replay matched.
+The source-stability flag caught a guard added during that run. A fresh frozen-
+source comparison is mandatory; these numbers are provisional.
+
+Verified production backup
+backups/production/2026/12-December/2026-12-01_11-03-43_IST_1cd4e30a472c
+Full isolated restore verified52 tables and14630 application rows with matching
+contents. No production clinical data changed during backup or comparison.
+
+Limits
+Fairness is bounded by actual eligible opportunities, supply and safety rules.
+A zero count alone is not proof of unfairness. Exact global equality is not
+promised. Large-month search is bounded and may find different valid proposals.
+The mix search allowance is60s, so the November plan can take roughly two minutes
+in background. Production preview testing will not Apply or publish the rota.
+The unrelated full50-item allocation programme remains incomplete.
+
+Final frozen-source local acceptance
+- duty-type-polish-current.xml:36 passed.
+- duty-type-gap-objective-parity.xml:35 passed.
+- duty-type-pipeline-release.xml:both full workflow variants passed159.52s.
+- duty-type-rules-release.xml:111 passed245.75s.
+- duty-type-build-release.log:production build passed.
+- duty-type-browser-release.log:all6 scenarios passed.
+The frozen-source production comparison remains the last pre-deployment gate.
+
+Source-stable production confirmation
+Debug/duty-type-incumbent-release.json: PASSED. The exact current source remained
+unchanged for the run. All795 assignments preserved; no new independent clinical,
+quota or staffing violations. Reviewed replay matched exactly and rollback completed.
+Candidate vs deployed baseline: first-turn misses125 vs126; worst same-type gap2
+vs2; repeat cost168 vs171; people outside raw personal rounds53 vs54.
+Per-call-level total-count policy and individual extra-credit totals preserved.
+All100 current-source audit/mix/rounds tests passed, including forced safe-but-worse
+solver regression. Candidate admission and component retries now independently
+reject proposals that do not improve the validated incumbent objective.
+Final current-source workflow variants both passed181.89s. A fresh full
+backup/restore verification is running before deployment. No clinical rota Apply or publish has been performed.
+
+Fresh pre-deployment full backup/restore verification passed on1 December2026.
+All current-source tests and the source-stable November comparison passed.
+Deployment and live review-only acceptance are the remaining release steps.
