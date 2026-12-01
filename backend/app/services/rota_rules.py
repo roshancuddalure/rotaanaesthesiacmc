@@ -102,6 +102,7 @@ class DutyRule(BaseModel):
     counts_in_main_24hr: bool = False
     is_mandatory: bool = True
     is_adjustable: bool = False
+    allocate_on_saturday: bool = True
     allocate_on_sunday: bool = True
     blocks_elective_same_day: bool = True
     blocks_elective_next_day: bool = False

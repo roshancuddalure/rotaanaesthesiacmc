@@ -258,6 +258,7 @@ def unit_rule_problems(rule: Any, units: list[Unit]) -> list[dict[str, Any]]:
 def duty_eligibility(
     rules: RotaPhaseOneRules, groups: dict[str, GroupInfo], members: list[MemberSnapshot], day: date
 ) -> dict[str, dict[str, Any]]:
+    from app.services.duty_calendar import duty_runs_on_date
     result: dict[str, dict[str, Any]] = {}
     for rule in rules.duty_rules:
         levels = effective_call_levels(rule, groups)
@@ -271,7 +272,8 @@ def duty_eligibility(
         result[rule.key] = {
             "effective_call_levels": _sort_levels(levels),
             "eligible_now": count,
-            "scheduled_today": day.weekday() != 6 or rule.allocate_on_sunday,
+            "scheduled_today": duty_runs_on_date(rule, day),
+            "calendar_day": day.strftime("%A"),
             "eligible_by_level": dict(by_level),
         }
     return result
@@ -546,6 +548,7 @@ def restore_version(db: Session, version: RotaRuleVersion, *, user: Any, base_re
 
 def eligibility_gaps(db: Session, month: str) -> list[dict[str, Any]]:
     """Active duties for which nobody active is eligible on any day of ``month``."""
+    from app.services.duty_calendar import duty_runs_on_date
     starts_on, ends_on = month_bounds(month)
     _version, rules = get_phase_one_rules(db)
     groups = groups_by_key(db)
@@ -561,7 +564,7 @@ def eligibility_gaps(db: Session, month: str) -> list[dict[str, Any]]:
         found = False
         levels = effective_call_levels(rule, groups)
         for day in days:
-            if day.weekday() == 6 and not rule.allocate_on_sunday:
+            if not duty_runs_on_date(rule, day):
                 continue
             slot = _probe_slot(rule, day)
             for member in snapshots_by_day[day]:

@@ -45,7 +45,7 @@ const unitOf = (token) => UNITS.find((u) => u.id === token) ?? UNITS.find((u) =>
 function duty(key, label, group, extra = {}) {
   return {
     key, label, group, campus: "Main campus", duration_hours: 8, start_time: "08:00", end_time: "16:00",
-    allocate_on_sunday: group !== "pac", is_24hr: false, counts_in_main_24hr: false, is_mandatory: false, is_adjustable: false,
+    allocate_on_saturday: true, allocate_on_sunday: group !== "pac", is_24hr: false, counts_in_main_24hr: false, is_mandatory: false, is_adjustable: false,
     blocks_elective_same_day: false, blocks_elective_next_day: false, active: true,
     allowed_call_levels: [], allowed_cluster_keys: [], excluded_cluster_keys: [],
     allowed_designations: [], allowed_units: [], excluded_units: [], ...extra,
@@ -107,7 +107,7 @@ function checkOf(body, notSingle = false) {
   return { problems, duties };
 }
 
-async function openPage({ width, scheme, duties = initialDuties(), unitsInRules = true, canEditLimits = false, notSingle = false, sunday = false }) {
+async function openPage({ width, scheme, duties = initialDuties(), unitsInRules = true, canEditLimits = false, notSingle = false, sunday = false, saturday = false }) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
   const page = await context.newPage();
   const errors = [];
@@ -127,7 +127,7 @@ async function openPage({ width, scheme, duties = initialDuties(), unitsInRules 
     if (path.endsWith("/rota-rules/phase-one/check")) {
       server.checks += 1;
       const checked = checkOf(req.postDataJSON(), notSingle);
-      if (sunday && checked.duties.PAC_DUTY) Object.assign(checked.duties.PAC_DUTY, {eligible_now: 0, scheduled_today: false});
+      if ((sunday || saturday) && checked.duties.PAC_DUTY) Object.assign(checked.duties.PAC_DUTY, {eligible_now: 0, scheduled_today: false, calendar_day: saturday ? "Saturday" : "Sunday"});
       return route.fulfill({json: checked});
     }
     if (path.endsWith("/rota-rules/phase-one") && method === "PUT") {
@@ -245,6 +245,10 @@ try {
   step("live preview and unsaved bar");
 
   // Switches are keyboard operable.
+  const saturday = pacRow.locator('[data-flag="allocate_on_saturday"]');
+  assert.equal(await saturday.getAttribute("aria-checked"), "true", "Saturday defaults on");
+  await saturday.click();
+  assert.equal(await saturday.getAttribute("aria-checked"), "false", "Saturday can be disabled");
   const sunday = pacRow.locator('[data-flag="allocate_on_sunday"]');
   assert.equal(await sunday.getAttribute("aria-checked"), "false", "PAC Sunday default is off");
   await sunday.click();
@@ -297,6 +301,7 @@ try {
   const put = server.puts.at(-1);
   assert.equal(put.base_revision, "rev-2");
   const savedPac = put.duty_rules.find((d) => d.key === "PAC_DUTY");
+  assert.equal(savedPac.allocate_on_saturday, false, "Saturday choice survives review, stale merge and save");
   assert.equal(savedPac.allocate_on_sunday, true, "Sunday choice survives review, stale merge and save");
   assert.deepEqual([...savedPac.allowed_cluster_keys].sort(), ["pac_senior", "pac_sr"]);
   assert.equal(put.duty_rules.find((d) => d.key === "RC_2ND_CALL").label, "RC 2nd call (renamed)", "the other admin's change is kept");
@@ -476,6 +481,15 @@ try {
   assert.deepEqual(sundayView.errors, []);
   step("Sunday-disabled duties are not misreported as nobody eligible");
   await sundayView.context.close();
+  const saturdayView = await openPage({width: 390, scheme: "light", saturday: true});
+  await saturdayView.page.getByText("No Saturday allocation", {exact: true}).waitFor();
+  await row(saturdayView.page, "PAC_DUTY").locator(".rr-duty__toggle").click();
+  assert.match(await row(saturdayView.page, "PAC_DUTY").innerText(), /Not scheduled today: Saturday allocation is disabled/);
+  assert.equal(await row(saturdayView.page, "PAC_DUTY").locator(".rr-count.is-zero").count(), 0);
+  await axeClean(saturdayView.page, "Saturday calendar message");
+  assert.deepEqual(saturdayView.errors, []);
+  step("Saturday-disabled duties show the correct calendar message on mobile");
+  await saturdayView.context.close();
   console.log(`${passed} rota rules checks passed`);
 } finally {
   await browser.close();

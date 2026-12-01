@@ -106,6 +106,7 @@ _CONTEXT_PERIOD_STATUSES = {"draft", "historical", "approved", "published", "fin
 _PHASE4_SOURCE = "phase4_template"
 
 CHECKS: list[tuple[str, tuple[str, ...]]] = [
+    ("Duty allowed on Saturday", ("saturday_not_allowed",)),
     ("Duty allowed on Sunday", ("sunday_not_allowed",)),
     ("Leave respected", ("leave",)),
     ("Rest after 24-hour duty", ("post_24hr_rest", "pre_24hr_rest", "rest_gap")),

@@ -646,7 +646,7 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
         notice = { tone: "success", title: "Already balanced", text: `${sentence(errorMessage(error, "There is nothing to balance."))} No changes were proposed.` };
         return;
       }
-      const next = code === "duty_calendar_review_required" ? "Review the Sunday requirements and rebuild the template under the current rules before balancing."
+      const next = code === "duty_calendar_review_required" ? "Review the affected Saturday/Sunday requirements and rebuild the template under the current rules before balancing."
         : code === "not_draft" ? "Undo the publish first, or choose a draft month."
         : code === "scope_unlocked" ? "Lock the month's units in Rota Setup and build the template first."
         : code === "disabled" ? "Ask the system administrator to enable it." : "Check the connection, then try again.";

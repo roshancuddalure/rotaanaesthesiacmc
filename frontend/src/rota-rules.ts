@@ -111,10 +111,15 @@ const HINTS: Record<string, Hint> = {
     text: "Optional: not generated unless you tick it in the template's duty list for that month.",
     more: "Use it for duties that run only in some months; tick them in Rota Template when they are needed.",
   },
+  allocate_on_saturday: {
+    label: "Allocate on Saturdays",
+    text: "Allow this duty type to be generated and assigned on Saturdays.",
+    more: "Independent of Sunday allocation. Turning it off omits Saturday duty dates in new templates; existing duties are kept for review. Overnight duties keep their full duration.",
+  },
   allocate_on_sunday: {
     label: "Allocate on Sundays",
     text: "Allow this duty type to be generated and assigned on Sundays.",
-    more: "Turn off for PAC and other Monday-to-Saturday duties. Saturdays remain allowed. Existing saved duties are kept for review; rebuild the relevant template to change its duty requirements.",
+    more: "Turn off for PAC and other duties that do not run on Sundays. Saturday allocation is controlled separately. Existing saved duties are kept for review; rebuild the relevant template to change its duty requirements.",
   },
   blocks_elective_same_day: {
     label: "Same-day block",
@@ -184,7 +189,7 @@ const GUARD_SWITCHES: { path: string; label: string; text: string; more: string 
   { path: "unit_staffing_rules.small_unit_uses_absolute_minimum", label: "Small units use absolute minimum", text: "Small units use the minimum number above instead of percentages.", more: "In a unit of three, one person away is already 33%; the minimum number is fairer there." },
 ];
 
-const FLAGS = ["allocate_on_sunday", "active", "is_mandatory", "is_adjustable", "blocks_elective_same_day", "blocks_elective_next_day"] as const;
+const FLAGS = ["allocate_on_saturday", "allocate_on_sunday", "active", "is_mandatory", "is_adjustable", "blocks_elective_same_day", "blocks_elective_next_day"] as const;
 type Flag = (typeof FLAGS)[number];
 const LIST_FIELDS = ["allowed_call_levels", "allowed_cluster_keys", "excluded_cluster_keys", "allowed_units", "excluded_units"] as const;
 type UnitField = "allowed_units" | "excluded_units";
@@ -193,7 +198,7 @@ type ListField = (typeof LIST_FIELDS)[number];
 
 const FIELD_LABELS: Record<string, string> = {
   label: "Display label", group: "Duty category", duration_hours: "Hours", active: "Active", is_mandatory: "Mandatory",
-  allocate_on_sunday: "Allocate on Sundays", is_adjustable: "Adjustable", blocks_elective_same_day: "Same-day block", blocks_elective_next_day: "Next-day block",
+  allocate_on_saturday: "Allocate on Saturdays", allocate_on_sunday: "Allocate on Sundays", is_adjustable: "Adjustable", blocks_elective_same_day: "Same-day block", blocks_elective_next_day: "Next-day block",
   allowed_call_levels: "Call levels allowed", allowed_cluster_keys: "Groups allowed", excluded_cluster_keys: "Groups excluded",
   allowed_units: "Only these units", excluded_units: "Never these units",
 };
@@ -325,6 +330,7 @@ function normalizeRules(rules: RotaPhaseOneRules): RotaPhaseOneRules {
   const copy = clone(rules);
   copy.duty_rules = (copy.duty_rules ?? []).map((rule) => ({
     ...rule,
+    allocate_on_saturday: rule.allocate_on_saturday ?? true,
     allocate_on_sunday: rule.allocate_on_sunday ?? !(String(rule.group).toLowerCase() === "pac"
       || rule.key.toUpperCase() === "PAC" || rule.key.toUpperCase().endsWith("_PAC") || rule.key.toUpperCase().includes("_PAC_")),
     allowed_call_levels: rule.allowed_call_levels ?? [],
@@ -675,7 +681,7 @@ function eligHtml(st: State, rule: DutyRule): string {
   const warnings = problems.length - problems.filter((p) => p.severity === "error").length;
   const count = eligibleNow(st, rule.key);
   let elig: string;
-  if (st.check?.duties?.[rule.key]?.scheduled_today === false) elig = `<span class="rr-count">No Sunday allocation</span>`;
+  if (st.check?.duties?.[rule.key]?.scheduled_today === false) elig = `<span class="rr-count">No ${esc(st.check.duties[rule.key].calendar_day ?? "Sunday")} allocation</span>`;
   else if (count === null) elig = st.checkState === "error" ? `<span class="rr-count is-unknown" title="Couldn't check eligibility right now">— eligible</span>` : `<span class="rr-count is-unknown">Checking…</span>`;
   else if (count === 0 && rule.active) elig = `<span class="rr-count is-zero${st.checkFresh ? "" : " is-stale"}">${st.checkFresh ? "" : "Previous check: "}Nobody eligible</span>`;
   else elig = `<span class="rr-count${st.checkFresh ? "" : " is-stale"}">${st.checkFresh ? "" : "Previous check: "}<strong>${count}</strong> eligible</span>`;
@@ -701,7 +707,7 @@ function previewHtml(st: State, rule: DutyRule): string {
   } else if (!duty || !st.checkFresh) {
     count = `<p class="rr-preview__count is-busy">${duty ? `<strong>${duty.eligible_now}</strong> eligible before this change · ` : ""}Checking who is eligible…</p>`;
   } else if (duty.scheduled_today === false) {
-    count = `<p class="rr-preview__count">Not scheduled today: Sunday allocation is disabled for this duty.</p>`;
+    count = `<p class="rr-preview__count">Not scheduled today: ${esc(duty.calendar_day ?? "Sunday")} allocation is disabled for this duty.</p>`;
   } else {
     const byLevel = Object.entries(duty.eligible_by_level ?? {}).filter(([, n]) => typeof n === "number").sort(([a], [b]) => levelOrder(normalizeLevel(a)) - levelOrder(normalizeLevel(b)));
     count = `<p class="rr-preview__count${duty.eligible_now === 0 && rule.active ? " is-zero" : ""}"><strong>${duty.eligible_now}</strong> ${duty.eligible_now === 1 ? "person is" : "people are"} eligible today${byLevel.length > 1 ? ` <span class="rr-preview__split">(${byLevel.map(([level, n]) => `${esc(levelLabel(normalizeLevel(level)))} ${n}`).join(" · ")})</span>` : ""}</p>`;
@@ -791,7 +797,7 @@ function editorHtml(st: State, rule: DutyRule): string {
     const lockedBy24 = rule.is_24hr && (name === "blocks_elective_same_day" || name === "blocks_elective_next_day");
     return switchHtml(st, `rr-${id}-${name}`, {
       label: hint.label, text: hint.text, more: hint.more,
-      checked: lockedBy24 ? true : name === "allocate_on_sunday" ? rule.allocate_on_sunday !== false : Boolean(rule[name]),
+      checked: lockedBy24 ? true : (name === "allocate_on_sunday" || name === "allocate_on_saturday") ? rule[name] !== false : Boolean(rule[name]),
       attrs: `data-flag="${name}" data-duty="${esc(key)}"`,
       locked: lockedBy24 ? "Always on: this is a 24-hour duty." : undefined,
     });
@@ -1347,7 +1353,7 @@ function goToDuty(st: State, key: string | null, field: string): void {
 // ---------------------------------------------------------------------------------------
 
 function fmtValue(st: State, field: string, value: unknown): string {
-  if (field === "allocate_on_sunday" && (value === null || value === undefined)) return "not recorded in this older version";
+  if ((field === "allocate_on_sunday" || field === "allocate_on_saturday") && (value === null || value === undefined)) return "not recorded in this older version";
   if (field === "allowed_call_levels") return (value as string[]).length ? (value as string[]).map((l) => levelLabel(normalizeLevel(l))).join(", ") : "from duty name";
   if (field === "allowed_cluster_keys" || field === "excluded_cluster_keys") return (value as string[]).length ? (value as string[]).map((k) => groupName(st, k)).join(", ") : "none";
   if (field === "allowed_units" || field === "excluded_units") return (value as string[]).length ? unitNames(st, value as string[]).join(", ") : field === "allowed_units" ? "every unit" : "none";

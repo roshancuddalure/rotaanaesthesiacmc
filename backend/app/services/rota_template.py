@@ -146,7 +146,8 @@ def selected_duty_rules(rules: RotaPhaseOneRules, options: TemplateGenerationOpt
 def duty_rules_for_day(duties: list[DutyRule], day: date, first_day: date) -> list[DutyRule]:
     """Rotate duty-family processing order by day so late families (e.g. CHAD/RUHSA) are not
     always allocated after earlier families have used up small units."""
-    duties = [rule for rule in duties if day.weekday() != 6 or rule.allocate_on_sunday]
+    from app.services.duty_calendar import duty_runs_on_date
+    duties = [rule for rule in duties if duty_runs_on_date(rule, day)]
     group_order: list[str] = []
     for rule in duties:
         if rule.group not in group_order:
@@ -1889,6 +1890,7 @@ def template_month(db: Session, month: str, run_id: UUID | None = None) -> dict[
                 "group": rule.group,
                 "is_mandatory": rule.is_mandatory,
                 "is_adjustable": rule.is_adjustable,
+                "allocate_on_saturday": rule.allocate_on_saturday,
                 "allocate_on_sunday": rule.allocate_on_sunday,
                 "active": rule.active,
             }
