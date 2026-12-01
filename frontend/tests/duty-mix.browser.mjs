@@ -30,7 +30,12 @@ for(const [engine,launcher] of Object.entries({chromium,firefox,webkit})) {
     // Rounds rule: exceptions, used-up types and the call-level limits are explained.
     const rounds={...mix,rule:'rounds',duty_counts_preserved:false,total_count_fairness_preserved:true,personal_count_changes:[{person_id:'a',before:5,after:6}],first_turn_misses_before:3,first_turn_misses_after:2,worst_type_disparity_before:2,worst_type_disparity_after:1,type_coverage:[{call_level:'2ND_CALL',duty_type:'MAIN',eligible_members:2,assigned:3,zero_before:1,zero_after:0,minimum_before:0,maximum_before:3,minimum_after:1,maximum_after:2,first_turn_capacity_upper_bound:2}],optimal:false,limit_reached:false,people_outside_rounds_before:2,people_outside_rounds_after:2,round_exceptions_before:2,round_exceptions_after:1,supply_limited_after:1,level_bounds:[{call_level:'2ND_CALL',minutes_gap_before:960,minutes_gap_after:480,minutes_gap_bound:960,weekend_gap_before:1,weekend_gap_after:2,weekend_gap_bound:2,night_gap_before:0,night_gap_after:0,night_gap_bound:2,holiday_gap_before:0,holiday_gap_after:0,holiday_gap_bound:2,is_24hr_gap_before:0,is_24hr_gap_after:0,is_24hr_gap_bound:2}],
       people:[{...mix.people[0],total_before:5,missing_types:['MAIN'],type_diagnostics:[{duty_type:'MAIN',held:0,structural_opportunities:3,fixed_rest_blocked:3,reason_code:'fixed_rest_or_overlap',message:'All opportunities are blocked by rest with fixed duties.',observed_refusals:{post_24hr_rest:1}}],rounds_before:2,rounds_after:1,round_exception:'MAIN: 2 held; 3 reassignable MAIN duties were open to them. Those exchanges are blocked by rest.',round_note:null},{...mix.people[1],rounds_before:1,rounds_after:1,round_exception:null,round_note:'RC: 1 held. Every one they could take is held by someone with no more than one more of it, so the type is used up for this round.'}]};
-    const roundsPreview={...preview,summary:{...preview.summary,duty_mix_refinement:rounds}};
+    rounds.monthwide={enabled:true,status:'attempted',attempts:[{gap:1,status:'INFEASIBLE',scope:'whole_month_holder_model',seconds:0.12},{gap:2,status:'UNKNOWN <safe>',scope:'whole_month_holder_model',seconds:1.23}],candidate_status:'unchanged',coverage:{assignment_rows:10,holder_options:30,eligible_pairs:6},before:[3,200,2,4],after:[3,200,2,4]};
+    const pipeline_type_contract={saved:{first_turn_misses:3,worst_type_gap:2,people_outside_rounds:2,repeat_cost:4,assigned_rows:12},final:{first_turn_misses:2,worst_type_gap:1,people_outside_rounds:2,repeat_cost:2,assigned_rows:12},saved_metrics_preserved:true,protected_after_count_balance:true,basis:'Same saved-month structural eligibility.',limitation:'No global optimality claim.',opportunity_shares:{advisory_only:true,basis:'Dated opportunities',limitation:'Not a quota <safe>.',slots_without_structural_candidates:0,people:[]}};
+    rounds.final_people=rounds.people.map((person,index)=>index===0?{...person,after:{CAESAR:2,MAIN:3,RC:1}}:person);
+    rounds.final_type_coverage=rounds.type_coverage.map(row=>({...row,zero_after:1,minimum_after:0,maximum_after:3}));
+    rounds.monthwide.attempts.push({gap:null,tier:'model_build',status:'UNKNOWN',scope:'whole_month_holder_model',seconds:2.34,reason:'wall_clock_limit_before_complete_model <safe>'});
+    const roundsPreview={...preview,summary:{...preview.summary,duty_mix_refinement:rounds,pipeline_type_contract}};
     await context.close();
     const roundsContext=await browser.newContext({viewport:{width,height:900}});
     const roundsPage=await roundsContext.newPage();roundsPage.on('pageerror',e=>errors.push(e.message));
@@ -42,6 +47,26 @@ for(const [engine,launcher] of Object.entries({chromium,firefox,webkit})) {
     const roundsText=await roundsSection.innerText();
     assert.match(roundsText,/Duty-type rounds/);assert.match(roundsText,/Unreceived eligible person\/type pairs: 3/);assert.match(roundsText,/Personal totals may change/);assert.match(roundsText,/Exceptions to the rounds rule: 2 → 1/);assert.match(roundsText,/aggregate supply constraint/);
     for(const summary of await roundsSection.locator('summary').all())await summary.click();
+    const monthwide=roundsSection.locator('[data-duty-mix-monthwide]');
+    assert.match(await monthwide.innerText(),/Same-type peer gap at most 1: INFEASIBLE/);
+    assert.match(await monthwide.innerText(),/Same-type peer gap at most 2: UNKNOWN <safe>/);
+    assert.match(await monthwide.innerText(),/Model construction: UNKNOWN/);
+    assert.match(await monthwide.innerText(),/Reason: wall_clock_limit_before_complete_model <safe>/);
+    assert.match(await monthwide.innerText(),/10 movable assignment rows; 30 holder options; 6 eligible person\/type pairs/);
+    assert.match(await monthwide.innerText(),/Candidate result: unchanged/);
+    assert.match(await monthwide.innerText(),/A feasible model is not clinical approval/);
+    assert.match(await monthwide.innerText(),/Infeasibility is scoped to the model and its preservation bounds/);
+    assert.equal(await monthwide.locator('safe').count(),0);
+    const pipeline=roundsSection.locator('[data-duty-mix-pipeline]');
+    assert.match(await pipeline.innerText(),/Complete month: saved rota versus final proposal/);
+    assert.equal(await pipeline.locator('tbody tr').count(),5);
+    assert.deepEqual(await pipeline.locator('tbody tr').first().locator('td').allTextContents(),['3','2']);
+    assert.match(await pipeline.innerText(),/does not worsen/);
+    assert.match(await pipeline.innerText(),/Later burden stages are prevented/);
+    assert.match(await pipeline.innerText(),/advisory estimates, not quotas/);
+    assert.equal(await pipeline.locator('safe').count(),0);
+    assert.match(await roundsSection.locator('[data-duty-mix-person]').first().locator('td[data-label="After"]').innerText(),/MAIN: 3/);
+    assert.match(await roundsSection.getByRole('region',{name:'Duty-type coverage',exact:true}).innerText(),/0–3/);
     assert.equal(await roundsSection.locator('[data-round-exception]').count(),1);assert.match(await roundsSection.innerText(),/blocked by rest with fixed duties/);assert.match(await roundsSection.innerText(),/Duty distribution among eligible people/);
     assert.match(await roundsSection.locator('tbody').last().innerText(),/Exception: MAIN: 2 held/);
     assert.match(await roundsSection.innerText(),/16 → 8 \(limit 16\)/);

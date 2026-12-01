@@ -353,7 +353,8 @@ function dutyMixHtml(source: BalancePreview, done: boolean): string {
   const mix = source.summary.duty_mix_refinement;
   if (!mix) return "";
   const rounds = mix.rule === "rounds";
-  const rows = mix.people.map(person => {
+  const displayedPeople = mix.final_people ?? mix.people;
+  const rows = displayedPeople.map(person => {
     const types = [...new Set([...Object.keys(person.before), ...Object.keys(person.after), ...person.eligible_types])].sort();
     const counts = (values: Record<string, number>) => types.filter(type => values[type]).map(type => `${type}: ${values[type]}`).join("; ") || "None";
     const targets = types.filter(type => person.targets[type] !== undefined).map(type => `${type}: ${person.targets[type].toFixed(1)}`).join("; ") || "No available alternative";
@@ -362,25 +363,50 @@ function dutyMixHtml(source: BalancePreview, done: boolean): string {
       : person.round_note ? `Within rounds (a type is used up): ${person.round_note}` : "Within rounds";
     const total = person.total_before !== undefined && person.total_before !== person.total
       ? `${person.total_before} \u2192 ${person.total}` : person.total;
-    const diagnostics = person.type_diagnostics?.length ? `<details><summary>Type opportunities and constraints</summary><ul>${person.type_diagnostics.map(d => `<li><strong>${esc(d.duty_type)}</strong>: ${esc(d.held)} assigned; ${esc(d.message)}${Object.keys(d.observed_refusals).length ? ` Observed checks: ${esc(Object.entries(d.observed_refusals).map(([code, n]) => `${code}: ${n}`).join(", "))}.` : ""}</li>`).join("")}</ul></details>` : "";
-    return `<tr data-duty-mix-person data-mix-search="${esc(`${person.person} ${person.call_level} ${types.join(" ")}`.toLocaleLowerCase())}"${rounds && person.round_exception ? " data-round-exception" : ""}><th scope="row">${esc(person.person)}</th><td data-label="Call level">${esc(person.call_level)}</td><td data-label="Total">${esc(total)}</td><td data-label="Before">${esc(counts(person.before))}</td><td data-label="${done ? "Now" : "After"}">${esc(counts(person.after))}</td>${rounds ? `<td data-label="Rounds">${esc(status)}${diagnostics}</td>` : ""}<td data-label="Opportunity target">${esc(targets)}</td></tr>`;
+    const diagnostics = person.type_diagnostics?.length ? `<details><summary>Type-step opportunities and constraints</summary><ul>${person.type_diagnostics.map(d => `<li><strong>${esc(d.duty_type)}</strong>: ${esc(d.held)} assigned at the type step; ${esc(d.message)}${Object.keys(d.observed_refusals).length ? ` Observed checks: ${esc(Object.entries(d.observed_refusals).map(([code, n]) => `${code}: ${n}`).join(", "))}.` : ""}</li>`).join("")}</ul></details>` : "";
+    return `<tr data-duty-mix-person data-mix-search="${esc(`${person.person} ${person.call_level} ${types.join(" ")}`.toLocaleLowerCase())}"${rounds && person.round_exception ? " data-round-exception" : ""}><th scope="row">${esc(person.person)}</th><td data-label="Call level">${esc(person.call_level)}</td><td data-label="Total">${esc(total)}</td><td data-label="Before">${esc(counts(person.before))}</td><td data-label="${done ? "Now" : "After"}">${esc(counts(person.after))}</td>${rounds ? `<td data-label="Type-step rounds">${esc(status)}${diagnostics}</td>` : ""}<td data-label="Opportunity target">${esc(targets)}</td></tr>`;
   }).join("");
   const bounds = (mix.level_bounds ?? []).map(level => {
     const gap = (metric: string, scale = 1) => `${Number(level[`${metric}_gap_before`]) / scale} → ${Number(level[`${metric}_gap_after`]) / scale} (limit ${Number(level[`${metric}_gap_bound`]) / scale})`;
     return `<tr><th scope="row">${esc(String(level.call_level))}</th><td data-label="Hours gap">${esc(gap("minutes", 60))}</td><td data-label="Weekend gap">${esc(gap("weekend"))}</td><td data-label="Night gap">${esc(gap("night"))}</td><td data-label="Holiday gap">${esc(gap("holiday"))}</td><td data-label="24-hour gap">${esc(gap("is_24hr"))}</td></tr>`;
   }).join("");
-  const coverage = (mix.type_coverage ?? []).map(t => `<tr><th scope="row">${esc(t.duty_type)}</th><td data-label="Call level">${esc(t.call_level)}</td><td data-label="Eligible people">${esc(t.eligible_members)}</td><td data-label="People with none">${esc(t.zero_before)} &rarr; ${esc(t.zero_after)}</td><td data-label="Count range">${esc(t.minimum_before)}&ndash;${esc(t.maximum_before)} &rarr; ${esc(t.minimum_after)}&ndash;${esc(t.maximum_after)}</td></tr>`).join("");
+  const coverage = (mix.final_type_coverage ?? mix.type_coverage ?? []).map(t => `<tr><th scope="row">${esc(t.duty_type)}</th><td data-label="Call level">${esc(t.call_level)}</td><td data-label="Eligible people">${esc(t.eligible_members)}</td><td data-label="People with none">${esc(t.zero_before)} &rarr; ${esc(t.zero_after)}</td><td data-label="Count range">${esc(t.minimum_before)}&ndash;${esc(t.maximum_before)} &rarr; ${esc(t.minimum_after)}&ndash;${esc(t.maximum_after)}</td></tr>`).join("");
   const outside = mix.round_exceptions_after ?? mix.people_outside_rounds_after ?? 0;
   const supply = mix.supply_limited_after ?? 0;
+  const monthwide = mix.monthwide;
+  const pipeline = source.summary.pipeline_type_contract;
+  const pipelineRows = pipeline ? ([
+    ["Unreceived eligible person/type pairs", "first_turn_misses"],
+    ["Worst same-type peer gap", "worst_type_gap"],
+    ["People outside personal type rounds", "people_outside_rounds"],
+    ["Premature-repeat severity", "repeat_cost"],
+    ["Assigned duty rows", "assigned_rows"],
+  ] as const).map(([label, key]) => `<tr><th scope="row">${label}</th><td data-label="Saved rota">${esc(pipeline.saved[key])}</td><td data-label="Final proposal">${esc(pipeline.final[key])}</td></tr>`).join("") : "";
+  const pipelineHtml = pipeline ? `<details class="balance-members" data-duty-mix-pipeline><summary>Complete month: saved rota versus final proposal</summary>
+    <p>This comparison includes all balancing stages. Lower fairness values are better; assigned duty rows show coverage. A better result in the type step alone does not establish a better complete-month result.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Complete-month duty-type comparison"><table class="balance-table"><caption>Saved rota and final proposal, using the same eligible call-level cohorts</caption><thead><tr><th scope="col">Measure</th><th scope="col">Saved rota</th><th scope="col">Final proposal</th></tr></thead><tbody>${pipelineRows}</tbody></table></div>
+    <p>${pipeline.saved_metrics_preserved ? "The final proposal does not worsen the saved rota's missing-pair count, worst same-type gap or repeat severity." : "At least one protected saved-rota type measure is worse in the final proposal. Review the complete-month comparison before applying."} ${pipeline.protected_after_count_balance ? "Later burden stages are prevented from worsening the type result they receive." : ""}</p>
+    <p>${esc(pipeline.basis)} ${esc(pipeline.limitation)}</p>
+    ${pipeline.opportunity_shares ? `<p>Opportunity shares are advisory estimates, not quotas or permission to relax safety rules. ${esc(pipeline.opportunity_shares.limitation)} Slots without structural candidates: ${esc(pipeline.opportunity_shares.slots_without_structural_candidates)}.</p>` : ""}
+    </details>` : "";
+  const monthwideHtml = monthwide ? `<details class="balance-members" data-duty-mix-monthwide><summary>Whole-month duty-type search</summary>
+    <p>${monthwide.status === "replayed" ? "Reviewed changes were replayed through canonical checks; the search was not rerun." : monthwide.enabled ? "The search considered holder options across this month." : "No whole-month search was run."}</p>
+    <p>Coverage: ${esc(monthwide.coverage.assignment_rows)} movable assignment rows; ${esc(monthwide.coverage.holder_options)} holder options; ${esc(monthwide.coverage.eligible_pairs)} eligible person/type pairs.</p>
+    <p>Candidate result: ${esc(monthwide.candidate_status.replace(/_/g, " "))}. ${monthwide.candidate_status === "accepted" ? "Accepted into this proposal after canonical safety checks." : "The existing safe result is retained unless a validated improvement is accepted."}</p>
+    ${monthwide.attempts.length ? `<ul>${monthwide.attempts.map(attempt => `<li>${attempt.tier === "model_build" ? "Model construction" : attempt.gap === null ? "General improvement" : `Same-type peer gap at most ${esc(attempt.gap)}`}: ${esc(attempt.status)} (${esc(attempt.seconds.toFixed(2))} seconds). Scope: ${esc(attempt.scope)}.${attempt.reason ? ` Reason: ${esc(attempt.reason)}.` : ""}</li>`).join("")}</ul>` : ""}
+    <p>Solver statuses describe the holder model. A feasible model is not clinical approval; canonical leave, rest, eligibility, staffing and OT checks still apply. A time limit or unknown status does not prove that further improvement is impossible. Infeasibility is scoped to the model and its preservation bounds.</p>
+    </details>` : "";
   return `<section class="balance-levels-section" data-duty-mix-refinement aria-labelledby="balance-mix-title">
     <h3 id="balance-mix-title">${rounds ? "Duty-type rounds" : "Duty-type variety"}</h3>
+    ${pipelineHtml}
     ${rounds
       ? `<p>Each person works through every duty type they are eligible for before repeating one. Exceptions to the rounds rule: ${esc(mix.round_exceptions_before ?? mix.people_outside_rounds_before ?? 0)} → ${esc(outside)}.${supply ? ` ${esc(supply)} ${supply === 1 ? "person repeats a type" : "people repeat a type"} with an aggregate supply constraint (too few of another type for everyone); a safe individual rotation may still exist.` : ""} ${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}.</p>
     <p>${mix.duty_counts_preserved ? "Individual duty totals are unchanged." : "Personal totals may change while preserving the achieved total-count fairness of the selected mode."} Extra-duty credits are unchanged. Weekend, night, holiday, 24-hour and hours balance may shift only within the call-level limits shown below.${outside ? " Exceptions are listed with the reason in the individual table." : ""}</p>`
       : `<p>${esc(mix.swaps)} exchange(s) and ${esc(mix.cycles)} cycle(s) ${done ? "made" : "proposed"}. Duty-mix deviation: ${esc(mix.before_score.toFixed(2))} to ${esc(mix.after_score.toFixed(2))}; lower is better.</p>
     <p>Targets reflect eligible opportunities and the selected fairness approach. They are guides, not guaranteed quotas. Existing coverage, individual duty totals and recorded burden profiles are preserved by this step. This table compares the duty-type step; earlier balancing changes are shown separately above.</p>`}
     ${mix.first_turn_misses_before !== undefined ? `<p>Unreceived eligible person/type pairs: ${esc(mix.first_turn_misses_before)} &rarr; ${esc(mix.first_turn_misses_after ?? 0)}. Worst same-type count gap among eligible call-level peers: ${esc(mix.worst_type_disparity_before ?? 0)} &rarr; ${esc(mix.worst_type_disparity_after ?? 0)}. ${mix.optimal ? "Optimal within the stated holder model and validated constraints." : "Best safe result found; global optimality has not been proved."}</p>` : ""}
-    <p>This table compares the duty-type step; the complete monthly changes are listed above.</p>
+    <p>The rounds and search figures describe the duty-type step. ${mix.final_people ? "Individual after counts and coverage show the final proposal after all stages; their before counts are from the start of the type step." : "Individual counts and coverage describe the duty-type step; later stages may change individual holders."} The complete-month comparison shows the saved rota versus the final proposal.</p>
+    ${monthwideHtml}
     ${mix.personal_count_changes?.length ? `<p>Type targets are advisory and use the loads at the start of this step. Joint repairs may change personal totals while protecting the monthly fairness result.</p>` : ""}
     ${coverage ? `<details class="balance-members"><summary>Duty-type coverage by call level</summary><p>Eligibility is dated and structural. Leave, rest, protected duties and staffing can limit actual placement. Zero counts alone do not prove an unfair assignment.</p><div class="table-scroll" tabindex="0" role="region" aria-label="Duty-type coverage"><table class="balance-table"><caption>Duty distribution among eligible people in each call level</caption><thead><tr><th scope="col">Duty type</th><th scope="col">Call level</th><th scope="col">Eligible people</th><th scope="col">People with none, before &rarr; after</th><th scope="col">Count range, before &rarr; after</th></tr></thead><tbody>${coverage}</tbody></table></div></details>` : ""}
     ${mix.limit_reached ? '<p class="extra-duty-notice">The duty-type search reached its limit. Further safe improvements may exist.</p>' : ""}
@@ -389,11 +415,11 @@ function dutyMixHtml(source: BalancePreview, done: boolean): string {
       <div class="table-scroll" tabindex="0" role="region" aria-label="Balance limits during the rounds step"><table class="balance-table"><caption>Largest difference within each call level: before → after (limit)</caption>
       <thead><tr><th scope="col">Call level</th><th scope="col">Hours</th><th scope="col">Weekends</th><th scope="col">Nights</th><th scope="col">Holidays</th><th scope="col">24-hour</th></tr></thead><tbody>${bounds}</tbody></table></div>
     </details>` : ""}
-    <details class="balance-members"><summary>Individual duty-type comparison (${esc(mix.people.length)} people, all call levels)</summary>
+    <details class="balance-members"><summary>Individual duty-type comparison (${esc(displayedPeople.length)} people, all call levels)</summary>
       <label>Search person or duty type <input type="search" data-duty-mix-search placeholder="Name, CART, Caesar..."></label>
-      <p role="status" data-duty-mix-population>${esc(mix.people.length)} people shown.</p>
+      <p role="status" data-duty-mix-population>${esc(displayedPeople.length)} people shown.</p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Individual duty-type comparison"><table class="balance-table"><caption>Duty types before and ${done ? "now" : "after"}; opportunity targets may be fractional</caption>
-      <thead><tr><th scope="col">Person</th><th scope="col">Call level</th><th scope="col">Total</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th>${rounds ? '<th scope="col">Rounds</th>' : ""}<th scope="col">Opportunity target</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <thead><tr><th scope="col">Person</th><th scope="col">Call level</th><th scope="col">Total</th><th scope="col">Before</th><th scope="col">${done ? "Now" : "After"}</th>${rounds ? '<th scope="col">Type-step rounds</th>' : ""}<th scope="col">Opportunity target</th></tr></thead><tbody>${rows}</tbody></table></div>
     </details></section>`;
 }
 
@@ -403,8 +429,12 @@ function reportHtml(source: BalancePreview, month: string, done: boolean): strin
   const hours = source.summary.hours_refinement;
   const nights = source.summary.night_refinement;
   const joint = source.summary.joint_night_refinement;
+  const rejectedBurden = [["Weekend", weekends], ["Working-hours", hours], ["Night", nights], ["Joint night", joint]]
+    .filter(([, result]) => result && typeof result === "object" && "status" in result && result.status === "rejected_type_priority")
+    .map(([label]) => label);
   const finalJoint = (callLevel: string) => joint?.levels.find(row => row.call_level === callLevel && row.accepted)?.after;
   return `${planningExecutionHtml(source.summary.compute_execution)}${chipsHtml(source, done)}
+    ${rejectedBurden.length ? `<p class="extra-duty-notice" data-type-priority-guard>${esc(rejectedBurden.join(", "))} balancing was retained at its previous result because the proposed changes would worsen the protected duty-type distribution. No rejected changes are included in this proposal.</p>` : ""}
     ${source.summary.membership_repair?.repaired ? `<p class="extra-duty-notice" data-membership-repair><strong>${esc(source.summary.membership_repair.repaired)} ineligible assignment(s) ${done ? "reassigned" : "will be reassigned"}.</strong> Recipients require dated postings to included units. Undo cannot restore an ineligible holder; correct the underlying posting only if it is factually valid.</p>` : ""}
     ${source.summary.clinical_repair?.repaired ? `<p class="extra-duty-notice" data-clinical-repair><strong>${esc(source.summary.clinical_repair.repaired)} duty safety conflict(s) ${done ? "repaired" : "will be repaired"}.</strong> Reassignments retain call level, dated postings, rest and staffing checks. Undo cannot restore a duty that still overlaps active leave or breaks rest requirements.</p>` : ""}
     ${source.summary.individual_limit_repair?.repaired ? `<p class="extra-duty-notice" data-individual-limit-repair><strong>Individual duty limits ${done ? "repaired" : "will be repaired"} for ${esc(source.summary.individual_limit_repair.affected_members)} member(s).</strong> ${esc(source.summary.individual_limit_repair.reassigned)} duty change(s) ${done ? "made" : "proposed"}. Saved limits and recorded exceptions stay in force. Undo cannot restore an unapproved limit breach.</p>` : ""}

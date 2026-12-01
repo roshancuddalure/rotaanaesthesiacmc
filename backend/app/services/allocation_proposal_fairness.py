@@ -40,12 +40,19 @@ def _refine_state(state, summary):
 
     planner = bd._Planner(state, max(bd.MAX_WORK, bd.WORK_PER_SLOT*len(state.slots)))
     planner.run()
-    if fairness_mode(state.rules) == 'equal_counts':
-        summary['weekend_refinement'] = refine_weekends(state, planner=planner)
-    summary['hours_refinement'] = refine_hours(state, planner=planner)
-    summary['night_refinement'] = refine_nights(state, planner=planner)
-    summary['joint_night_refinement'] = refine_joint_nights(state, planner=planner)
+    from app.services.allocation_type_contract import capture_type_contract, guard_type_priority, final_type_report
     summary['duty_mix_refinement'] = refine_duty_mix(state, planner=planner)
+    contract = capture_type_contract(state, planner)
+    if fairness_mode(state.rules) == 'equal_counts':
+        summary['weekend_refinement'] = guard_type_priority(state, planner,
+            lambda: refine_weekends(state, planner=planner), contract=contract)
+    summary['hours_refinement'] = guard_type_priority(state, planner,
+        lambda: refine_hours(state, planner=planner), contract=contract)
+    summary['night_refinement'] = guard_type_priority(state, planner,
+        lambda: refine_nights(state, planner=planner), contract=contract)
+    summary['joint_night_refinement'] = guard_type_priority(state, planner,
+        lambda: refine_joint_nights(state, planner=planner), contract=contract)
+    final_type_report(state, summary['duty_mix_refinement'])
     summary.update(after=_rows(state), work=planner.work, work_limit=planner.max_work,
                    work_exhausted=planner.exhausted)
     summary['status'] = ('within_target' if all(r['policy_within_two']

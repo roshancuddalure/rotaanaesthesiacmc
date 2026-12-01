@@ -119,10 +119,24 @@ def test_reviewed_hours_only_plan_applies_verifies_and_undoes_exactly(db, user, 
     original = {row.id: (row.person_id, row.source, row.duty_slot.unit_id)
                 for row in db.scalars(select(DutyAssignment))}
     proposal = bd.preview(db, '2026-05', user)
-    assert proposal['summary']['hours_refinement']['swaps'] == 1
+    # These 24-hour and daytime duties are different types. The higher-priority
+    # type stage now performs the balancing exchange before the hours fallback.
+    duty_mix = proposal['summary']['duty_mix_refinement']
+    assert duty_mix['swaps'] == 1
+    assert duty_mix['worst_type_disparity_before'] == 2
+    assert duty_mix['worst_type_disparity_after'] == 0
+    hours = proposal['summary']['hours_refinement']
+    assert hours['swaps'] == 0
+    guard = hours['type_priority_guard']
+    assert guard['accepted']
+    assert all(guard['after'][key] <= guard['before'][key] for key in guard['protected_metrics'])
     assert len(proposal['moves']) == 2
-    group = proposal['summary']['hours_refinement']['levels'][0]
-    assert group['before_hour_gap'] == 32 and group['after_hour_gap'] == 0
+    final_holders = {move['assignment_id']: move['to_person_id'] for move in proposal['moves']}
+    totals = {str(a.id): 0, str(b.id): 0}
+    for row in db.scalars(select(DutyAssignment)):
+        holder = final_holders.get(str(row.id), str(row.person_id))
+        totals[holder] += (row.duty_slot.ends_at - row.duty_slot.starts_at).total_seconds() / 3600
+    assert sorted(totals.values()) == [32, 32]
     applied = bd.apply(db, '2026-05', proposal['token'], proposal['plan_hash'], user)
     assert check_month(db, '2026-05')['ok']
     assert bd.undo(db, applied['batch_id'], user, dry_run=True)['conflicts'] == []

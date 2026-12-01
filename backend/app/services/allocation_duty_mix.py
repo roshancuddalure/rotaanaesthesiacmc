@@ -40,6 +40,7 @@ NEIGHBOURHOOD_SIZE = 8
 # differ; Apply replays the reviewed transfer steps exactly and refuses on any change.
 NEIGHBOURHOOD_SECONDS = 0.6
 NEIGHBOURHOOD_BUDGET_SECONDS = 60.0
+MONTHWIDE_SECONDS = 18.0  # reserved within the existing large-month allowance
 MAX_NEIGHBOURHOODS = 400
 SCALE = 100  # fixed-point precision of fractional opportunity targets
 METRICS = ('minutes', 'weekend', 'night', 'holiday', 'is_24hr')
@@ -319,9 +320,19 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
                                    or duties_conflict(views[a], views[b], min_gap))
         return pair_conflict[a, b]
 
-    def solve(nogoods, report, members=None, seconds=tier_seconds, weighted=False):
+    def solve(nogoods, report, members=None, seconds=tier_seconds, weighted=False, monthwide=False):
         """Final holders for the movable rows (only those held by ``members``, exchanged
         among them, when given), or ``None`` without a witness."""
+        model_started = perf_counter()
+
+        def build_budget_expired():
+            if monthwide and perf_counter() - model_started >= seconds:
+                report.append(dict(tier='model_build', gap=None, status='UNKNOWN',
+                    scope='whole_month_holder_model', seconds=round(perf_counter() - model_started, 4),
+                    reason='wall_clock_limit_before_complete_model'))
+                return True
+            return False
+
         active = [aid for aid in movable if members is None or state.rows[aid]['person'] in members]
         holder = {aid: state.rows[aid]['person'] for aid in active}
         options = {aid: [p for p in allowed[aid] if members is None or p in members] for aid in active}
@@ -348,6 +359,8 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
         # Duty/rest conflicts with fixed duties (other months included) and between
         # movable duties. A conflict the person already holds is not made worse.
         for p in persons:
+            if build_budget_expired():
+                return None
             rows = sorted(by_person.get(p, []), key=lambda item: (views[item[0]].starts_at, str(item[0])))
             for aid, var in rows:
                 if holder[aid] != p and blocked_by_fixed(aid, p):
@@ -452,6 +465,15 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
             if index < 2:  # first turns and raw peer gaps are protected; scarcity can affect rounds
                 model.add(expression <= baseline_value)
         changes = sum(1 - x[aid, start[aid][0]] for aid in active if (aid, start[aid][0]) in x)
+        tiers = list(reversed(type_tiers[:2])) + [('rounds_shortfall', sum(rounds_terms))] + type_tiers[2:] + [
+                 ('type_share_deviation', sum(share_terms)), ('changed_holders', changes)]
+        if monthwide:
+            from app.services.monthwide_duty_type import solve_monthwide
+            if build_budget_expired():
+                return None
+            return solve_monthwide(model, x, options, tiers, holder=holder,
+                                   seconds=max(0, seconds - (perf_counter() - model_started)),
+                                   gap_expression=type_tiers[1][1], report=report)
         solver = cp_model.CpSolver()
         solver.parameters.num_search_workers = 1
         solver.parameters.random_seed = 7
@@ -477,8 +499,6 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
             return None
         hint_all()
         solver.parameters.max_deterministic_time = seconds
-        tiers = list(reversed(type_tiers[:2])) + [('rounds_shortfall', sum(rounds_terms))] + type_tiers[2:] + [
-                 ('type_share_deviation', sum(share_terms)), ('changed_holders', changes)]
         if weighted:
             # One solve with the same priority: each weight exceeds the whole range
             # of everything after it. Small models solve faster without presolve.
@@ -581,6 +601,15 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
     proven = False
     neighbourhoods = 0
     search_limit = False
+    monthwide = dict(enabled=False, status='not_searched', attempts=[], candidate_status='not_found',
+                     coverage=dict(assignment_rows=len(movable), holder_options=inspections,
+                                   eligible_pairs=sum(len(kinds) for kinds in eligible_types.values())),
+                     before=list(fairness_before), after=list(fairness_before),
+                     proof_scope='whole_month_holder_model_with_preserved_policy_bounds_and_recorded_transfer_cuts',
+                     limitation='Model witnesses require canonical transfer validation; unit-dependent '
+                     'campus limits, staffing and OT are checked by that validator. INFEASIBLE refers '
+                     'to the stated model and policy bounds, not unrestricted clinical impossibility. '
+                     'UNKNOWN is not infeasible.')
 
     def place(chosen):
         """Apply ``chosen`` through the planner; refused complete cycles are returned."""
@@ -896,6 +925,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
         return exchanges
 
     if reviewed is not None:
+        monthwide.update(status='replayed', candidate_status='replayed_canonical_steps')
         if reviewed.get('baseline_fingerprint') != baseline:
             raise ValueError('Reviewed duty-type baseline changed')
         for step in reviewed.get('reviewed_steps', []):
@@ -907,23 +937,31 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
             steps.append(step)
     elif search_enabled and not neighbourhood_search:
         nogoods = []
+        monthwide.update(enabled=True, status='attempted')
         for round_index in range(max_rounds):
             report = []
-            chosen = solve(nogoods, report)
+            chosen = solve(nogoods, report, seconds=min(MONTHWIDE_SECONDS, max(.1, tier_seconds * 4)),
+                           monthwide=True)
+            monthwide['attempts'].extend(report)
             solves.append(dict(round=round_index + 1, tiers=report))
             if chosen is None:
                 break
             if all(p == state.rows[aid]['person'] for aid, p in chosen.items()):
-                proven = all(item.get('proven') for item in report)
+                monthwide['candidate_status'] = 'unchanged'
+                priorities = [item for item in report if item.get('tier') != 'gap_feasibility']
+                proven = len(priorities) == 6 and all(item.get('proven') for item in priorities)
                 break
             refused = place(chosen)
+            monthwide['candidate_status'] = 'canonical_refused' if refused else 'accepted'
             if not refused:
-                proven = all(item.get('proven') for item in report)
+                priorities = [item for item in report if item.get('tier') != 'gap_feasibility']
+                proven = len(priorities) == 6 and all(item.get('proven') for item in priorities)
                 break
             nogoods.extend(refused)
             if trials >= max_trials or planner.exhausted:
                 break
         search_limit = not proven
+        monthwide['after'] = list(type_fairness_vector(counts(), eligible_types, cohorts=level_of))
     elif search_enabled:
         nogoods, tried = [], set()
         improved = True
@@ -932,9 +970,30 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
         # they stop finding improvements.
         local_started = perf_counter()
         local_inspection_limit = inspections + int(max(0, max_inspections - inspections) * .60)
-        local_exchanges = exchange_search(local_started + max(0, neighbourhood_budget_seconds) * .50,
+        global_budget = min(MONTHWIDE_SECONDS, max(0, neighbourhood_budget_seconds) * .30)
+        local_exchanges = exchange_search(local_started + max(0, neighbourhood_budget_seconds) * .30,
                                          local_inspection_limit)
         local_seconds = perf_counter() - local_started
+        # Small neighborhoods cannot establish a month-wide type cap. Reserve
+        # a whole-month model, seeded by the local incumbent, without extending
+        # the original overall search allowance. Every accepted move still uses
+        # the canonical atomic transfer path and reviewed replay evidence.
+        if global_budget > 0 and perf_counter() < deadline and trials < max_trials and not planner.exhausted:
+            monthwide.update(enabled=True, status='attempted', before=list(type_fairness_vector(
+                counts(), eligible_types, cohorts=level_of)))
+            global_started = perf_counter()
+            global_report = []
+            chosen = solve(nogoods, global_report, seconds=min(global_budget, deadline - perf_counter()),
+                           monthwide=True)
+            monthwide['attempts'] = global_report
+            monthwide['seconds'] = round(perf_counter() - global_started, 4)
+            if chosen is not None:
+                prior = holders()
+                refused = place(chosen)
+                nogoods.extend(refused)
+                monthwide['candidate_status'] = ('accepted' if holders() != prior else
+                    'canonical_refused' if refused else 'unchanged')
+            monthwide['after'] = list(type_fairness_vector(counts(), eligible_types, cohorts=level_of))
         solver_deadline = deadline - max(0, neighbourhood_budget_seconds) / 6
 
         def budget_left():
@@ -1045,7 +1104,8 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
     status = 'replayed_review' if reviewed is not None else (
         'proposal_refinement' if record_moves else 'offline_study_only')
     result = dict(
-        status=status, rule='rounds', type_coverage=type_coverage, swaps=swaps, cycles=cycles, search_steps=len(steps),
+        status=status, rule='rounds', type_coverage=type_coverage, monthwide=monthwide,
+        swaps=swaps, cycles=cycles, search_steps=len(steps),
         trials=trials, trial_limit=max_trials, inspections=inspections, inspection_limit=max_inspections,
         limit_reached=search_limit or mix_budget_exhausted,
         method='neighbourhoods' if neighbourhood_search else 'exact_model', neighbourhoods=neighbourhoods,

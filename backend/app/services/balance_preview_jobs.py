@@ -25,7 +25,7 @@ EXECUTOR = ThreadPoolExecutor(max_workers=2, thread_name_prefix='balance-preview
 ADMISSION = BoundedSemaphore(2)
 LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
-PREVIEW_VERSION = 8  # Shared first-turn/type fairness and reviewed joint count/mix repairs.
+PREVIEW_VERSION = 9  # Monthwide type-first pipeline and guarded burden witnesses.
 ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review duty-mix rounds balancing and weekend calendar rules.'
 
 

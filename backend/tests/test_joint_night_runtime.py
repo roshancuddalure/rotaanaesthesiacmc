@@ -18,14 +18,25 @@ def test_promoted_runtime_real_preview_apply_verify_and_exact_undo(db, user, mon
     world(db, 'equal_counts')
     import app.services.allocation_hours as hours
     import app.services.allocation_nights as nights
+    import app.services.allocation_duty_mix as duty_mix
     monkeypatch.setattr(hours, 'refine_hours', lambda *a, **k: None)
     monkeypatch.setattr(nights, 'refine_nights', lambda *a, **k: None)
+    # Isolate the promoted joint witness. In the full pipeline the new, earlier
+    # type stage already performs this fixture's 24h/day-type exchange; without
+    # isolation this test would no longer exercise reviewed joint replay at all.
+    real_type_refinement = duty_mix.refine_duty_mix
+    def no_type_search(*args, **kwargs):
+        return real_type_refinement(*args, **kwargs, max_trials=0, max_inspections=0)
+    monkeypatch.setattr(duty_mix, 'refine_duty_mix', no_type_search)
     original = {r.id: (r.person_id, r.source, r.status) for r in db.scalars(select(DutyAssignment))}
     first = bd.preview(db, '2026-05', user)
     second = bd.preview(db, '2026-05', user)
     assert first['plan_hash'] == second['plan_hash']
     joint = first['summary']['joint_night_refinement']
     assert joint['accepted_levels'] == 1 and joint['changed_rows'] == 2
+    guard = joint['type_priority_guard']
+    assert guard['accepted']
+    assert all(guard['after'][key] <= guard['before'][key] for key in guard['protected_metrics'])
     assert len(first['moves']) == len({r['assignment_id'] for r in first['moves']}) == 2
     if reuse_witness:
         import app.services.allocation_joint_nights as joint_service

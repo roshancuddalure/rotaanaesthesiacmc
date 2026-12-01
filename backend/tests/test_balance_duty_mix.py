@@ -389,7 +389,17 @@ def test_row_loading_order_does_not_change_mix_plan_or_targets(db):
     planner1, planner2 = bd._Planner(first, bd.MAX_WORK), bd._Planner(second, bd.MAX_WORK)
     result1 = refine_duty_mix(first, planner=planner1)
     result2 = refine_duty_mix(second, planner=planner2)
-    assert result1 == result2
+    def without_observed_solver_seconds(value):
+        if isinstance(value, dict):
+            return {key: without_observed_solver_seconds(item) for key, item in value.items()
+                    if key != 'seconds'}
+        if isinstance(value, list):
+            return [without_observed_solver_seconds(item) for item in value]
+        return value
+    # Actual measured runtime varies. Holder choices, objective values, proof
+    # statuses, targets, refusal evidence and reviewed steps remain identical.
+    assert without_observed_solver_seconds(result1) == without_observed_solver_seconds(result2)
+    assert all(item['seconds'] >= 0 for item in result1['monthwide']['attempts'])
     assert planner1.moves == planner2.moves
     assert {aid: row['person'] for aid, row in first.rows.items()} == {aid: row['person'] for aid, row in second.rows.items()}
 
@@ -412,7 +422,20 @@ def test_real_joint_night_witness_then_mix_replays_deterministically_and_undoes(
     monkeypatch.setattr(nights, 'refine_nights', lambda *a, **k: None)
     original = {row.id: (row.person_id, row.source, row.duty_slot.unit_id) for row in db.scalars(select(DutyAssignment))}
     proposal = bd.preview(db, MONTH, user)
-    assert proposal['summary']['joint_night_refinement']['accepted_levels'] == 1
+    joint = proposal['summary']['joint_night_refinement']
+    guard = joint['type_priority_guard']
+    # Type refinement now precedes the lower-priority joint night pass. This
+    # fixture no longer requires the old night-first exchange to be accepted.
+    # Either it becomes unnecessary, or a type-damaging proposal is rejected.
+    assert joint['accepted_levels'] == 0
+    assert all(guard['after'][key] <= guard['before'][key] for key in guard['protected_metrics'])
+    if joint['status'] == 'rejected_type_priority':
+        assert not guard['accepted']
+        assert any(guard['proposed'][key] > guard['before'][key] for key in guard['protected_metrics'])
+        assert joint['reviewed_targets'] == []
+    else:
+        assert guard['accepted']
+        assert all(not level.get('accepted') for level in joint['levels'])
     assert proposal['summary']['duty_mix_refinement']['swaps'] > 0
     again = bd.preview(db, MONTH, user)
     assert again['plan_hash'] == proposal['plan_hash']

@@ -1739,6 +1739,9 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
             or reviewed_plan.get('rules_revision') != rules_revision(state.rules)):
         raise BalanceError('stale_preview', 'The rota changed; generate a new preview.', 409)
     before = dict(state.duties)
+    from app.services.allocation_type_contract import (capture_type_contract, type_contract_metrics, guard_type_priority, opportunity_share_report, final_type_report)
+    saved_type_contract = capture_type_contract(state, _Planner(state, 0))
+    saved_type_metrics = type_contract_metrics(state, saved_type_contract)
     has_movable = defaultdict(bool)
     for row in state.rows.values():
         if row["movable"]:
@@ -1753,24 +1756,8 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     execution.mark("existing_assignment_repairs")
     planner.run()
     execution.mark("total_duty_balance")
-    weekend_refinement = None
-    if fairness_mode(state.rules) == 'equal_counts':
-        from app.services.allocation_weekend import refine_weekends
-        weekend_refinement = refine_weekends(state, planner=planner)
-    execution.mark("weekend_balance")
-    from app.services.allocation_hours import refine_hours
-    hours_refinement = refine_hours(state, planner=planner)
-    execution.mark("hours_balance")
-    from app.services.allocation_nights import refine_nights
-    night_refinement = refine_nights(state, planner=planner)
-    execution.mark("night_balance")
-    from app.services.allocation_joint_nights import refine_joint_nights, replay_joint_nights
-    try:
-        joint_night_refinement = (replay_joint_nights(state, planner=planner, reviewed_plan=reviewed_plan)
-                                 if reviewed_plan is not None else refine_joint_nights(state, planner=planner))
-    except (KeyError, ValueError) as exc:
-        raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
-    execution.mark("joint_night_balance")
+    # Approved priority: count fairness, then duty-type mix, then burden.
+    # A later burden pass must not undo the achieved type distribution.
     from app.services.allocation_duty_mix import refine_duty_mix
     try:
         duty_mix_refinement = refine_duty_mix(
@@ -1779,6 +1766,40 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     except (KeyError, TypeError, ValueError) as exc:
         raise BalanceError('stale_preview', 'The reviewed duty-type exchanges no longer validate; preview again.', 409) from exc
     execution.mark("duty_type_balance")
+    burden_contract = capture_type_contract(state, planner)
+    weekend_refinement = None
+    if fairness_mode(state.rules) == 'equal_counts':
+        from app.services.allocation_weekend import refine_weekends
+        weekend_refinement = guard_type_priority(state, planner,
+            lambda: refine_weekends(state, planner=planner), contract=burden_contract)
+    execution.mark("weekend_balance")
+    from app.services.allocation_hours import refine_hours
+    hours_refinement = guard_type_priority(state, planner,
+        lambda: refine_hours(state, planner=planner), contract=burden_contract)
+    execution.mark("hours_balance")
+    from app.services.allocation_nights import refine_nights
+    night_refinement = guard_type_priority(state, planner,
+        lambda: refine_nights(state, planner=planner), contract=burden_contract)
+    execution.mark("night_balance")
+    from app.services.allocation_joint_nights import refine_joint_nights, replay_joint_nights
+    try:
+        joint_night_refinement = guard_type_priority(state, planner,
+            lambda: (replay_joint_nights(state, planner=planner, reviewed_plan=reviewed_plan)
+                     if reviewed_plan is not None else refine_joint_nights(state, planner=planner)),
+            contract=burden_contract)
+    except (KeyError, ValueError) as exc:
+        raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
+    execution.mark("joint_night_balance")
+    final_type_report(state, duty_mix_refinement)
+    final_type_metrics = type_contract_metrics(state, saved_type_contract)
+    pipeline_type_contract = dict(saved=saved_type_metrics, final=final_type_metrics,
+        protected_after_count_balance=True,
+        saved_metrics_preserved=all(final_type_metrics[k] <= saved_type_metrics[k]
+            for k in ('first_turn_misses', 'worst_type_gap', 'repeat_cost')),
+        opportunity_shares=opportunity_share_report(saved_type_contract),
+        basis='Same saved-month structural eligibility and call-level cohorts for both endpoints.',
+        limitation='Mandatory safety repairs and higher-priority total-count balancing may change type metrics; '
+                   'later burden stages cannot worsen the type metrics they receive. No global optimality claim.')
     residual_nights = Counter()
     for row in state.rows.values():
         slot = row['slot']
@@ -1811,6 +1832,7 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         "night_refinement": night_refinement,
         "joint_night_refinement": joint_night_refinement,
         "duty_mix_refinement": duty_mix_refinement,
+        "pipeline_type_contract": pipeline_type_contract,
         "moves": sum(1 for m in moves if m["kind"] == "move"),
         "swaps": len({tuple(sorted([m['slot_id'], *m.get('swap_with', [])]))
                       for m in moves if m['kind'] == 'swap'}),

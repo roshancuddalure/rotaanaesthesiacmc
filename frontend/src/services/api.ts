@@ -2927,6 +2927,13 @@ export interface BalanceDutyMixRefinement {
   first_turn_misses_before?: number; first_turn_misses_after?: number;
   worst_type_disparity_before?: number; worst_type_disparity_after?: number;
   search_status?: "model_optimal" | "best_found" | "not_searched"; proof_scope?: string | null;
+  monthwide?: {
+    enabled: boolean; status: "not_searched" | "replayed" | "attempted";
+    attempts: Array<{gap: number | null; status: string; scope: string; seconds: number; tier?: string; reason?: string}>;
+    candidate_status: "accepted" | "unchanged" | "canonical_refused" | "not_found" | "replayed_canonical_steps";
+    coverage: {assignment_rows: number; holder_options: number; eligible_pairs: number};
+    before: number[]; after: number[]; proof_scope?: string; limitation?: string; seconds?: number;
+  };
   type_coverage?: Array<{call_level: string; duty_type: string; eligible_members: number; assigned: number;
     zero_before: number; zero_after: number; minimum_before: number; maximum_before: number;
     minimum_after: number; maximum_after: number; first_turn_capacity_upper_bound: number}>;
@@ -2942,8 +2949,18 @@ export interface BalanceDutyMixRefinement {
     type_diagnostics?: Array<{duty_type: string; held: number; structural_opportunities: number;
       fixed_rest_blocked: number; reason_code: string; message: string; observed_refusals: Record<string, number>}>}>;
   limitations: string[];
+  final_people?: BalanceDutyMixRefinement["people"];
+  final_type_coverage?: BalanceDutyMixRefinement["type_coverage"];
 }
-export interface BalanceSummary { compute_execution?: import("../planning-execution").PlanningExecution; allocation_mode?: "availability" | "equal_counts"; moves: number; swaps: number; cross_unit: number; levels_balanced_before: number; levels_balanced_after: number; extra_moves?: number; membership_repair?: {invalid_before:number;repaired:number;unresolved:number}; clinical_repair?: {invalid_before:number;repaired:number;unresolved:number;inspections:number}; individual_limit_repair?: {invalid_before:number;repaired:number;unresolved:number;affected_members:number;reassigned:number;inspections:number}; weekend_refinement?: BalanceWeekendRefinement | null; hours_refinement?: BalanceHoursRefinement | null; night_refinement?: BalanceNightRefinement | null; joint_night_refinement?: BalanceJointNightRefinement | null; duty_mix_refinement?: BalanceDutyMixRefinement | null }
+export interface BalancePipelineTypeContract {
+  saved: {first_turn_misses: number; worst_type_gap: number; people_outside_rounds: number; repeat_cost: number; assigned_rows: number};
+  final: {first_turn_misses: number; worst_type_gap: number; people_outside_rounds: number; repeat_cost: number; assigned_rows: number};
+  saved_metrics_preserved: boolean; protected_after_count_balance: boolean; basis: string; limitation: string;
+  opportunity_shares?: {advisory_only: boolean; basis: string; limitation: string;
+    slots_without_structural_candidates: number;
+    people: Array<{person_id: string; duty_type: string; dated_opportunities: number; fractional_share: number}>};
+}
+export interface BalanceSummary { pipeline_type_contract?: BalancePipelineTypeContract; compute_execution?: import("../planning-execution").PlanningExecution; allocation_mode?: "availability" | "equal_counts"; moves: number; swaps: number; cross_unit: number; levels_balanced_before: number; levels_balanced_after: number; extra_moves?: number; membership_repair?: {invalid_before:number;repaired:number;unresolved:number}; clinical_repair?: {invalid_before:number;repaired:number;unresolved:number;inspections:number}; individual_limit_repair?: {invalid_before:number;repaired:number;unresolved:number;affected_members:number;reassigned:number;inspections:number}; weekend_refinement?: BalanceWeekendRefinement | null; hours_refinement?: BalanceHoursRefinement | null; night_refinement?: BalanceNightRefinement | null; joint_night_refinement?: BalanceJointNightRefinement | null; duty_mix_refinement?: BalanceDutyMixRefinement | null }
 export interface BalancePreview {
   preview_job_id?: string;
   month: string;
