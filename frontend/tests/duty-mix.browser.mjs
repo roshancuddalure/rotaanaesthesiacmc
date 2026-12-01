@@ -43,6 +43,17 @@ for(const [engine,launcher] of Object.entries({chromium,firefox,webkit})) {
     await roundsPage.route('**/api/**',r=>{const p=new URL(r.request().url()).pathname;let body=[];if(p.endsWith('/status'))body={enabled:true,levels:[],batches:[]};if(p.endsWith('/preview-jobs'))body={id:'mock2',status:'completed',preview:roundsPreview};return r.fulfill({contentType:'application/json',body:JSON.stringify(body)});});
     await roundsPage.goto(base+'/__mix');
     await roundsPage.evaluate(async()=>{const m=await import('/src/balance-duties.ts');await m.openBalanceDuties('2026-11',()=>{});});
+    const failureContext=await browser.newContext({viewport:{width,height:900}});
+    const failurePage=await failureContext.newPage();
+    await failurePage.route('**/__mix',r=>r.fulfill({contentType:'text/html',body:'<html lang="en"><head><title>Failed preview</title></head><body><main><h1>Failed preview</h1></main></body></html>'}));
+    await failurePage.route('**/api/**',r=>{const p=new URL(r.request().url()).pathname;let body=[];if(p.endsWith('/status'))body={enabled:true,levels:[],batches:[]};if(p.endsWith('/preview-jobs'))body={id:'failed',status:'failed',error_code:'preview_failed',error:'The preview was interrupted. Start a fresh preview; no duties were changed.'};return r.fulfill({contentType:'application/json',body:JSON.stringify(body)});});
+    await failurePage.goto(base+'/__mix');
+    await failurePage.evaluate(async()=>{const m=await import('/src/balance-duties.ts');await m.openBalanceDuties('2026-11',()=>{});});
+    await failurePage.getByRole('button',{name:'Try again',exact:true}).waitFor();
+    const failureText=await failurePage.locator('body').innerText();
+    assert.match(failureText,/The server could not finish this preview/);
+    assert.doesNotMatch(failureText,/Check the connection/);
+    await failureContext.close();
     const roundsSection=roundsPage.locator('[data-duty-mix-refinement]');await roundsSection.waitFor();
     const roundsText=await roundsSection.innerText();
     assert.match(roundsText,/Duty-type rounds/);assert.match(roundsText,/Unreceived eligible person\/type pairs: 3/);assert.match(roundsText,/Personal totals may change/);assert.match(roundsText,/Exceptions to the rounds rule: 2 → 1/);assert.match(roundsText,/aggregate supply constraint/);

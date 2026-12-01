@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from copy import deepcopy
 from datetime import datetime, timedelta
 import hashlib
+import logging
 from threading import Lock, BoundedSemaphore
 from uuid import UUID, uuid4
 
@@ -27,6 +28,7 @@ LOCAL_GUARD = Lock()
 LOCAL_LOCKS = {}
 PREVIEW_VERSION = 9  # Monthwide type-first pipeline and guarded burden witnesses.
 ENGINE_CHANGED_MESSAGE = 'The allocation engine was updated. Start a fresh Balance preview to review duty-mix rounds balancing and weekend calendar rules.'
+logger = logging.getLogger(__name__)
 
 
 
@@ -167,6 +169,8 @@ def run(identity, *, engine=None):
                 job.updated_at = datetime.utcnow()
                 db.commit()
             except Exception as exc:
+                if not isinstance(exc, bd.BalanceError):
+                    logger.exception('Balance preview computation failed (job=%s)', identity)
                 db.rollback()
                 job = db.scalar(select(RotaComputeJob).where(RotaComputeJob.id == identity)
                                 .with_for_update().execution_options(populate_existing=True))

@@ -162,6 +162,26 @@ def test_revoked_owner_cannot_receive_a_ready_preview(db, user):
     assert 'plan' not in job.state['balance_preview']
 
 
+def test_internal_planning_failure_is_logged_without_writing_duties(db, user, monkeypatch, caplog):
+    world(db, 'equal_counts')
+    started = jobs.start(db, '2026-05', user)
+    original = {r.id: r.person_id for r in db.scalars(select(DutyAssignment))}
+
+    def fail(*args, **kwargs):
+        raise AssertionError('synthetic invariant failure')
+
+    monkeypatch.setattr(bd, '_plan', fail)
+    with caplog.at_level('ERROR', logger=jobs.__name__):
+        jobs.run(started['id'], engine=db.get_bind())
+    job = jobs.owned(db, started['id'], user)
+    assert job.status == 'failed' and job.state['error_code'] == 'preview_failed'
+    assert job.state['error_type'] == 'AssertionError'
+    assert 'synthetic invariant failure' not in jobs.public(job, user)['error']
+    assert any(record.exc_info and record.exc_info[0] is AssertionError
+               for record in caplog.records)
+    assert {r.id: r.person_id for r in db.scalars(select(DutyAssignment))} == original
+
+
 def test_expired_ready_job_cannot_apply_and_fresh_start_retires_it(db, user, monkeypatch):
     job, original, _a, _b = setup(db, user, monkeypatch)
     preview = jobs.public(job, user)['preview']

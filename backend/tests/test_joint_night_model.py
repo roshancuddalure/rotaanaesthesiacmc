@@ -67,6 +67,25 @@ def test_unknown_relaxation_cannot_remove_any_floor(monkeypatch):
     assert floors == [0, 1] and not excluded
 
 
+def test_joint_night_model_can_repair_an_incumbent_outside_its_goal_band(db):
+    _unit, a, b = world(db, 'equal_counts')
+    # The existing 4/2 counts are outside the requested final 3/3 band.
+    # That is an input to repair, not a valid reason to abort model building.
+    assignment = db.scalar(select(DutyAssignment).where(DutyAssignment.person_id == b.id))
+    assignment.person = a
+    assignment.person_id = a.id
+    db.commit()
+    original = {row.id: row.person_id for row in db.scalars(select(DutyAssignment))}
+    state = bd._load(db, '2026-05')
+    state.gap = 0
+    assert sorted(state.duties[p] for p in (a.id, b.id)) == [2, 4]
+    result = joint.study(state, level='1ST_CALL', max_seconds=10)
+    assert result['accepted']
+    assert [state.duties[p] for p in (a.id, b.id)] == [3, 3]
+    assert result['after']['night']['gap'] <= 2
+    independently_safe(db, state, original)
+
+
 @pytest.mark.parametrize('provisional', [False, True])
 def test_joint_solver_passes_actual_placement_and_independent_checker(db, provisional):
     world(db, 'equal_counts')

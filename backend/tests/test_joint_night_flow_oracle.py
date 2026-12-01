@@ -59,6 +59,28 @@ def test_deadline_cannot_prove_that_count_equality_must_worsen(monkeypatch):
     assert result['can_preserve_count_cost'] is None
 
 
+def test_incumbent_outside_requested_count_bounds_is_repaired_not_assumed_feasible():
+    counts, bounds = {0: 3, 1: 1}, {0: (2, 2), 1: (2, 2)}
+    rows = [dict(original=p, allowed=[0, 1], night=i < 2)
+            for i, p in enumerate((0, 0, 0, 1))]
+    witness = {}
+    result = analyze(rows, counts, count_bounds=bounds, witness=witness)
+    assert result['minimum_squared_counts'] == exhaustive_cost(rows, counts, bounds, 2) == 8
+    assert Counter(witness.values()) == Counter({0: 2, 1: 2})
+    assert result['can_preserve_count_cost'] is True
+    assert result['clinical_feasibility_proved'] is False
+
+
+def test_protected_incumbent_outside_final_bounds_is_infeasible_not_an_assertion():
+    counts, bounds = {0: 3, 1: 1}, {0: (2, 2), 1: (2, 2)}
+    rows = [dict(original=p, allowed=[0, 1], night=True, fixed=True)
+            for p in (0, 0, 0, 1)]
+    result = analyze(rows, counts, count_bounds=bounds)
+    assert exhaustive_cost(rows, counts, bounds, 2) is None
+    assert result['status'] == 'infeasible_in_relaxed_model'
+    assert result['minimum_squared_counts'] is None and result['count_cost_proven']
+
+
 def test_retention_is_secondary_to_count_equality_and_witness_stays_local():
     rng = random.Random(2058)
     bounds, counts = {p: (1, 3) for p in range(3)}, {p: 2 for p in range(3)}

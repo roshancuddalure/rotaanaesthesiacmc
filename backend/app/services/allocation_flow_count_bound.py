@@ -14,7 +14,12 @@ def analyze(rows, counts, *, count_bounds, gap=2, seconds=20,
     assert gap >= 0 and seconds > 0 and counts
     assert Counter(row['original'] for row in rows) == Counter(counts)
     assert set(counts) == set(count_bounds)
-    assert all(0 <= lower <= counts[p] <= upper for p, (lower, upper) in count_bounds.items())
+    # Counts describe the incumbent, not a witness inside the requested final
+    # bounds. A previous refinement can preserve count fairness while moving a
+    # person outside a tighter goal band. The flow must then repair that band
+    # or prove its relaxation infeasible, rather than crashing the preview.
+    assert all(counts[p] >= 0 and 0 <= lower <= upper
+               for p, (lower, upper) in count_bounds.items())
     assert all(row['original'] in row['allowed'] and set(row['allowed']) <= set(counts) for row in rows)
     allowed = [[row['original']] if row.get('fixed') else sorted(set(row['allowed']), key=str)
                for row in rows]
