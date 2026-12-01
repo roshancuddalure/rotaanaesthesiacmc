@@ -417,6 +417,80 @@ def download_leave_entry_sheet(
         headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
 
 
+@router.get("/leave/register")
+def download_leave_register(
+    year: int = Query(ge=2000, le=2100),
+    _user: UserAccount = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    """Leave register version 2: the yearly workbook, pre-filled with full-day leave."""
+    from app.services.leave_register import build_register
+    filename, payload = build_register(db, year, _user)
+    return StreamingResponse(iter([payload]), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
+
+
+@router.post("/leave/register/preview")
+async def preview_leave_register(
+    file: UploadFile = File(...),
+    _user: UserAccount = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    from app.services.leave_register import preview_sync, sync_read
+    try:
+        content = await read_bounded_upload(file)
+        lock_namespace(db, "operational-import")
+        return sync_read(preview_sync(db, file.filename or "leave-register.xlsx", content, _user))
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/leave/register/syncs")
+def list_leave_register_syncs(
+    year: int = Query(ge=2000, le=2100),
+    _user: UserAccount = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> list[dict]:
+    from app.services.leave_register import list_syncs
+    return list_syncs(db, year)
+
+
+def _register_sync_or_404(db: Session, sync_id: UUID):
+    from app.models import LeaveRegisterSync
+    sync = db.get(LeaveRegisterSync, sync_id)
+    if sync is None:
+        raise HTTPException(404, "Leave register sync not found")
+    return sync
+
+
+@router.get("/leave/register/syncs/{sync_id}")
+def read_leave_register_sync(
+    sync_id: UUID, _user: UserAccount = Depends(current_user), db: Session = Depends(get_db),
+) -> dict:
+    from app.services.leave_register import sync_read
+    return sync_read(_register_sync_or_404(db, sync_id))
+
+
+@router.post("/leave/register/syncs/{sync_id}/{action}")
+def change_leave_register_sync(
+    sync_id: UUID, action: Literal["apply", "undo"],
+    _user: UserAccount = Depends(current_user), db: Session = Depends(get_db),
+) -> dict:
+    from app.services.leave_register import StaleSync, apply_sync, sync_read, undo_sync
+    lock_namespace(db, "operational-import")
+    sync = _register_sync_or_404(db, sync_id)
+    try:
+        sync = apply_sync(db, sync, _user) if action == "apply" else undo_sync(db, sync, _user)
+    except StaleSync as exc:
+        db.rollback()
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        db.rollback()
+        raise HTTPException(422, str(exc)) from exc
+    return sync_read(sync)
+
+
 @router.get("/leave/calendar")
 def get_leave_calendar(
     month: str,

@@ -31,6 +31,7 @@ import { installFrontendRuntime, markFrontendReady, safeLocalStorage, isValidWor
 import { openRotaCompute, openAutoassign, renderComputeSettings } from "./rota-compute";
 import { renderOtCalendar, otCalendarHasUnsavedChanges, otCalendarIsSaving, disposeOtCalendarPage } from "./ot-calendar";
 import { openMonthlyLeaveApproval } from "./leave-approval";
+import { openLeaveRegister } from "./leave-register";
 import { openExtraDuty, openFillAll, overLimitTable, auditReportLinks, renderUnitFallbacks, prepareUnitFallbackReadback } from "./extra-duty";
 import { balanceStageHtml, openBalanceDuties } from "./balance-duties";
 import { installSuperadminActions, superadminSlotAction, publishAnywayControl, publishOverrideNotice, openPublishAnyway } from "./superadmin";
@@ -4318,6 +4319,7 @@ function renderLeaveSnapshot(): string {
         <button type="button" class="primary" data-add-operational-record="leave">Add leave</button>
         <button type="button" class="icon-button" data-open-normalized-import="leave">Import leave CSV</button>
         <button type="button" class="icon-button" id="download-leave-entry-sheet" data-month="${escapeHtml(summary.month)}" title="Date-wise Excel calendar; name cells accept only department members">Download leave entry sheet</button>
+        <button type="button" class="icon-button" id="open-leave-register" data-year="${escapeHtml(summary.month.slice(0, 4))}" title="Yearly Excel register in the department's format; upload it to compare and sync">Leave register (yearly)</button>
         ${isAdminUser() ? `<button type="button" class="icon-button" data-approve-month-leave ${pendingApprovals ? "" : "disabled"}>Approve all pending (${pendingApprovals})</button>` : ""}
         ${isAdminUser() ? `<button type="button" class="icon-button" data-leave-repairs>Review approved-leave repairs</button>` : ""}
         <details class="row-menu">
@@ -10713,6 +10715,12 @@ function bindViewEvents() {
         showToast(error instanceof Error ? error.message : "Failed to reject exchange", "error");
         resetButton(rejectExchangeBtn);
       }
+      return;
+    }
+
+    if (target.closest("#open-leave-register")) {
+      const year = Number(target.closest<HTMLElement>("#open-leave-register")?.dataset.year) || new Date().getFullYear();
+      openLeaveRegister(year, () => { void renderLeave(); });
       return;
     }
 

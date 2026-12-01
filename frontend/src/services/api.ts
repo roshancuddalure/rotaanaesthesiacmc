@@ -2479,6 +2479,10 @@ export async function downloadLeaveEntrySheet(month: string): Promise<{ blob: Bl
   return downloadSpreadsheet(`/api/v1/leave/entry-sheet?month=${encodeURIComponent(month)}`, `leave-entry-sheet-${month}.xlsx`);
 }
 
+export async function downloadLeaveRegister(year: number): Promise<{ blob: Blob; filename: string }> {
+  return downloadSpreadsheet(`/api/v1/leave/register?year=${encodeURIComponent(String(year))}`, `leave-register-${year}.xlsx`);
+}
+
 export async function downloadProposalReviewExport(id: string, revision: number): Promise<{ blob: Blob; filename: string }> {
   return downloadSpreadsheet(`/api/v1/rota-compute/jobs/${encodeURIComponent(id)}/review.xlsx?revision=${revision}`, 'rota-review.xlsx');
 }

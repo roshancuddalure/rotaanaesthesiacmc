@@ -26,6 +26,7 @@ FIELDS = ("person_id", "leave_type", "leave_slot", "starts_on", "ends_on", "stat
 ACTIONS = {
     "leave_created", "leave_updated", "leave_cancelled", "leave_bulk_approved",
     "leave_imported", "import_replacement", "leave_split", "leave_deleted", "leave_restored",
+    "leave_register_sync", "leave_register_undo",
 }
 MAX_RECORDS = 64
 MAX_EVENTS = 200

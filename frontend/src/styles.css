@@ -7476,3 +7476,7 @@ button.rr-tile[aria-pressed="true"] { border-color: var(--color-info-text); box-
 
 /* A collection hidden by responsive CSS must not leave its pager visible. */
 .list-paginator[hidden] { display: none; }
+
+/* Leave register (version 2) dialog */
+.mw-content section + section { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
+.mw-content [data-register-result] > * + * { margin-top: var(--space-3); }
