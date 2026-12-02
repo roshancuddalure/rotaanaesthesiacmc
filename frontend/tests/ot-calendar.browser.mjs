@@ -26,7 +26,7 @@ async function addThursday(page){
   const form=page.locator('form[data-ot-form="weekly"]');
   await form.getByLabel('OT area',{exact:true}).fill('main elective');await form.getByLabel('Effective from').fill('2026-11-01');
   await form.getByLabel('Role name').fill('senior');await form.getByLabel('Starts at').fill('08:00');await form.getByLabel('Ends at').fill('16:00');
-  await form.getByLabel('3rd call',{exact:true}).check();await form.getByLabel('4th call',{exact:true}).check();
+  await form.locator('input[name="levels"][value="3RD_CALL"]').check();await form.locator('input[name="levels"][value="4TH_CALL"]').check();
   await form.getByLabel('Mandatory minimum').fill('2');await form.getByLabel('Preferred target').fill('3');
   await form.getByRole('button',{name:'Add role to draft'}).click();
   await page.getByLabel('How does the existing unit minimum relate to OT staffing?').selectOption('included');
@@ -60,11 +60,11 @@ try{
   await exception.getByLabel('OT area',{exact:true}).fill('main elective');await exception.getByLabel('Date',{exact:true}).fill('2026-11-20');
   await exception.getByLabel('Action',{exact:true}).selectOption('replace');
   await exception.getByLabel('Role name').fill('junior');await exception.getByLabel('Starts at').fill('08:00');await exception.getByLabel('Ends at').fill('16:00');
-  await exception.getByLabel('1st call',{exact:true}).check();await exception.getByLabel('Mandatory minimum').fill('1');await exception.getByLabel('Preferred target').fill('1');
+  await exception.locator('input[name="levels"][value="1ST_CALL"]').check();await exception.getByLabel('Mandatory minimum').fill('1');await exception.getByLabel('Preferred target').fill('1');
   await exception.getByRole('button',{name:'Add exception to draft'}).click();
   await page.getByRole('button',{name:'Add replacement role',exact:true}).click();
   await exception.getByLabel('Role name').fill('senior');await exception.getByLabel('Starts at').fill('08:00');await exception.getByLabel('Ends at').fill('16:00');
-  await exception.getByLabel('3rd call',{exact:true}).check();await exception.getByLabel('Mandatory minimum').fill('1');await exception.getByLabel('Preferred target').fill('2');
+  await exception.locator('input[name="levels"][value="3RD_CALL"]').check();await exception.getByLabel('Mandatory minimum').fill('1');await exception.getByLabel('Preferred target').fill('2');
   await exception.getByRole('button',{name:'Add role to dated exception',exact:true}).click();
   await review(page);await save(page);report.workflows.push('Weekday copy stays a draft until save; dated closure added with review');
   report.workflows.push('Dated replacement staffing supports multiple independently editable call-level roles');

@@ -695,9 +695,9 @@ def build_context(
     if leaves is None:
         leaves = leaves_by_day_and_person(db, month, rules=rules)
     window = _rest_window_days(rules)
-    from app.core.config import settings
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
     ot_guard = None
-    if settings.ot_calendar_enabled:
+    if ot_calendar_enabled(db):
         from app.services.ot_assignment_context import load_assignment_guard
         ot_guard = load_assignment_guard(db, month, rules)
     assignments = unique_assignments(

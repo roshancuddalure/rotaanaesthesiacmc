@@ -242,9 +242,9 @@ def rota_publish_checklist(db: Session, month: str, user: UserAccount | None = N
             )
         )
 
-    from app.core.config import settings
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
     ot_protection = None
-    if settings.ot_calendar_enabled:
+    if ot_calendar_enabled(db):
         from app.services.rota_candidates import candidate_context
         context = candidate_context(db, month)
         ot_protection = context.ot_guard.check(
@@ -314,8 +314,8 @@ def publish_rota_month(
             )
     elif not note:
         raise RotaPublishError("Approval note is required")
-    from app.core.config import settings
-    if settings.ot_calendar_enabled:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db):
         from app.services.rota_compute import lock_operational_inputs
         lock_operational_inputs(db)
     checklist = rota_publish_checklist(db, month, approved_by)

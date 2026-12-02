@@ -11,7 +11,7 @@ from time import perf_counter
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.models import DutyAssignment, DutySlot, RotaPeriod
 from app.services.history_fairness import OFFICIAL_STATUSES
 from app.services.leave_projection import LeaveProjection
@@ -109,7 +109,7 @@ def candidate_components(current, without_selected_leave, assignments, leaves, r
 
 def review_scope(db, month, leaves):
     """Caller holds final input locks; return evidence plus canonical assignments."""
-    if not settings.ot_calendar_enabled:
+    if not ot_calendar_enabled(db):
         return {"status": "disabled", "basis": BASIS, "reasons": ["OT calendar integration is disabled"],
                 "components": [], "assignment_ids": []}, []
     with db.no_autoflush:

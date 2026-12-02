@@ -387,9 +387,9 @@ def load_month_state(db: Session, month: str, rules: RotaPhaseOneRules | None = 
         gap = float(rules.rest_rules.minimum_gap_after_24hr_hours)
         pad = timedelta(days=int(gap // 24) + 3)
         window_start, window_end = starts_on - pad, ends_on + pad
-        from app.core.config import settings
+        from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
         ot_guard = None
-        if settings.ot_calendar_enabled:
+        if ot_calendar_enabled(db):
             from app.services.ot_assignment_context import load_assignment_guard
             ot_guard = load_assignment_guard(db, month, rules)
             if ot_guard.horizon_start is not None:

@@ -6,7 +6,7 @@ import json
 
 from sqlalchemy import select
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.db.session import Base
 from app.services.scheduling_inputs import INPUT_TABLES
 
@@ -82,8 +82,8 @@ def capture(db):
     """
     from app.services.allocation_objectives import OPTIMIZER_OBJECTIVE_REVISION
 
-    names = (*INPUT_TABLES, "ot_calendars") if settings.ot_calendar_enabled else INPUT_TABLES
-    state = {"snapshot_version": VERSION, "ot_calendar_enabled": settings.ot_calendar_enabled,
+    names = (*INPUT_TABLES, "ot_calendars") if ot_calendar_enabled(db) else INPUT_TABLES
+    state = {"snapshot_version": VERSION, "ot_calendar_enabled": ot_calendar_enabled(db),
              "engine_revisions": {"optimizer_objective": OPTIMIZER_OBJECTIVE_REVISION}, "tables": {}}
     with db.no_autoflush:
         for name in sorted(names):

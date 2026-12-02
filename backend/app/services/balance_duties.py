@@ -2299,8 +2299,8 @@ def undo(db: Session, batch_id: UUID, user, dry_run: bool = False) -> dict[str, 
                      f"{label}: {names.get(UUID(item['person_id_before']))} has another row on this duty now.")
             continue
         plan.append((item, slot, assignment, record))
-    from app.core.config import settings
-    if settings.ot_calendar_enabled and not conflicts:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db) and not conflicts:
         from types import SimpleNamespace
         from app.services.ot_restoration import check_restored_duties, restoration_failure_message
         proposals = [SimpleNamespace(id=assignment.id, person_id=UUID(item["person_id_before"]),

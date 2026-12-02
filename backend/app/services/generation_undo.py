@@ -30,8 +30,8 @@ def revert(db, job, revision, user, dry_run=False):
             409,
             "Rota data or rules changed after apply. Review and repair the current draft instead of automatic reversal.",
         )
-    from app.core.config import settings
-    if settings.ot_calendar_enabled and not job.state.get("template"):
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db) and not job.state.get("template"):
         from app.services.ot_restoration import check_restored_duties, restoration_failure_message
         proposals = []
         for original in job.state.get("intelligence", {}).get("originals", {}).values():

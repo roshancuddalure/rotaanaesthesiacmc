@@ -2,7 +2,7 @@
 
 from sqlalchemy import inspect, text
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.db.session import Base
 
 
@@ -26,7 +26,7 @@ def lock_inputs(db):
     including loaded collections, expire so later reads see the locked database.
     This never flushes, commits or rolls back the caller's transaction.
     """
-    names = (*INPUT_TABLES, "ot_calendars") if settings.ot_calendar_enabled else INPUT_TABLES
+    names = (*INPUT_TABLES, "ot_calendars") if ot_calendar_enabled(db) else INPUT_TABLES
     tables = sorted(name for name in names if name in Base.metadata.tables)
     with db.no_autoflush:
         bind = db.get_bind()

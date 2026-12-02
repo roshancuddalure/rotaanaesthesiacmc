@@ -150,7 +150,7 @@ def assistant_ot_context(month: str, unit_id: UUID, day: date, instruction: str 
     from app.services.assistant_ot_reference import ot_demand_reference, with_ot_reference
 
     enabled()
-    ot_enabled()
+    ot_enabled(db)
     try:
         first, last = month_bounds(month)
     except ValueError as exc:

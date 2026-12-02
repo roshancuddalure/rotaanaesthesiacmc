@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import require_admin
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.db.session import get_db
 from app.models import UserAccount
 from app.services import ot_calendar_store as service
@@ -16,8 +16,8 @@ from app.services.ot_capacity import CapacityResourceLimit
 from app.services import ot_calendar_transfer as transfer
 
 
-def enabled():
-    if not settings.ot_calendar_enabled:
+def enabled(db: Session = Depends(get_db)):
+    if not ot_calendar_enabled(db):
         raise HTTPException(503, "OT calendar is disabled until migration and reviewed setup are complete")
 
 

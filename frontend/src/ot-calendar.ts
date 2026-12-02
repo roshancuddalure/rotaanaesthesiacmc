@@ -22,8 +22,52 @@ function summaryHtml(config:OtConfig|null):string {
   return `${config.qualification_bindings?.length?`<h4>Reviewed qualification bindings</h4><ul>${config.qualification_bindings.map(binding=>`<li>${esc(binding.skill_key)}: ${binding.group_keys.map(key=>esc(areaLabel(key))).join(' or ')}</li>`).join('')}</ul>`:''}<p>${config.reserve_mode==='included'?'Existing reserve includes OT staffing.':'Existing reserve is additional to OT staffing.'}</p><ul>${config.weekly.map(row=>`<li><strong>${esc(dayLabel(row.weekday))} · ${esc(areaLabel(row.area_key))}</strong><br>${esc(row.effective_from)} to ${esc(row.effective_to??'ongoing')}<ul>${row.bands.map(b=>`<li>${esc(bandText(b))}</li>`).join('')}</ul></li>`).join('')}${config.exceptions.map(row=>`<li><strong>${esc(row.day)} · ${esc(areaLabel(row.area_key))}</strong>: ${row.closed?'Closed':row.bands.map(b=>esc(bandText(b))).join('; ')}</li>`).join('')}</ul>${!config.weekly.length&&!config.exceptions.length?'<p>No area definitions. Unspecified dates remain unknown.</p>':''}`;
 }
 
+interface OtFeatureState {enabled:boolean;revision:string;schema_ready:boolean;saved_units:number;active_units:number;warning:string;changed_by:string|null;changed_at:string|null;}
+const FEATURE_API='/api/v1/admin/ot-calendar-settings';
+
 export async function renderOtCalendar(host:HTMLElement):Promise<void> {
   disposeOtCalendarPage();
+  let alive=true,busy=false;
+  const current=()=>alive&&host.isConnected;
+  host.innerHTML='<section class="panel"><h2>Unit OT calendars</h2><p role="status">Loading calendar settings…</p></section>';
+  const outerDispose=()=>{alive=false;};
+  disposeCurrent=outerDispose;
+  try {
+    const feature=await request<OtFeatureState>(FEATURE_API,{signal:AbortSignal.timeout(15000)});
+    if(!current())return;
+    host.innerHTML=`<section class="panel" aria-label="OT calendar settings"><p class="eyebrow">Admin settings</p><h2>Unit OT Calendar: ${feature.enabled?'Enabled':'Disabled'}</h2><p>Record each unit’s theatre schedules and protect the staff needed for OT work.</p><p>${esc(feature.warning)}</p><p>${feature.saved_units} saved unit calendars · ${feature.active_units} active units. A saved calendar may still need dates and staffing reviewed.</p>${feature.changed_by?`<p>Last changed by ${esc(feature.changed_by)}${feature.changed_at?` · ${esc(feature.changed_at)}`:''}</p>`:''}<button type="button" data-ot-feature-toggle ${!feature.enabled&&!feature.schema_ready?'disabled':''}>${feature.enabled?'Disable':'Enable'} Unit OT Calendar</button><p role="status" data-ot-feature-status></p></section><div data-ot-editor></div>`;
+    const button=host.querySelector<HTMLButtonElement>('[data-ot-feature-toggle]')!;
+    const status=host.querySelector<HTMLElement>('[data-ot-feature-status]')!;
+    const toggle=async()=>{
+      if(busy||otCalendarIsSaving())return;
+      if(otCalendarHasUnsavedChanges()&&!window.confirm('Changing this setting discards this unit’s unsaved calendar draft. Continue?'))return;
+      const prompt=feature.enabled?'Disable OT calendar staffing protection? Saved calendars and existing duties will stay.':'Enable OT calendar staffing protection? Missing or incomplete calendars can block new allocations. Existing duties will stay.';
+      if(!window.confirm(prompt))return;
+      busy=true;button.disabled=true;status.textContent='Saving setting…';
+      try {
+        await request<OtFeatureState>(FEATURE_API,{method:'PUT',body:JSON.stringify({enabled:!feature.enabled,base_revision:feature.revision}),signal:AbortSignal.timeout(15000)});
+        if(current())await renderOtCalendar(host);
+      } catch(error) {
+        if(!current())return;
+        status.textContent=`${error instanceof Error?error.message:'Unable to confirm the setting.'} Reload the setting before trying again.`;
+        button.textContent='Reload setting';button.onclick=()=>{void renderOtCalendar(host);};
+        button.removeEventListener('click',toggle);button.disabled=false;
+      } finally {busy=false;}
+    };
+    button.addEventListener('click',toggle);
+    const editorLoading=feature.enabled?renderOtCalendarEditor(host.querySelector<HTMLElement>('[data-ot-editor]')!):Promise.resolve();
+    const editorDispose=feature.enabled?disposeCurrent:()=>{};
+    const editorSaving=savingReader;
+    savingReader=()=>busy||editorSaving();
+    disposeCurrent=()=>{outerDispose();button.removeEventListener('click',toggle);editorDispose();};
+    await editorLoading;
+  } catch(error) {
+    if(current())host.innerHTML=`<section class="panel"><h2>Unit OT calendars</h2><p role="alert">${esc(error instanceof Error?error.message:'Unable to load settings.')}</p><button type="button" data-ot-feature-retry>Try again</button></section>`;
+    host.querySelector('[data-ot-feature-retry]')?.addEventListener('click',()=>{void renderOtCalendar(host);},{once:true});
+  }
+}
+
+async function renderOtCalendarEditor(host:HTMLElement):Promise<void> {
   let disposeMonth=()=>{};
   let disposeTransfer=()=>{};
   let alive=true,readSequence=0,editRevision=0,capacitySequence=0,saving=false,reviewing=false,formDirty=false;

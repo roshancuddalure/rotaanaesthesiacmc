@@ -10,7 +10,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import selectinload
 
 from app.models import DutyAssignment, DutySlot, RotaPeriod
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.services.history_fairness import OFFICIAL_STATUSES
 from app.services.leave import month_bounds
 from app.services.leave_projection import indexed_projections
@@ -26,7 +26,7 @@ def review_impacts(db, projections, *, previous=()):
     The context digest covers canonical scheduling inputs, not solver timings or
     interchangeable witness choices. Callers include it in their review tokens.
     """
-    if not settings.ot_calendar_enabled:
+    if not ot_calendar_enabled(db):
         return {"status": "disabled", "context_digest": None, "months": [],
                 "basis": "OT calendar integration is disabled; OT impact was not evaluated."}
     from app.services.scheduling_snapshot import capture

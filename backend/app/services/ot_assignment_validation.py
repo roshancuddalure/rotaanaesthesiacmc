@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from sqlalchemy import or_, select
 from sqlalchemy.orm import selectinload
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.models import DutyAssignment, DutySlot, RotaPeriod
 from app.services.history_fairness import OFFICIAL_STATUSES
 from app.services.ot_assignment_context import load_assignment_guard
@@ -14,7 +14,7 @@ from app.services.rota_template import PHASE4_SLOT_SOURCE
 
 
 def validate_ot_assignment(db, slot, person, rules, *, replace_existing, context=None):
-    if not settings.ot_calendar_enabled:
+    if not ot_calendar_enabled(db):
         return None
     guard = getattr(context, "ot_guard", None) if context is not None else None
     if guard is None:

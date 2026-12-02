@@ -461,10 +461,10 @@ def validate_assignment(
 
     # Import the optional capacity solver only when the existing guard is enabled.
     # Its module initialization otherwise adds substantial first-preview latency.
-    from app.core.config import settings
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 
     ot_protection = None
-    if settings.ot_calendar_enabled:
+    if ot_calendar_enabled(db):
         from app.services.ot_assignment_validation import validate_ot_assignment
 
         ot_protection = validate_ot_assignment(db, slot, person, rules,

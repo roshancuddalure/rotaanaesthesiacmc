@@ -548,8 +548,8 @@ def allocate(
     period = _period_for(db, slot)
     month = _month_of(slot)
     lock_namespace(db, f"extra-duty:{month}")
-    from app.core.config import settings
-    if settings.ot_calendar_enabled:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db):
         from app.services.rota_compute import lock_operational_inputs
         lock_operational_inputs(db)
     db.refresh(slot)
@@ -784,8 +784,8 @@ def undo(db: Session, batch_id: UUID, user, dry_run: bool = False) -> dict[str, 
     if batch is None or (batch.summary or {}).get("mode") != BATCH_MODE:
         raise SuperadminAllocationError("not_found", "Superadmin allocation not found.", 404)
     lock_namespace(db, f"extra-duty:{batch.month}")
-    from app.core.config import settings
-    if settings.ot_calendar_enabled:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db):
         from app.services.rota_compute import lock_operational_inputs
         lock_operational_inputs(db)
     db.refresh(batch)
@@ -848,8 +848,8 @@ def undo(db: Session, batch_id: UUID, user, dry_run: bool = False) -> dict[str, 
             conflict("slot_has_new_assignments", "Other members were assigned to this duty since.")
         work.append((item, assignment, restores))
 
-    from app.core.config import settings
-    if settings.ot_calendar_enabled and not conflicts:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db) and not conflicts:
         from types import SimpleNamespace
         from app.services.ot_restoration import check_restored_duties, restoration_failure_message
         proposals, removed = [], []

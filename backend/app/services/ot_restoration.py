@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from sqlalchemy import or_, select
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.models import DutyAssignment, DutySlot, RotaPeriod
 from app.services.history_fairness import OFFICIAL_STATUSES
 from app.services.member_profiles import local_today
@@ -29,7 +29,7 @@ def _check_restored_duties(db, restored, *, removed_ids=()):
     Recent operational duties are included while their possible rest still extends
     into today. No ordinary undo obtains an OT exception from its original source.
     """
-    if not settings.ot_calendar_enabled:
+    if not ot_calendar_enabled(db):
         return None
     today = datetime.combine(local_today(), time.min)
     restored = tuple(row for row in restored if row.status.lower() in ACTIVE_ASSIGNMENT_STATUSES)

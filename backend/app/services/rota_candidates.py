@@ -132,9 +132,9 @@ def candidate_context(db: Session, month: str, *, prospective_slots=(), rules=No
     buffer = timedelta(hours=rules.rest_rules.minimum_gap_after_24hr_hours + 48)
     nearby_start = datetime.combine(starts_on, time.min) - buffer
     nearby_end = datetime.combine(ends_on, time.max) + buffer
-    from app.core.config import settings
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
     ot_guard = None
-    if settings.ot_calendar_enabled:
+    if ot_calendar_enabled(db):
         from app.services.ot_assignment_context import load_assignment_guard
         ot_guard = load_assignment_guard(db, month, rules, prospective_slots=prospective_slots)
         if ot_guard.horizon_start is not None:

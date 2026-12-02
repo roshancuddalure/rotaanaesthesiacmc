@@ -556,12 +556,12 @@ def restore(db: Session, operator: UserAccount, batch_id: UUID) -> dict:
     for record_id, kind, label, entity_id, payload in work:
         try:
             lock_namespace(db, "normalization-edit")
-            from app.core.config import settings
-            if settings.ot_calendar_enabled:
+            from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+            if ot_calendar_enabled(db):
                 from app.services.rota_compute import lock_operational_inputs
                 lock_operational_inputs(db)
             reason = _restore_payload(db, payload)
-            if reason is None and settings.ot_calendar_enabled and payload.get("duty_assignments"):
+            if reason is None and ot_calendar_enabled(db) and payload.get("duty_assignments"):
                 from app.services.ot_restoration import check_restored_duties, restoration_failure_message
                 ids = [UUID(row["id"]) for row in payload["duty_assignments"]]
                 duties = list(db.scalars(select(DutyAssignment).where(DutyAssignment.id.in_(ids))

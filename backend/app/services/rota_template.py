@@ -1291,8 +1291,8 @@ def generate_empty_template(
         raise ValueError("Select at least one included unit before generating a template")
     if not duties:
         raise ValueError("Select at least one active duty rule before generating a template")
-    from app.core.config import settings
-    if settings.ot_calendar_enabled:
+    from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
+    if ot_calendar_enabled(db):
         from app.models import RotaPeriod, RuleVersion
         from app.services.rota_compute import lock_operational_inputs
         from app.services.rota_rules import read_phase_one_rules, PHASE_ONE_RULE_VERSION_NAME
@@ -1421,7 +1421,7 @@ def generate_empty_template(
     ot_capacity = None
     ot_assessment = None
     layout_capacity = None
-    if settings.ot_calendar_enabled:
+    if ot_calendar_enabled(db):
         from app.services.ot_template import TemplateOtCapacity
         from app.services.rota_safety import ACTIVE_ASSIGNMENT_STATUSES
 

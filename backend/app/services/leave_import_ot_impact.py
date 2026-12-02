@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from app.core.config import settings
+from app.services.ot_calendar_feature import is_enabled as ot_calendar_enabled
 from app.models import LeaveRequest, Person
 from app.services.leave import month_bounds
 from app.services.leave_ot_impact import compare_month, review_impacts
@@ -116,7 +116,7 @@ def proposed_set(db, month, mode, selected):
 
 def review_import(db, month, mode, rows, excluded):
     selected = [row for row in rows if row["key"] not in excluded]
-    enabled = settings.ot_calendar_enabled
+    enabled = ot_calendar_enabled(db)
     authority = {
         "version": 1,
         "enabled": enabled,
@@ -154,7 +154,7 @@ def review_import(db, month, mode, rows, excluded):
 def validate_review(db, batch, selected):
     """No re-solve on apply. Input locks and exact selection bind the evidence."""
     authority = batch.settings.get("ot_review")
-    enabled = settings.ot_calendar_enabled
+    enabled = ot_calendar_enabled(db)
     if not authority:
         if enabled:
             raise HTTPException(409, "Refresh this legacy import preview to review OT impact")
