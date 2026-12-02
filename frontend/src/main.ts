@@ -3602,7 +3602,7 @@ function memberSortName(member: DepartmentMember): string {
 
 /** Display only: "POSTGRADUATE TRAINEE" reads as "Postgraduate Trainee"; PG and SR stay capitals. */
 function memberPositionLabel(member: DepartmentMember): string {
-  return memberPosition(member).toLowerCase().replace(/([a-z])([a-z]*)/g, (word, first, rest) =>
+  return memberPosition(member).toLowerCase().replace(/\b([a-z])([a-z]*)/g, (word, first, rest) =>
     ["pg", "sr", "icu", "ot"].includes(word) ? word.toUpperCase() : first.toUpperCase() + rest);
 }
 
@@ -5524,8 +5524,8 @@ function renderMembersView() {
               <span class="call-chip-label">${label}</span>
               <strong class="call-chip-count">${count}</strong>
             </button>`).join("")}
-          <span class="call-chip unassigned-chip" style="--share:${(unassignedCount / maxCall).toFixed(3)}">
-            <span class="call-chip-label">Unassigned</span>
+          <span class="call-chip unassigned-chip" style="--share:${(unassignedCount / maxCall).toFixed(3)}" title="Members without a call level">
+            <span class="call-chip-label">None</span>
             <strong class="call-chip-count">${unassignedCount}</strong>
           </span>
         </div>
