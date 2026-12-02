@@ -84,6 +84,12 @@ def test_pg_worker_lock_rejects_duplicate_and_concurrent_cancel_never_publishes(
             assert entered.wait(15)
             duplicate = pool.submit(jobs.run, identity, engine=engine)
             duplicate.result(timeout=10)
+            def reopen():
+                with factory() as db:
+                    return jobs.start(db, '2026-05', db.get(UserAccount, user_id))
+            observed = pool.submit(reopen).result(timeout=5)
+            assert observed['id'] == str(identity) and observed['status'] == 'running'
+            assert observed['progress']['stage'] != 'waiting_for_update'
             with factory() as db:
                 user = db.get(UserAccount, user_id)
                 assert jobs.owned(db, identity, user).status == 'running'

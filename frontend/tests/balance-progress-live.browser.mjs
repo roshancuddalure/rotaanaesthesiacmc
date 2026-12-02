@@ -20,9 +20,9 @@ try {
     assert.equal(response.status(),200,`HTTP ${response.status()} at ${path}`);return response.json();
   };
   let job=await call('preview-jobs',{month:'2026-11'});
-  if(job.status==='completed' && !job.progress?.version) {
+  if(job.status==='completed') {
     // This is the earlier Codex verification preview documented in the release receipt.
-    assert.equal(job.id,'36218622-ab28-497a-9dd4-9ff0f7435de9','Preserve any unfamiliar reviewed preview');
+    assert.ok(['36218622-ab28-497a-9dd4-9ff0f7435de9','e0799325-e358-41a1-b287-9ab19aeb23ed'].includes(job.id),'Preserve any unfamiliar reviewed preview');
     await call(`preview-jobs/${job.id}/cancel`,{});
     job=await call('preview-jobs',{month:'2026-11'});
   }
@@ -38,8 +38,12 @@ try {
     return route.abort();
   });
   await page.goto(origin+'/#view=rota-template',{waitUntil:'domcontentloaded'});
+  const optional=page.locator('details.assignment-tools');await optional.waitFor({timeout:180000});
+  if(!await optional.evaluate(el=>el.open))await optional.locator('summary').click();
   const button=page.locator('[data-balance-duties]');await button.waitFor({timeout:180000});await button.click();
   await page.locator('[data-balance-progress]').waitFor({timeout:60000});
+  await page.waitForFunction(()=>document.querySelector('[data-balance-progress] [aria-current="step"]'),null,{timeout:25000});
+  report.live_dialog_worker_stage_received=true;
   let initialElapsed=await page.locator('[data-progress-elapsed]').innerText();
   const deadline=Date.now()+15*60*1000;
   while(['queued','running'].includes(job.status)&&Date.now()<deadline) {
@@ -53,6 +57,7 @@ try {
       assert.notEqual(await page.locator('[data-progress-elapsed]').innerText(),initialElapsed);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
       report.live_dialog_elapsed_advanced=true;
+      assert.ok(await page.locator('[data-balance-progress] [aria-current="step"]').count());
       await page.screenshot({path:'../Debug/balance-progress-live-private.png'});
     }
   }

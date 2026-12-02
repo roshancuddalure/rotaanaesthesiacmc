@@ -694,7 +694,7 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
         });
         if (closed || generation !== previewGeneration || discardRequested) return;
         try {
-          job = await request<PreviewJob>(`${API}/preview-jobs/${encodeURIComponent(job.id)}`, {signal: lifetimeSignal(lifetime, 15000)});
+          job = await request<PreviewJob>(`${API}/preview-jobs/${encodeURIComponent(job.id)}`, {signal: lifetime.signal, readTimeoutMs: 15000});
           progress = job.progress ?? null; progressReceived = performance.now();
           connectionDelayed = false;
         } catch (error) {

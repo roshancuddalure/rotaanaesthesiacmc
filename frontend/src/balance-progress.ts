@@ -25,12 +25,12 @@ export function balanceProgressHtml(progress: BalanceProgress | null, sinceRecei
     <div class="balance-progress__heading"><span class="balance-spinner" aria-hidden="true"></span><h3 id="balance-progress-title">${escape(p?.label || 'Waiting for the preview worker')}</h3></div>
     <p>${escape(p?.detail || 'Checking the month and starting a saved, review-only preview.')}</p>
     <dl class="balance-progress__cards">
-      <div><dt>Elapsed</dt><dd data-progress-elapsed>${duration(elapsed)}</dd></div>
+      <div><dt>${p?.stage === 'queued' ? 'Queue elapsed' : 'Search elapsed'}</dt><dd data-progress-elapsed>${duration(elapsed)}</dd></div>
       <div><dt>Estimated remaining</dt><dd>${escape(remaining)}</dd></div>
       <div><dt>Current stage</dt><dd>${duration((p?.stage_elapsed_seconds ?? 0) + (p ? age : 0))}</dd></div>
     </dl>
     <p class="hint">${estimate ? `${escape(estimate.basis)} Based on ${estimate.samples} completed preview${estimate.samples === 1 ? '' : 's'}.` : 'There is not enough comparable timing history yet, or this search is taking longer. No reliable finish time is available.'}</p>
-    <p class="balance-progress__heartbeat ${delayed ? 'is-delayed' : ''}" data-progress-heartbeat>${delayed ? 'Progress updates are delayed. Checking the saved job; this does not mean the search has stopped.' : p ? `Worker update ${Math.floor(age)} seconds ago.` : 'Waiting for the first worker update.'}</p>
+    <p class="balance-progress__heartbeat ${delayed ? 'is-delayed' : ''}" data-progress-heartbeat>${delayed ? 'Progress updates are delayed. Checking the saved job; this does not mean the search has stopped.' : p?.stage === 'queued' ? 'Queued. Waiting for a worker; the rota is unchanged.' : p ? `Worker update ${Math.floor(age)} seconds ago.` : 'Waiting for the first worker update.'}</p>
     ${p?.stages.length ? `<ol class="balance-progress__stages" aria-label="Preview stages">${p.stages.map(s => {
       const done = p.completed_stages.includes(s.key), current = s.key === p.stage;
       return `<li class="${done ? 'is-done' : current ? 'is-current' : ''}" ${current ? 'aria-current="step"' : ''}><span aria-hidden="true">${done ? '✓' : current ? '●' : '○'}</span> ${escape(s.label)} <small>${done ? 'Done' : current ? 'In progress' : 'Next'}</small></li>`;

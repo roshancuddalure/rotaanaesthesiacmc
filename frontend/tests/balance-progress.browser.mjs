@@ -15,11 +15,11 @@ for(const [name, launcher] of Object.entries({chromium,firefox,webkit})) {
     await page.route('**/api/**',async r=>{
       const path=new URL(r.request().url()).pathname;
       let body={enabled:true,batches:[],levels:[]};
-      if(path.endsWith('/preview-jobs')){starts++; body={id:'saved-job',status:'running',progress};}
+      if(path.endsWith('/preview-jobs')){starts++; body={id:'saved-job',status:'queued',progress:{...progress,stage:'queued',label:'Waiting for a worker',detail:'Waiting for a worker',metrics:{},stages:[]}};}
       else if(path.endsWith('/cancel')){cancelled=true;body={status:'cancelled'};}
       else if(path.includes('/preview-jobs/')) {
         gets++;
-        if(gets===1)return r.abort('failed');
+        if(gets===2)return r.abort('failed');
         body={id:'saved-job',status:finish?'completed':'running',progress,
           ...(finish?{preview:{month:'2026-11',summary:{moves:0,swaps:0},levels:[],members:[],moves:[],token:'mock',plan_hash:'mock'}}:{})};
       }
@@ -29,6 +29,7 @@ for(const [name, launcher] of Object.entries({chromium,firefox,webkit})) {
     const open=()=>page.evaluate(()=>{import('/src/balance-duties.ts').then(m=>{window.previewPromise=m.openBalanceDuties('2026-11',()=>{});});});
     await open();
     const panel=page.locator('[data-balance-progress]'); await panel.waitFor();
+    await page.waitForFunction(()=>document.querySelector('[data-progress-heartbeat]')?.textContent.includes('Queued. Waiting for a worker'));
     await page.waitForFunction(()=>document.querySelector('[data-balance-progress]')?.textContent.includes('Searching <safe>'));
     assert.match(await panel.innerText(),/Still estimating/);
     const close=page.locator('[data-balance-close]'); await close.focus();

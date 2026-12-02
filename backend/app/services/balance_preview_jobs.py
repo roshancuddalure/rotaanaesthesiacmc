@@ -49,7 +49,8 @@ def progress_value(job):
     return dict(stage='queued' if job.status == 'queued' else 'waiting_for_update',
                 label='Waiting for a worker' if job.status == 'queued' else 'Waiting for a progress update',
                 detail='No duties are changed while this preview is prepared.',
-                elapsed_seconds=0, stage_elapsed_seconds=0, remaining=None,
+                elapsed_seconds=max(0, (datetime.utcnow() - job.created_at).total_seconds()),
+                stage_elapsed_seconds=0, remaining=None,
                 completed_stages=[], stages=[], metrics={}, heartbeat_stale=job.status == 'running')
 
 
@@ -142,6 +143,18 @@ def public(job, user):
 def start(db, month, user):
     bd._ensure_enabled()
     bd._draft(db, month)
+    # Observing an existing current job must not acquire its scheduling-input
+    # locks. The worker holds those locks throughout its hypothetical search;
+    # taking them here would freeze Reopen until that search had finished.
+    existing = db.scalar(select(RotaComputeJob).where(
+        RotaComputeJob.month == month, RotaComputeJob.status.in_(compute.ACTIVE)))
+    if (existing is not None and existing.state.get('balance_preview')
+            and current_version(existing)
+            and datetime.utcnow()-existing.created_at <= timedelta(hours=2)):
+        job = owned(db, existing.id, user)
+        db.commit()
+        return public(job, user)
+    # New/expired jobs still take the authoritative locks and recheck below.
     compute.prepare_planning_inputs(db, month)
     existing = db.scalar(select(RotaComputeJob).where(
         RotaComputeJob.month == month, RotaComputeJob.status.in_(compute.ACTIVE)))

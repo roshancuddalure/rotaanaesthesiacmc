@@ -50,3 +50,12 @@ def test_public_progress_uses_matching_attempt_only_and_detects_old_heartbeat():
         assert not jobs.progress_value(job)['heartbeat_stale']
     finally:
         jobs.LIVE_PROGRESS.pop(str(job.id), None)
+
+
+def test_queued_progress_reports_queue_age_without_claiming_a_worker():
+    job = SimpleNamespace(id='queued-test', status='queued', created_at=datetime.utcnow()-timedelta(seconds=30),
+                          state={'balance_preview': {}})
+    value = jobs.progress_value(job)
+    assert value['stage'] == 'queued' and value['label'] == 'Waiting for a worker'
+    assert 30 <= value['elapsed_seconds'] < 35
+    assert value['remaining'] is None
