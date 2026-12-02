@@ -7480,3 +7480,25 @@ button.rr-tile[aria-pressed="true"] { border-color: var(--color-info-text); box-
 /* Leave register (version 2) dialog */
 .mw-content section + section { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
 .mw-content [data-register-result] > * + * { margin-top: var(--space-3); }
+.balance-progress { padding: 1.2rem; border: 1px solid var(--border, #d9deef); border-radius: 18px; background: var(--panel, #fff); color: var(--text, #222740); }
+.balance-progress__heading { display: flex; align-items: center; gap: .8rem; }
+.balance-progress__heading h3 { margin: 0; }
+.balance-progress__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.balance-progress__cards > div { border-radius: 12px; padding: .9rem; background: #eef4ff; color: #153d70; border: 1px solid #c8d9f1; }
+.balance-progress__cards > div:nth-child(2) { background: #f1edff; color: #4b3275; border-color: #d8ccf3; }
+.balance-progress__cards > div:nth-child(3) { background: #e9f8f2; color: #175440; border-color: #b9e3d1; }
+.balance-progress dt { font-size: .85rem; }
+.balance-progress dd { margin: .35rem 0 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.balance-progress__cards dd { font-size: 1.3rem; }
+.balance-progress__heartbeat { color: #175440; background: #e9f8f2; border-radius: 8px; padding: .65rem; }
+.balance-progress__heartbeat.is-delayed { color: #704810; background: #fff3d9; }
+.balance-progress__stages { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem; }
+.balance-progress__stages li { padding: .6rem; border: 1px solid var(--border, #d9deef); border-radius: 8px; overflow-wrap: anywhere; }
+.balance-progress__stages small { display: block; margin-left: 1.2rem; }
+.balance-progress__stages .is-done { border-left: 4px solid #248763; }
+.balance-progress__stages .is-current { border-left: 4px solid #7351bd; font-weight: 700; }
+.balance-progress__metrics { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
+@media (max-width: 600px) {
+  .balance-progress__cards, .balance-progress__stages { grid-template-columns: 1fr; }
+  .balance-progress { padding: .8rem; }
+}

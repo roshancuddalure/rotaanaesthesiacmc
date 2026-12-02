@@ -180,6 +180,8 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
     from app.services import balance_duties as bd
     from app.services import extra_duty as ed
     from app.services.rota_intelligence import calendar
+    from app.services.balance_progress import note as progress_note
+    progress_note("Preparing eligible person/type opportunities and protected count bounds.")
 
     if planner is None:
         planner = bd._Planner(state, max(bd.MAX_WORK, max_trials * bd.TRANSFER_COST))
@@ -468,6 +470,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
         tiers = list(reversed(type_tiers[:2])) + [('rounds_shortfall', sum(rounds_terms))] + type_tiers[2:] + [
                  ('type_share_deviation', sum(share_terms)), ('changed_holders', changes)]
         if monthwide:
+            progress_note("Building the whole-month holder model; clinical rules remain mandatory.", holder_options=len(x))
             from app.services.monthwide_duty_type import solve_monthwide
             if build_budget_expired():
                 return None
@@ -723,6 +726,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
         them a type they are short of. Each candidate is screened here (rest,
         bounds, objective) and then checked in full by the planner's transfer."""
         nonlocal trials, inspections
+        progress_note("Searching safe exchanges to reduce repeated duty types.", inspections=inspections, safe_exchanges=len(steps))
         current = counts()
         current_objective = counter_objective(current)
         from app.services.duty_type_search_score import DutyTypeSearchScore
@@ -1023,6 +1027,7 @@ def refine_duty_mix(state, *, planner=None, max_trials=4000, max_inspections=200
                     continue
                 tried.add(key)
                 neighbourhoods += 1
+                progress_note("Searching a connected group of eligible people.", neighbourhoods=neighbourhoods, inspections=inspections, safe_exchanges=len(steps))
                 before_value = objective()
                 report = []
                 chosen = solve(nogoods, report, members=set(members), seconds=NEIGHBOURHOOD_SECONDS,

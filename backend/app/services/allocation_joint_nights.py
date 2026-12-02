@@ -254,6 +254,7 @@ def study(state, *, level='3RD_CALL', max_seconds=45, max_candidates=8, max_chan
 def refine_joint_nights(state, *, planner, deterministic_units=40):
     """Bounded equal-count fallback; only accepted effects join the reviewed plan."""
     from app.services.allocation_net_moves import compose
+    from app.services.balance_progress import note
     from app.services import balance_duties as bd
     if fairness_mode(state.rules) != 'equal_counts' or planner.exhausted:
         return dict(status='not_run', reason='policy_or_existing_work_budget', levels=[])
@@ -280,6 +281,7 @@ def refine_joint_nights(state, *, planner, deterministic_units=40):
             break
         original = clinical.snapshot(state)
         base_moves = list(planner.moves)
+        note("Searching joint night-duty options for " + level.replace("_", " ") + ".")
         result = study(state, level=level, deterministic_units=remaining, max_candidates=4,
                        max_changed=64, planner=planner)
         remaining -= result.get('deterministic_work_used', 0)

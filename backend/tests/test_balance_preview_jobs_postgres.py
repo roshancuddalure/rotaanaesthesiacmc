@@ -13,6 +13,7 @@ from app.services import extra_duty_verify
 from tests.test_balance_night_refinement import world
 from tests.test_import_concurrency import postgres_client as postgres_client  # noqa: F401
 from tests.test_leave_allocation_concurrency import assert_waiting
+from time import monotonic, sleep
 
 
 def create(factory):
@@ -22,6 +23,47 @@ def create(factory):
         result = jobs.start(db, '2026-05', user)
         original = {r.id: r.person_id for r in db.scalars(select(DutyAssignment))}
         return UUID(result['id']), user.id, db.get_bind(), original
+
+
+def test_pg_heartbeat_is_durable_and_cannot_resurrect_cancelled_job(postgres_client, monkeypatch):
+    _client, factory, _headers = postgres_client
+    identity, user_id, engine, original = create(factory)
+    entered, release = Event(), Event()
+    original_plan = bd._plan
+    def paused(*args, **kwargs):
+        from app.services.balance_progress import stage, note
+        stage('duty_type_balance')
+        note('Testing candidate exchanges', inspections=123)
+        entered.set()
+        assert release.wait(25)
+        return original_plan(*args, **kwargs)
+    monkeypatch.setattr(bd, '_plan', paused)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        task = pool.submit(jobs.run, identity, engine=engine)
+        try:
+            assert entered.wait(15)
+            deadline = monotonic() + 10
+            while monotonic() < deadline:
+                with factory() as db:
+                    value = db.get(RotaComputeJob, identity).state['balance_preview']['progress']
+                if value['stage'] == 'duty_type_balance':
+                    break
+                sleep(.2)
+            assert value['metrics']['inspections'] == 123  # raw persisted JSON, not process registry
+            assert value['elapsed_seconds'] >= 2
+            with factory() as db:
+                job = jobs.owned(db, identity, db.get(UserAccount, user_id))
+                jobs.cancel(db, identity, db.get(UserAccount, user_id))
+            sleep(3.5)  # another heartbeat must not overwrite the cancellation
+            with factory() as db:
+                job = db.get(RotaComputeJob, identity)
+                assert job.status == 'cancelled'
+                assert job.state['balance_preview']['progress'] == value
+        finally:
+            release.set()
+        task.result(timeout=30)
+    with factory() as db:
+        assert {r.id: r.person_id for r in db.scalars(select(DutyAssignment))} == original
 
 
 def test_pg_worker_lock_rejects_duplicate_and_concurrent_cancel_never_publishes(postgres_client, monkeypatch):

@@ -1,4 +1,5 @@
 import { planningExecutionHtml } from "./planning-execution";
+import { balanceProgressHtml, type BalanceProgress } from "./balance-progress";
 /**
  * Balance duties (docs/call_level_pool_and_balance_contract.md §2 and §3).
  *
@@ -511,13 +512,18 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
   let previewJobId = "";
   let discardRequested = false;
   let previewGeneration = 0;
+  let progress: BalanceProgress | null = null;
+  let progressReceived = performance.now();
+  let previewStarted = performance.now();
+  let connectionDelayed = false;
+  const progressTimer = window.setInterval(() => updateProgress(), 1000);
   let applied: BalanceApplyResult | null = null;
   let reviewed = false;
   let notice: Notice | null = null;
   let blocked = "";
   let undo: { batchId: string; phase: "confirm" | "conflict"; restored: number; conflicts: UndoConflict[] } | null = null;
 
-  dialog.addEventListener("close", () => { closed = true; lifetime.abort(); dialog.remove(); });
+  dialog.addEventListener("close", () => { closed = true; clearInterval(progressTimer); lifetime.abort(); dialog.remove(); });
   dialog.addEventListener("cancel", event => { if (busy === "apply" || busy === "undo") event.preventDefault(); });
 
   const post = <T>(path: string, body: object, ms = 60000) => request<T>(path.startsWith("/") ? path : `${API}/${path}`,
@@ -530,6 +536,16 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
       ${notice.list?.length ? `<ul>${notice.list.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : ""}
       ${notice.next === "preview" ? `<button type="button" class="primary" data-balance-repreview ${busy ? "disabled" : ""}>Preview again</button>` : ""}
       ${notice.next === "retry" ? `<button type="button" data-balance-repreview ${busy ? "disabled" : ""}>Try again</button>` : ""}</div>`;
+  }
+
+  function updateProgress() {
+    const root = dialog.querySelector<HTMLElement>('[data-balance-progress]');
+    if (!root || busy !== 'load' || closed) return;
+    root.innerHTML = balanceProgressHtml(progress, (performance.now() - progressReceived) / 1000,
+      connectionDelayed, (performance.now() - previewStarted) / 1000);
+    const announcement = dialog.querySelector<HTMLElement>('[data-balance-progress-announcement]');
+    const label = progress?.label || 'Waiting for the preview worker';
+    if (announcement && announcement.textContent !== label) announcement.textContent = label;
   }
 
   function batchesHtml() {
@@ -560,7 +576,7 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
 
   /** Outcome first (notice, undo question), then the report; the explanation leads only while previewing. */
   function content() {
-    if (busy === "load") return `${noticeHtml()}${aboutHtml()}<p role="status" class="extra-duty-loading balance-loading"><span class="balance-spinner" aria-hidden="true"></span>Working out a fair share for every member and the moves that get there…</p>`;
+    if (busy === "load") return `${noticeHtml()}<p class="visually-hidden" role="status" data-balance-progress-announcement></p><div data-balance-progress>${balanceProgressHtml(progress, (performance.now() - progressReceived) / 1000, connectionDelayed, (performance.now() - previewStarted) / 1000)}</div>${aboutHtml()}`;
     const top = `${noticeHtml()}${undoHtml()}`;
     if (applied) return `${top}${batchesHtml()}${reportHtml(applied, month, true)}${aboutHtml(true)}`;
     if (blocked === "balanced") return `${top}${balancedLevelsHtml(status)}${batchesHtml()}${aboutHtml(true)}`;
@@ -645,6 +661,7 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
   async function load() {
     const generation = ++previewGeneration;
     discardRequested = false; previewJobId = "";
+    progress = null; progressReceived = previewStarted = performance.now(); connectionDelayed = false;
     busy = "load"; preview = null; applied = null; reviewed = false; notice = null; blocked = ""; undo = null;
     render();
     try {
@@ -658,13 +675,14 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
       }
       // Count balance does not rule out safe weekend exchanges. Only the
       // current server preview can decide whether there are improving moves.
-      type PreviewJob = {id: string; status: string; preview?: BalancePreview; error?: string; error_code?: string};
+      type PreviewJob = {id: string; status: string; preview?: BalancePreview; error?: string; error_code?: string; progress?: BalanceProgress};
       let job = await post<PreviewJob>("preview-jobs", { month }, 60000);
       previewJobId = job.id;
+      progress = job.progress ?? null; progressReceived = performance.now();
+      render(); // Show Discard once the durable job exists; preserve focus on later polls.
       let observations = 0;
       while (!closed && generation === previewGeneration && !discardRequested && ["queued", "running"].includes(job.status)) {
-        notice = { tone: "info", title: "Preparing a safe Balance preview", text: "Planning may take several minutes. No duties are changed. You can close this window and reopen Balance duties to resume the saved preview." };
-        render();
+        updateProgress();
         await new Promise<void>(resolve => {
           const onAbort = () => { clearTimeout(timer); resolve(); };
           const timer = setTimeout(() => {
@@ -675,12 +693,30 @@ export async function openBalanceDuties(month: string, onApplied: () => void): P
           if (lifetime.signal.aborted) onAbort();
         });
         if (closed || generation !== previewGeneration || discardRequested) return;
-        job = await request<PreviewJob>(`${API}/preview-jobs/${encodeURIComponent(job.id)}`, {signal: lifetime.signal});
+        try {
+          job = await request<PreviewJob>(`${API}/preview-jobs/${encodeURIComponent(job.id)}`, {signal: lifetimeSignal(lifetime, 15000)});
+          progress = job.progress ?? null; progressReceived = performance.now();
+          connectionDelayed = false;
+        } catch (error) {
+          if (closed || generation !== previewGeneration || discardRequested) return;
+          const status = (error as ApiError).status;
+          if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) throw error;
+          connectionDelayed = true; updateProgress();
+          continue; // Keep the job identity; never create duplicate work after a lost poll.
+        }
         observations += 1;
         if (["queued", "running"].includes(job.status) && observations % 10 === 0) {
           // PostgreSQL worker ownership prevents duplicate work. This also
           // resumes a durable queued/running job after a server restart.
-          job = await post<PreviewJob>(`preview-jobs/${encodeURIComponent(job.id)}/resume`, {}, 15000);
+          try {
+            job = await post<PreviewJob>(`preview-jobs/${encodeURIComponent(job.id)}/resume`, {}, 15000);
+            progress = job.progress ?? null; progressReceived = performance.now();
+          }
+          catch (error) {
+            const status = (error as ApiError).status;
+            if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) throw error;
+            connectionDelayed = true;
+          }
         }
       }
       if (closed || generation !== previewGeneration || discardRequested) return;

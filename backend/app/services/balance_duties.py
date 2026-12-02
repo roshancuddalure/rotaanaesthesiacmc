@@ -1307,6 +1307,8 @@ class _Planner:
                 'inspections': inspections}
 
     def spend(self, amount: int) -> None:
+        from app.services.balance_progress import note
+        note(work_used=self.work + amount, work_limit=self.max_work, proposed_moves=len(self.moves))
         self.work += amount
         if self.work >= self.max_work:
             self.exhausted = True
@@ -1721,6 +1723,8 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
 
     from app.services.planning_execution import PlanningExecution
     execution = PlanningExecution("balance")
+    from app.services.balance_progress import stage as progress_stage, note as progress_note
+    progress_stage("load_context")
     started = time.monotonic()
     state = _load(db, month)
     execution.mark("load_context")
@@ -1738,6 +1742,8 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
             or reviewed_plan.get('context_hash') != context_hash(db)
             or reviewed_plan.get('rules_revision') != rules_revision(state.rules)):
         raise BalanceError('stale_preview', 'The rota changed; generate a new preview.', 409)
+    progress_stage("existing_assignment_repairs")
+    progress_note(assignments=len(state.rows), members=sum(map(len, state.members_by_level.values())))
     before = dict(state.duties)
     from app.services.allocation_type_contract import (capture_type_contract, type_contract_metrics, guard_type_priority, opportunity_share_report, final_type_report)
     saved_type_contract = capture_type_contract(state, _Planner(state, 0))
@@ -1754,10 +1760,12 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     if not any(row["movable"] for row in state.rows.values()):
         raise BalanceError("nothing_to_balance", "There are no automatically assigned duties to move.")
     execution.mark("existing_assignment_repairs")
+    progress_stage("total_duty_balance")
     planner.run()
     execution.mark("total_duty_balance")
     # Approved priority: count fairness, then duty-type mix, then burden.
     # A later burden pass must not undo the achieved type distribution.
+    progress_stage("duty_type_balance")
     from app.services.allocation_duty_mix import refine_duty_mix
     try:
         duty_mix_refinement = refine_duty_mix(
@@ -1767,20 +1775,24 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         raise BalanceError('stale_preview', 'The reviewed duty-type exchanges no longer validate; preview again.', 409) from exc
     execution.mark("duty_type_balance")
     burden_contract = capture_type_contract(state, planner)
+    progress_stage("weekend_balance")
     weekend_refinement = None
     if fairness_mode(state.rules) == 'equal_counts':
         from app.services.allocation_weekend import refine_weekends
         weekend_refinement = guard_type_priority(state, planner,
             lambda: refine_weekends(state, planner=planner), contract=burden_contract)
     execution.mark("weekend_balance")
+    progress_stage("hours_balance")
     from app.services.allocation_hours import refine_hours
     hours_refinement = guard_type_priority(state, planner,
         lambda: refine_hours(state, planner=planner), contract=burden_contract)
     execution.mark("hours_balance")
+    progress_stage("night_balance")
     from app.services.allocation_nights import refine_nights
     night_refinement = guard_type_priority(state, planner,
         lambda: refine_nights(state, planner=planner), contract=burden_contract)
     execution.mark("night_balance")
+    progress_stage("joint_night_balance")
     from app.services.allocation_joint_nights import refine_joint_nights, replay_joint_nights
     try:
         joint_night_refinement = guard_type_priority(state, planner,
@@ -1790,6 +1802,7 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
     except (KeyError, ValueError) as exc:
         raise BalanceError('stale_preview', 'The reviewed refinement no longer validates; preview again.', 409) from exc
     execution.mark("joint_night_balance")
+    progress_stage("finalization")
     final_type_report(state, duty_mix_refinement)
     final_type_metrics = type_contract_metrics(state, saved_type_contract)
     pipeline_type_contract = dict(saved=saved_type_metrics, final=final_type_metrics,
@@ -1853,6 +1866,9 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         for m in moves
     ]
     plan_hash = hashlib.sha256(_canonical({"mode": BALANCE_MODE, "moves": identity}).encode()).hexdigest()
+    members_report = _member_rows(state, before, moves)
+    execution.mark("finalization")
+    summary["compute_execution"] = execution.report()
     return {
         "month": month,
         "plan_hash": plan_hash,
@@ -1861,7 +1877,7 @@ def _plan(db: Session, month: str, *, max_work: int | None = None,
         "summary": summary,
         "levels": levels,
         "moves": moves,
-        "members": _member_rows(state, before, moves),
+        "members": members_report,
         "generated_at": datetime.utcnow().isoformat() + "Z",
     }, state
 

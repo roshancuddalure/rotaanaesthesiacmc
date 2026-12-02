@@ -17,6 +17,7 @@ def solve_monthwide(model, x, options, tiers, *, holder, seconds,
 priority is bounded before the next starts. A FEASIBLE priority is an achieved
 bound, not a proved optimum. ``report`` contains serializable solver evidence.
 """
+    from app.services.balance_progress import note
     report = report if report is not None else []
     started = perf_counter()
     deadline = started + max(0.0, seconds)
@@ -35,6 +36,7 @@ bound, not a proved optimum. ``report`` contains serializable solver evidence.
         if remaining <= 0:
             return None
         solver.parameters.max_time_in_seconds = max(.001, min(remaining, allowance))
+        note(f"Whole-month search: testing a duty-type gap of {gap}." if gap is not None else "Whole-month search: improving " + tier.replace("_", " ") + ".")
         tick = perf_counter()
         status = solver.solve(candidate)
         item = dict(tier=tier, gap=gap, status=solver.status_name(status),
