@@ -22,7 +22,7 @@ try {
   let job=await call('preview-jobs',{month:'2026-11'});
   if(job.status==='completed') {
     // This is the earlier Codex verification preview documented in the release receipt.
-    assert.ok(['36218622-ab28-497a-9dd4-9ff0f7435de9','e0799325-e358-41a1-b287-9ab19aeb23ed'].includes(job.id),'Preserve any unfamiliar reviewed preview');
+    assert.ok(['36218622-ab28-497a-9dd4-9ff0f7435de9','e0799325-e358-41a1-b287-9ab19aeb23ed','e9747d48-ed53-48c9-b9ac-7abbcd4cc810'].includes(job.id),'Preserve any unfamiliar reviewed preview');
     await call(`preview-jobs/${job.id}/cancel`,{});
     job=await call('preview-jobs',{month:'2026-11'});
   }

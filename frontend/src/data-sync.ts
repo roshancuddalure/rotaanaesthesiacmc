@@ -6,6 +6,8 @@ export function notifyDataChange(path: string, method = "GET"): void {
   if (typeof window === "undefined" || ["GET", "HEAD"].includes(method.toUpperCase()) ||
       path.startsWith("/api/v1/auth/") ||
       path.startsWith("/api/v1/rota-intelligence/") ||
+      // Durable Balance jobs change review metadata, never saved rota data.
+      /^\/api\/v1\/balance-duties\/preview-jobs(?:\?|$|\/[^/]+\/(?:resume|cancel)(?:\?|$))/.test(path) ||
       (path.startsWith("/api/v1/rota-compute/") && !path.endsWith("/apply") && !path.endsWith("/revert")) || /\/(?:preview|inspect|import-preview|approval-preview|rota-rules\/phase-one\/check)(?:\?|$)/.test(path)) return;
   const change: DataChange = { path, at: Date.now() };
   window.dispatchEvent(new CustomEvent(EVENT, { detail: change }));

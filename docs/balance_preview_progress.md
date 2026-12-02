@@ -38,3 +38,12 @@ locks and recheck. Actual PostgreSQL tests require Reopen to return while the
 planner is paused holding its locks. Live UI acceptance requires a real current
 stage marker, rather than accepting an initial waiting clock. Queue elapsed time is distinguished
 from search elapsed time, and a queued job never claims a worker heartbeat.
+
+The stricter live run completed in 57.9 seconds with real UI stage/clock updates
+and unchanged protected data, but failed its no-JavaScript-error gate: review-job
+POSTs were incorrectly notifying the page that saved rota data had changed.
+That cleared the template cache during optional report rendering. Review-job
+create/resume/cancel now follow the existing compute-preview notification rule;
+the saved-duty Apply endpoint still invalidates dependent views. The data-sync
+regression verifies both metadata exclusion and ordinary mutation propagation.
+All 188 frontend unit tests and the final build passed after this correction.
