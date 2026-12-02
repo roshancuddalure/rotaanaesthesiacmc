@@ -75,7 +75,7 @@ function memberCallPresentation(member: DepartmentMember) {
     returned,
     label,
     caption: returned ? "Effective call level" : "Base default",
-    note: returned ? "" : "Current effective call level not returned.",
+    note: returned ? "" : "Current effective call level is unavailable.",
     needsReview: !returned || value == null || !levels.includes(value),
   };
 }
@@ -98,7 +98,14 @@ function localCalendarToday(): string {
 }
 // A device-date view of returned records, never an inferred promotion precedence.
 function memberDesignationPresentation(member: DepartmentMember) {
-  return designationPresentation(member.designations, localCalendarToday(), "device");
+  const presentation = designationPresentation(member.designations, localCalendarToday(), "device");
+  return { ...presentation, label: positionTitle(presentation.label) };
+}
+// Display only: stored designations stay exactly as recorded.
+function positionTitle(value: string): string {
+  if (value !== value.toUpperCase()) return value;
+  return value.toLowerCase().replace(/\b([a-z])([a-z]*)/g, (word, first: string, rest: string) =>
+    ["pg", "sr", "icu", "ot", "hod"].includes(word) ? word.toUpperCase() : first.toUpperCase() + rest);
 }
 function recordedDateMarkup(value: unknown, missing = "Not recorded"): string {
   const date = recordedCalendarDate(value);
@@ -339,7 +346,7 @@ export async function openMemberWorkspace(
     profile = await request<Profile>(`/api/v1/admin/member-workspace/${id}`);
     if (!alive()) return;
     if (!profile?.member || !Array.isArray(profile.member.aliases) || !Array.isArray(profile.member.designations))
-      throw new Error("Member identity records were not returned. Retry to load the complete profile before editing.");
+      throw new Error("Member identity records could not be loaded. Retry to load the complete profile before editing.");
   } catch (error) {
     if (!alive()) return;
     workspaceLoadFailure(dialog, "Member profile unavailable", error, () => {
@@ -514,7 +521,7 @@ export async function openMemberWorkspace(
         const date = recordedCalendarDate(change.effective_from);
         const state = date ? date > localCalendarToday() ? "Scheduled change" : "Recorded change" : change.effective_from == null || change.effective_from === "" ? "Date not recorded" : "Date invalid";
         return `<li data-call-change-history="${index}"><article class="mw-history"><h4>Default changes to ${esc(callLabel(change.call_level))}</h4><span class="mw-period-badge">${state}</span><p>Effective from ${recordedDateMarkup(change.effective_from)}</p><p>${esc(change.notes)}</p></article></li>`;
-      }).join("")}</ol>` : !Array.isArray(member.call_level_changes) ? "<p data-call-history-unavailable>Dated call-level history was not returned.</p>" : "<p>No dated changes recorded.</p>"}`;
+      }).join("")}</ol>` : !Array.isArray(member.call_level_changes) ? "<p data-call-history-unavailable>Dated call-level history is unavailable.</p>" : "<p>No dated changes recorded.</p>"}`;
     }
     return `<h3>Dated default call-level changes</h3><p>A dated change overrides the base default from its effective date. Monthly postings still take precedence.</p>${changes.map((c, i) => `<fieldset><legend>Call-level change ${i + 1}</legend><label>Call level<select data-call-change="${i}" data-key="call_level" ${editing ? "" : "disabled"}>${[...new Set([...levels, c.call_level])].map((level) => `<option ${level === c.call_level ? "selected" : ""} value="${esc(level)}">${esc(callLabel(level))}</option>`).join("")}</select></label><label>Effective from<input type="date" data-call-change="${i}" data-key="effective_from" value="${esc(c.effective_from)}" ${editing ? "" : "readonly"}></label><label>Notes (optional)<input maxlength="1000" data-call-change="${i}" data-key="notes" value="${esc(c.notes)}" ${editing ? "" : "readonly"}></label>${editing ? `<button type="button" data-remove-call-change="${i}">Remove dated change</button>` : ""}</fieldset>`).join("")}${editing ? `<button type="button" data-add-call-change>Add dated call-level change</button>` : changes.length ? "" : "<p>No dated changes recorded.</p>"}`;
   }
@@ -548,6 +555,33 @@ export async function openMemberWorkspace(
       .join("")}</details>`;
   }
 
+  function dutyRanges(): [string, string, string, string][] {
+    const today = localCalendarToday();
+    const shift = (days: number) => {
+      const date = new Date(`${today}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() - days);
+      return date.toISOString().slice(0, 10);
+    };
+    return [["30", "Last 30 days", shift(29), today], ["90", "Last 3 months", shift(90), today],
+      ["year", "This year", `${today.slice(0, 4)}-01-01`, today], ["365", "Last 12 months", shift(365), today], ["all", "All records", "", ""]];
+  }
+  function leaveSummary() {
+    const rows = cache.leave;
+    if (!rows) return "";
+    const count = (test: (status: string) => boolean) => rows.filter(row => test(String(row.status || "").toLowerCase())).length;
+    return `<div class="mw-summary mw-summary--compact" data-member-leave-summary>${[
+      ["Leave records", rows.length, ""], ["Approved", count(status => status === "approved"), "ok"],
+      ["Pending review", count(status => status.includes("pending")), "warn"], ["Cancelled", count(status => status === "cancelled"), "muted"],
+    ].map(([label, value, tone]) => `<article data-tone="${tone}"><small>${label}</small><strong>${value}</strong></article>`).join("")}</div>`;
+  }
+  function activitySummary() {
+    const rows = cache.activity;
+    if (!rows?.length) return "";
+    const latest = rows[0];
+    const people = new Set(rows.map(row => String(row.operator || ""))).size;
+    const stamp = typeof latest.created_at === "string" ? latest.created_at : undefined;
+    return `<div class="mw-summary mw-summary--compact" data-member-activity-summary><article><small>Changes recorded</small><strong>${rows.length}</strong></article><article><small>Latest change</small><strong><time datetime="${esc(latest.created_at)}" title="${esc(formatAuditTimestamp(stamp))}">${esc(Number.isNaN(Date.parse(stamp ?? "")) ? formatAuditTimestamp(stamp) : new Date(stamp!).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}</time></strong><p>${esc(String(latest.action || "").replace(/_/g, " "))}</p></article><article><small>Changed by</small><strong>${people} ${people === 1 ? "person" : "people"}</strong></article></div>`;
+  }
   function history() {
     if (errors[tab])
       return `<p role="alert">${esc(errors[tab])}</p><button type="button" data-retry>Retry</button>`;
@@ -595,7 +629,7 @@ export async function openMemberWorkspace(
     );
     const analysis =
       tab === "duties" && dutyAnalysis && !Array.isArray(dutyAnalysis) && Object.entries(dutyAnalysis).some(([key, value]) => (typeof value === "number" && Number.isFinite(value) && !key.endsWith("_id")) || (key === "monthly_24hr" && value != null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length > 0))
-        ? `<h3 data-duty-analysis-period>Official analysis${dutyMonths.length ? ` · ${esc(dutyMonths[0])} to ${esc(dutyMonths[dutyMonths.length - 1])}` : " · Reporting period not returned"}</h3><p>Historical, approved, published and finalized periods. Draft duties appear separately below.</p><div class="mw-summary">${Object.entries(
+        ? `<h3 data-duty-analysis-period>Official analysis${dutyMonths.length ? ` · ${esc(dutyMonths[0])} to ${esc(dutyMonths[dutyMonths.length - 1])}` : " · Reporting period unavailable"}</h3><p>Historical, approved, published and finalized periods. Draft duties appear separately below.</p><div class="mw-summary">${Object.entries(
             dutyAnalysis,
           )
             .filter(
@@ -611,13 +645,13 @@ export async function openMemberWorkspace(
           )
             .map(
               ([month, count]) =>
-                `<p>${esc(month)} <strong>${typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? esc(count) : "Not returned"}</strong>${/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? ` <button type="button" class="quiet-button" data-duty-month="${esc(month)}">Review duty records for ${esc(month)}</button>` : ""}</p>`,
+                `<p>${esc(month)} <strong>${typeof count === "number" && Number.isSafeInteger(count) && count >= 0 ? esc(count) : "Unavailable"}</strong>${/^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? ` <button type="button" class="quiet-button" data-duty-month="${esc(month)}">Review duty records for ${esc(month)}</button>` : ""}</p>`,
             )
             .join("")}${detailedAnalysis()}<h3>Duty records</h3>`
-        : tab === "duties" ? `<p data-duty-analysis-unavailable>Workload analysis was not returned.</p><p data-duty-analysis-period>${dutyMonths.length ? `Returned reporting months: ${esc(dutyMonths[0])} to ${esc(dutyMonths[dutyMonths.length - 1])}.` : "Reporting period not returned."}</p><h3>Duty records</h3>` : "";
+        : tab === "duties" ? `<p data-duty-analysis-unavailable>Workload analysis is unavailable right now.</p><p data-duty-analysis-period>${dutyMonths.length ? `Reporting months: ${esc(dutyMonths[0])} to ${esc(dutyMonths[dutyMonths.length - 1])}.` : "Reporting period unavailable."}</p><h3>Duty records</h3>` : "";
     const filter =
       tab === "duties"
-        ? `<div class="mw-date-filter"><label>From date<input type="date" data-duty-from value="${esc(dutyFrom)}"></label><label>Until date<input type="date" data-duty-until value="${esc(dutyUntil)}"></label>${dutyFrom || dutyUntil ? '<button type="button" class="quiet-button" data-clear-duty-dates>Show all duty records</button>' : ""}</div>`
+        ? `<div class="mw-quick-ranges" role="group" aria-label="Quick date ranges">${dutyRanges().map(([key, label, from, until]) => `<button type="button" class="mw-range-chip" data-duty-range="${key}" aria-pressed="${dutyFrom === from && dutyUntil === until}">${label}</button>`).join("")}</div><div class="mw-date-filter"><label>From date<input type="date" data-duty-from value="${esc(dutyFrom)}"></label><label>Until date<input type="date" data-duty-until value="${esc(dutyUntil)}"></label>${dutyFrom || dutyUntil ? '<button type="button" class="quiet-button" data-clear-duty-dates>Show all duty records</button>' : ""}</div>`
         : "";
     return (
       analysis +
@@ -688,10 +722,11 @@ export async function openMemberWorkspace(
     if (tab === "postings")
       return `<button type="button" class="primary" data-add-record>Add Posting</button><p>Dated postings determine monthly unit and call-level overrides. Base department default: ${esc(callLabel(member.call_level))}.</p>${history()}`;
     if (tab === "leave")
-      return `<button type="button" class="primary" data-add-record>Add Leave</button><button type="button" data-member-leave-statistics>Leave statistics</button><p>Review the returned approval state and session for each leave record. Pending requests are not confirmed absence. Availability depends on the operation; use its returned blocking counts and duty safety checks.</p>${history()}`;
+      return `<button type="button" class="primary" data-add-record>Add Leave</button><button type="button" data-member-leave-statistics>Leave statistics</button><p>Check each record’s approval status and session. Pending requests are not confirmed absence; duty safety checks decide availability.</p>${leaveSummary()}${history()}`;
     // Extra-duty ledger (docs/extra_duty_contract.md §8), filled after render.
     if (tab === "duties" && admin)
       return `${history()}<section data-extra-duties-host aria-label="Extra duties"></section>`;
+    if (tab === "activity") return activitySummary() + history();
     return history();
   }
   function render() {
@@ -713,7 +748,7 @@ export async function openMemberWorkspace(
               `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(value || "")}"`,
           )
         : [];
-    dialog.innerHTML = `<header class="mw-header"><span class="mw-avatar" aria-hidden="true">${esc(initials(member.canonical_name))}</span><div><div data-member-identity-region role="region" aria-label="Member identity" tabindex="-1"><small>Department member</small><h2 data-member-identity>${esc(member.canonical_name)}</h2><p data-member-designation><strong>${esc(designation.label)}</strong></p><span data-member-status-row><span data-member-active-status>${esc(statusLabel(member.active_status))}</span> · <span data-member-call-identity aria-label="${esc(`${call.caption}: ${call.label}`)}">${call.returned ? esc(call.label) : `${esc(call.caption)}: ${esc(call.label)}`}</span></span>${call.note ? ` <span data-member-call-note>${esc(call.note)}</span>` : ""}<p data-member-designation-context>${esc(designation.note)}</p></div><small data-member-identity-cue hidden>Scroll for full identity. Use Up/Down arrows.</small></div><button type="button" data-close aria-label="Close member profile">${decorativeIcon("close")}</button></header><p class="mw-sections-cue" data-member-sections-cue id="${sectionsCueId}" hidden></p><div class="mw-layout"><nav class="mw-rail" role="tablist" aria-label="Member sections" tabindex="-1">${Object.entries(
+    dialog.innerHTML = `<header class="mw-header"><span class="mw-avatar" aria-hidden="true">${esc(initials(member.canonical_name))}</span><div><div data-member-identity-region role="region" aria-label="Member identity" tabindex="-1"><small>Department member</small><h2 data-member-identity>${esc(member.canonical_name)}</h2><p data-member-designation><strong>${esc(designation.label)}</strong></p><span data-member-status-row><span data-member-active-status>${esc(statusLabel(member.active_status))}</span> · <span data-member-call-identity aria-label="${esc(`${call.caption}: ${call.label}`)}">${call.returned ? esc(call.label) : `${esc(call.caption)}: ${esc(call.label)}`}</span></span>${call.note ? ` <span data-member-call-note>${esc(call.note)}</span>` : ""}<p data-member-designation-context>${esc(designation.note)}</p></div><small data-member-identity-cue hidden>Scroll for full identity. Use Up/Down arrows.</small></div><div class="profile-editor-navigation mw-header-nav" role="group" aria-label="Other member profiles"><button type="button" data-prev title="Previous member" ${ids.indexOf(id) <= 0 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m15 6-6 6 6 6"/></svg><span class="mw-nav-label">Previous</span></button>${ids.indexOf(id) >= 0 && ids.length > 1 ? `<span class="mw-nav-count" data-member-position-count>${ids.indexOf(id) + 1} of ${ids.length}</span>` : ""}<button type="button" data-next title="Next member" ${ids.indexOf(id) < 0 || ids.indexOf(id) >= ids.length - 1 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}><span class="mw-nav-label">Next</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg></button><span id="mw-profile-navigation-reason" class="profile-editor-scope">Previous and Next follow the current member list; unavailable at either end.</span></div><button type="button" data-close aria-label="Close member profile">${decorativeIcon("close")}</button></header><p class="mw-sections-cue" data-member-sections-cue id="${sectionsCueId}" hidden></p><div class="mw-layout"><nav class="mw-rail" role="tablist" aria-label="Member sections" tabindex="-1">${Object.entries(
       labels,
     )
       .map(
@@ -724,7 +759,7 @@ export async function openMemberWorkspace(
       )
       .join(
         "",
-      )}</nav><form id="mw-form"><section class="mw-content" id="mw-panel" role="tabpanel" aria-labelledby="mw-tab-${tab}" tabindex="0">${content()}</section><div id="mw-error" class="mw-error" role="alert"></div><footer class="mw-footer profile-editor-footer"><div class="profile-editor-state"><span id="mw-save-status" aria-live="polite">${busy ? "Saving..." : dirty() ? "Unsaved changes" : editing ? "Editing profile" : esc(saveConfirmation)}</span>${editing ? '<p class="profile-editor-scope" data-profile-save-scope>Save and Cancel cover Details, positions, call-level changes and aliases together.</p>' : ""}</div><div class="profile-editor-actions" role="group" aria-label="Profile actions">${editing ? `<button type="button" data-cancel-edit ${busy ? "disabled" : ""}>Cancel</button><button class="primary" type="submit" aria-describedby="mw-save-status" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save changes"}</button>` : admin ? `<button type="button" data-edit>Edit profile</button>` : `<span>View only</span>`}</div><div class="profile-editor-navigation" role="group" aria-label="Other member profiles"><button type="button" data-prev ${ids.indexOf(id) <= 0 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}>Previous</button><button type="button" data-next ${ids.indexOf(id) < 0 || ids.indexOf(id) >= ids.length - 1 ? 'disabled aria-describedby="mw-profile-navigation-reason"' : ""}>Next</button><span id="mw-profile-navigation-reason" class="profile-editor-scope">Previous and Next follow the current member list; unavailable at either end.</span></div></footer></form></div>`;
+      )}</nav><form id="mw-form"><section class="mw-content" id="mw-panel" role="tabpanel" aria-labelledby="mw-tab-${tab}" tabindex="0">${content()}</section><div id="mw-error" class="mw-error" role="alert"></div><footer class="mw-footer profile-editor-footer"><div class="profile-editor-state"><span id="mw-save-status" aria-live="polite">${busy ? "Saving..." : dirty() ? "Unsaved changes" : editing ? "Editing profile" : esc(saveConfirmation)}</span>${editing ? '<p class="profile-editor-scope" data-profile-save-scope>Save and Cancel cover Details, positions, call-level changes and aliases together.</p>' : ""}</div><div class="profile-editor-actions" role="group" aria-label="Profile actions">${editing ? `<button type="button" data-cancel-edit ${busy ? "disabled" : ""}>Cancel</button><button class="primary" type="submit" aria-describedby="mw-save-status" ${busy ? "disabled" : ""}>${busy ? "Saving…" : "Save changes"}</button>` : admin ? `<button type="button" data-edit>Edit profile</button>` : `<span>View only</span>`}</div></footer></form></div>`;
     dialog.querySelectorAll<HTMLDetailsElement>("details[data-profile-disclosure]").forEach(details => {
       if (disclosureStates.has(details.dataset.profileDisclosure!)) details.open = disclosureStates.get(details.dataset.profileDisclosure!)!;
       const summary = details.querySelector<HTMLElement>(":scope > summary");
@@ -964,6 +999,15 @@ export async function openMemberWorkspace(
         dutyUntil = end.toISOString().slice(0, 10);
         render();
         dialog.querySelector<HTMLInputElement>("[data-duty-from]")?.focus();
+      };
+    });
+    dialog.querySelectorAll<HTMLButtonElement>("[data-duty-range]").forEach(button => {
+      button.onclick = () => {
+        const range = dutyRanges().find(([key]) => key === button.dataset.dutyRange);
+        if (!range) return;
+        [, , dutyFrom, dutyUntil] = range;
+        render();
+        dialog.querySelector<HTMLButtonElement>(`[data-duty-range="${range[0]}"]`)?.focus();
       };
     });
     dialog.querySelector<HTMLButtonElement>("[data-clear-duty-dates]")?.addEventListener("click", () => {
@@ -1408,7 +1452,7 @@ export async function openMemberWorkspace(
         months?: string[];
       }>(`/api/v1/admin/member-workspace/${id}/${key}`);
       if (!Array.isArray(result.rows)) {
-        errors[key] = "History records were not returned. Use Retry to request this section again.";
+        errors[key] = "History could not be loaded. Use Retry to request this section again.";
       } else cache[key] = result.rows;
       if (key === "duties") {
         dutyAnalysis = result.analysis;

@@ -28,7 +28,7 @@ async function assertIdentity(dialog,fixture){
  assert.equal(await identity.innerText(),fixture.omitted?'Base default: '+fixture.value:fixture.value);
  if(!fixture.omitted)assert.equal(await identity.getAttribute('aria-label'),'Effective call level: '+fixture.value);
  assert.equal(await dialog.locator('.mw-header [data-member-call-note]').count(),fixture.omitted?1:0);
- if(fixture.omitted)assert.equal(await dialog.locator('.mw-header [data-member-call-note]').innerText(),'Current effective call level not returned.');
+ if(fixture.omitted)assert.equal(await dialog.locator('.mw-header [data-member-call-note]').innerText(),'Current effective call level is unavailable.');
  assert.equal(await dialog.locator('img,script').count(),0,'Unknown labels are text, never executable markup');
  const geometry=await dialog.evaluate(node=>({viewport:innerWidth,dialog:node.getBoundingClientRect().width,content:[...node.querySelectorAll('.mw-content,.mw-header > div,.mw-summary article')].map(item=>({width:item.clientWidth,scroll:item.scrollWidth}))}));
  assert.ok(geometry.dialog<=geometry.viewport+1,'Profile fits viewport');
@@ -40,7 +40,7 @@ async function assertOverview(page,dialog,fixture){
  assert.equal(await summary.locator('small').innerText(),fixture.omitted?'Base default':'Effective call level');
  assert.equal(await summary.locator('strong').innerText(),fixture.value);
  assert.equal(await summary.locator('[data-member-call-note]').count(),fixture.omitted?1:0);
- if(fixture.omitted)assert.equal(await summary.locator('[data-member-call-note]').innerText(),'Current effective call level not returned.');
+ if(fixture.omitted)assert.equal(await summary.locator('[data-member-call-note]').innerText(),'Current effective call level is unavailable.');
  const needsReview=fixture.omitted||fixture.effective===null||fixture.effective===unknown;
  assert.equal(await dialog.locator('[data-tab-link="details"]').count(),needsReview?1:0);
  if(needsReview)assert.equal(await dialog.locator('[data-tab-link="details"]').innerText(),'Review call level');
@@ -87,7 +87,7 @@ for(const [engine,launcher]of Object.entries({chromium,firefox,webkit})){
    await activate(page,dialog.locator('[data-tab="roles"]'));
    const timeline=dialog.locator('[data-effective-call-context]');
    const baseValue=fixture.base?'1st Call':'Unassigned';
-   assert.equal(await timeline.innerText(),fixture.omitted?`Current effective call level not returned. Base default: ${baseValue}.`:`Current effective call level returned by the system: ${fixture.value}. Base default: ${baseValue}.`);
+   assert.equal(await timeline.innerText(),fixture.omitted?`Current effective call level is unavailable. Base default: ${baseValue}.`:`Current effective call level returned by the system: ${fixture.value}. Base default: ${baseValue}.`);
    await assertIdentity(dialog,fixture);
    if(fixture.future){
     const row=dialog.locator('[data-call-change-history="0"]');

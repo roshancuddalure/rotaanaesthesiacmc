@@ -28,6 +28,21 @@ try {
       const url = new URL(route.request().url());
       if (url.pathname.endsWith(member.id))
         return route.fulfill({ json: { member, impact: { future_duties: 3, current_or_future_postings: 1, eligibility_memberships: 2 } } });
+      if (url.pathname.endsWith("/leave"))
+        return route.fulfill({ json: { rows: [
+          { id: "l1", type: "casual_leave", status: "approved", starts_on: "2026-03-02", ends_on: "2026-03-04" },
+          { id: "l2", type: "earned_leave", status: "imported_pending_review", starts_on: "2026-12-20", ends_on: "2026-12-22" },
+          { id: "l3", type: "casual_leave", status: "cancelled", starts_on: "2026-01-10", ends_on: "2026-01-10" },
+        ] } });
+      if (url.pathname.endsWith("/activity"))
+        return route.fulfill({ json: { rows: [
+          { action: "member_update", operator: "admin", created_at: "2026-11-30T09:15:00Z", details: { before: { call_level: "3RD_CALL" }, after: { call_level: "2ND_CALL" } } },
+          { action: "member_create", operator: "hod", created_at: "2026-05-01T08:00:00Z", details: {} },
+        ] } });
+      if (url.pathname.endsWith("/duties")) {
+        const today = new Date().toLocaleDateString("en-CA");
+        return route.fulfill({ json: { rows: [{ id: "x1", date: today, duty: "1st call" }, { id: "x2", date: "2020-01-05", duty: "2nd call" }], months: [] } });
+      }
       return route.fulfill({ json: { rows: [] } });
     });
     await page.goto(`${base}/__member-test`);
@@ -47,9 +62,25 @@ try {
     });
     results.push({ width, height, ...dims });
     await page.screenshot({ path: join(out, `profile-overview-${width}.png`) });
-    for (const tab of ["Details", "Roles & eligibility", "Duty history"]) {
+    const d = page.locator("dialog[open]");
+    assert.equal(await d.locator(".mw-header [data-member-position-count]").innerText(), "1 of 2");
+    assert.ok(await d.locator(".mw-header [data-prev]").isDisabled());
+    assert.ok(await d.locator(".mw-header [data-next]").isEnabled());
+    assert.equal(await d.locator("[data-member-designation] strong").innerText(), "Postgraduate Trainee");
+    for (const tab of ["Details", "Roles & eligibility", "Duty history", "Leave", "Activity"]) {
       await page.getByRole("tab", { name: tab, exact: true }).click();
       await page.waitForTimeout(250);
+      if (tab === "Duty history") {
+        assert.equal(await d.locator("[data-duty-range]").count(), 5);
+        await d.locator('[data-duty-range="30"]').click();
+        assert.equal(await d.locator('[data-duty-range="30"]').getAttribute("aria-pressed"), "true");
+        assert.equal(await d.locator(".mw-history").count(), 1);
+        await d.locator('[data-duty-range="all"]').click();
+        assert.equal(await d.locator(".mw-history").count(), 2);
+        assert.notEqual(await d.locator('[data-duty-range="all"]').evaluate(e => getComputedStyle(e).backgroundImage), "none");
+      }
+      if (tab === "Leave") assert.equal((await d.locator("[data-member-leave-summary] strong").allInnerTexts()).join(","), "3,1,1,1");
+      if (tab === "Activity") assert.match(await d.locator("[data-member-activity-summary]").innerText(), /Changes recorded\s*2[\s\S]*30 Nov 2026[\s\S]*2 people/i);
       if (width !== 390 || tab === "Details") await page.screenshot({ path: join(out, `profile-${tab.split(" ")[0].toLowerCase()}-${width}.png`) });
     }
     assert.deepEqual(errors, []);

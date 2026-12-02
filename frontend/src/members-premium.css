@@ -350,6 +350,23 @@ dialog.member-profile .mw-header [data-close] {
 }
 dialog.member-profile .mw-header [data-close]:hover { background: rgb(255 255 255 / .18); }
 
+/* Previous / Next with list position, in the header */
+dialog.member-profile .mw-header > .mw-header-nav {
+  flex: none; display: flex; align-items: center; gap: 4px; align-self: flex-start; margin: 0; padding: 3px;
+  border-radius: 12px; background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2);
+}
+dialog.member-profile .mw-header-nav button {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; margin: 0;
+  border: 0; border-radius: 9px; background: transparent; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+dialog.member-profile .mw-header-nav button:hover:not(:disabled) { background: rgb(255 255 255 / .16); }
+dialog.member-profile .mw-header-nav button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+dialog.member-profile .mw-header-nav button:disabled { opacity: .38; cursor: default; }
+dialog.member-profile .mw-nav-count {
+  min-width: 64px; padding: 0 6px; text-align: center; font-size: 12.5px; font-weight: 600;
+  font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .82); white-space: nowrap;
+}
+
 dialog.member-profile .mw-sections-cue { flex: none; margin: 0; padding: 6px 20px; font-size: 12px; }
 dialog.member-profile .mw-layout {
   flex: 1; min-height: 0; display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
@@ -399,12 +416,33 @@ dialog.member-profile .mw-summary article {
 dialog.member-profile .mw-summary small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--m-muted); }
 dialog.member-profile .mw-summary strong { font-size: 17px; font-weight: 700; color: var(--color-text); text-transform: capitalize; }
 dialog.member-profile .mw-summary p { margin: 2px 0 0; font-size: 12.5px; color: var(--m-muted); }
+dialog.member-profile .mw-summary--compact { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 4px 0 14px; }
+dialog.member-profile .mw-summary--compact strong { font-size: 22px; font-variant-numeric: tabular-nums; text-transform: none; }
+dialog.member-profile [data-member-activity-summary] strong { font-size: 16px; }
+dialog.member-profile .mw-summary article[data-tone="ok"] { box-shadow: inset 3px 0 0 #16a34a; }
+dialog.member-profile .mw-summary article[data-tone="warn"] { box-shadow: inset 3px 0 0 #d97706; }
+dialog.member-profile .mw-summary article[data-tone="muted"] { box-shadow: inset 3px 0 0 #94a3b8; }
 
-dialog.member-profile .mw-content button:not(.primary):not(.danger-button):not([role="tab"]) {
+dialog.member-profile #mw-panel > button + button { margin-left: 8px; }
+
+/* Duty history quick ranges */
+dialog.member-profile .mw-quick-ranges { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+dialog.member-profile .mw-range-chip {
+  min-height: 32px; padding: 0 14px; margin: 0; border: 1px solid var(--m-border); border-radius: 999px;
+  background: var(--m-surface); color: var(--color-text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+dialog.member-profile .mw-range-chip:not([aria-pressed="true"]):hover { border-color: var(--color-primary); color: var(--color-primary); }
+dialog.member-profile .mw-quick-ranges .mw-range-chip[aria-pressed="true"],
+dialog.member-profile .mw-quick-ranges .mw-range-chip[aria-pressed="true"]:focus,
+dialog.member-profile .mw-quick-ranges .mw-range-chip[aria-pressed="true"]:hover {
+  border-color: transparent; color: #fff; background: linear-gradient(140deg, var(--color-primary), var(--color-primary-dark));
+}
+
+dialog.member-profile .mw-content button:not(.primary):not(.danger-button):not([role="tab"]):not(.mw-range-chip) {
   min-height: 36px; padding: 6px 14px; border: 1px solid var(--m-border); border-radius: 9px;
   background: var(--m-surface); font-size: 13.5px; font-weight: 600; color: var(--color-text); margin: 4px 6px 4px 0;
 }
-dialog.member-profile .mw-content button:not(.primary):not(.danger-button):not([role="tab"]):hover { border-color: var(--color-primary); color: var(--color-primary); }
+dialog.member-profile .mw-content button:not(.primary):not(.danger-button):not([role="tab"]):not(.mw-range-chip):hover { border-color: var(--color-primary); color: var(--color-primary); }
 dialog.member-profile .mw-content [data-tab-link]::after { content: "\00a0\2192"; }
 
 dialog.member-profile .mw-history,
@@ -477,14 +515,10 @@ dialog.member-profile .mw-footer {
   padding: 10px 20px; min-height: 0; border-top: 1px solid var(--m-border); background: var(--m-surface);
   box-shadow: 0 -6px 16px rgb(16 24 40 / .04);
 }
-dialog.member-profile .profile-editor-navigation { order: 1; display: flex; align-items: center; gap: 6px; margin: 0; }
 dialog.member-profile .profile-editor-state { order: 2; flex: 1; min-width: 0; margin: 0; font-size: 12.5px; color: var(--m-muted); }
 dialog.member-profile .profile-editor-state p { margin: 0; font-size: 12px; }
 dialog.member-profile .profile-editor-actions { order: 3; display: flex; gap: 8px; margin: 0; }
 dialog.member-profile .mw-footer button { min-height: 38px; padding: 0 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
-dialog.member-profile .profile-editor-navigation button { padding: 0 12px; }
-dialog.member-profile [data-prev]::before { content: "\2039\00a0"; font-size: 16px; }
-dialog.member-profile [data-next]::after { content: "\00a0\203a"; font-size: 16px; }
 dialog.member-profile #mw-profile-navigation-reason {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
@@ -507,6 +541,10 @@ dialog.member-profile [data-edit] {
   dialog.member-profile .mw-rail [role="tab"][aria-selected="true"] { box-shadow: 0 1px 3px rgb(16 24 40 / .1), inset 0 -2px 0 var(--color-primary); }
   dialog.member-profile .mw-content { padding: 16px; }
   dialog.member-profile .mw-footer { padding: 8px 12px; }
+  dialog.member-profile .mw-header { flex-wrap: wrap; }
+  dialog.member-profile .mw-header > div:first-of-type { flex-basis: calc(100% - 130px); }
+  dialog.member-profile .mw-header > .mw-header-nav { order: 3; flex: 1 1 100%; justify-content: space-between; }
+  dialog.member-profile .mw-header-nav .mw-nav-label { display: none; }
   dialog.member-profile .profile-editor-state { flex-basis: 100%; order: 0; }
 }
 

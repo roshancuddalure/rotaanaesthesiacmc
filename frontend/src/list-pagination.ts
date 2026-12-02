@@ -27,8 +27,9 @@ export function installListPagination(root: HTMLElement = document.body): () => 
       bar.className = 'paginator list-paginator';
       const heading = host.getAttribute('aria-label') || host.querySelector('caption')?.textContent || host.closest('.panel, section')?.querySelector('h2, h3, h4')?.textContent || 'List';
       bar.setAttribute('aria-label', `${heading.trim()} pages`);
-      bar.innerHTML = '<label>Rows per page <select aria-label="Rows per page"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><div class="paginator-controls"><button type="button" data-list-first>First</button><button type="button" data-list-prev>Previous</button><span data-list-info aria-live="polite"></span><button type="button" data-list-next>Next</button><button type="button" data-list-last>Last</button></div><label class="paginator-jump">Go to page <input type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Go to page"></label>';
-      state = { page: 0, size: [10, 20, 30, 50, 100].includes(Number(host.dataset.pageSize)) ? Number(host.dataset.pageSize) : 10, bar, rows: [] };
+      const sizes = host.dataset.pageSize === '25' ? [10, 20, 25, 30, 50, 100] : [10, 20, 30, 50, 100];
+      bar.innerHTML = `<label>Rows per page <select aria-label="Rows per page">${sizes.map(size => `<option>${size}</option>`).join('')}</select></label><div class="paginator-controls"><button type="button" data-list-first>First</button><button type="button" data-list-prev>Previous</button><span data-list-info aria-live="polite"></span><button type="button" data-list-next>Next</button><button type="button" data-list-last>Last</button></div><label class="paginator-jump">Go to page <input type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Go to page"></label>`;
+      state = { page: 0, size: sizes.includes(Number(host.dataset.pageSize)) ? Number(host.dataset.pageSize) : 10, bar, rows: [] };
       (bar.querySelector("select") as HTMLSelectElement).value = String(state.size);
       states.set(host, state);
       managed.add(host);
@@ -55,7 +56,7 @@ export function installListPagination(root: HTMLElement = document.body): () => 
       jump.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); go(); } });
       bar.querySelector('select')!.addEventListener('change', event => {
         const size = Number((event.target as HTMLSelectElement).value);
-        if (![10, 20, 30, 50, 100].includes(size)) return;
+        if (!sizes.includes(size)) return;
         current.size = size;
         current.page = 0;
         refresh(host);

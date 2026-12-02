@@ -5581,7 +5581,7 @@ function renderMembersView() {
         <span class="table-caption__count"><strong id="visible-member-count">${rows.length}</strong> shown</span>
         ${adminDeleteSelectedButton("member")}
       </div>
-      <table class="member-table" aria-labelledby="member-list-title" data-page-size="20">
+      <table class="member-table" aria-labelledby="member-list-title" data-page-size="25">
         <colgroup>
           ${isAdminUser() ? `<col class="admin-select-col" />` : ""}
           <col class="member-col-name" />
