@@ -97,7 +97,7 @@ function mergesHtml(merges: MemberMergeRecord[]): string {
 }
 
 export async function openSuspectedDuplicates(onChanged: () => void | Promise<void>): Promise<void> {
-  const dialog = workspaceDialog(TITLE, "member-duplicates");
+  const dialog = workspaceDialog(TITLE, "member-duplicates member-premium");
   dialog.innerHTML = `<header class="mw-header"><div><h2>${TITLE}</h2>
       <p>Records that may be the same person. Choose which to keep, then merge — or mark them as different people.</p></div>
       <button type="button" data-close aria-label="Close ${TITLE}">${decorativeIcon("close")}</button></header>

@@ -88,7 +88,7 @@ export async function createMemberInline(
     try { confirmed?.(change); }
     catch { console.warn("The dependent reference change notification could not be delivered."); }
   };
-  const dialog = workspaceDialog("Create department member", "mw-import");
+  const dialog = workspaceDialog("Create department member", "mw-import member-premium");
   dialog.innerHTML = `<header class="mw-header"><h2>Create department member</h2><button type="button" data-close aria-label="Close member creation">${decorativeIcon("close")}</button></header><form class="mw-content"><p>Check the suggested existing members before creating a new identity. This creates the member; the import still requires review and apply.</p><label>Full member name<input name="canonical_name" required maxlength="255" value="${esc(name)}"></label><section data-existing-members aria-live="polite"></section><label>Default call level<select name="call_level"><option value="">Unassigned</option>${["1ST_CALL", "2ND_CALL", "3RD_CALL", "CO_4TH_CALL", "4TH_CALL", "5TH_CALL"].map((key) => `<option>${key}</option>`).join("")}</select></label><p data-error class="mw-error" role="alert"></p><button class="primary" type="submit">Create member</button></form>`;
   let busy = false;
   let memberDraftDirty = false;

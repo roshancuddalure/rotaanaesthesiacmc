@@ -9,7 +9,7 @@ const esc = (value: unknown) => String(value ?? "").replace(/[&<>"']/g,
 export function openMemberLeaveCancellation(id: string, description: string, confirmed: () => void) {
   const opener = document.activeElement as HTMLElement | null;
   const parent = opener?.closest("dialog");
-  const dialog = workspaceDialog("Cancel leave", "mw-import");
+  const dialog = workspaceDialog("Cancel leave", "mw-import member-premium");
   let busy = false, uncertain = false, saved = false;
   const alive = () => dialog.open && dialog.isConnected;
   const close = () => {

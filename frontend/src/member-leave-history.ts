@@ -31,7 +31,7 @@ export async function openMemberLeaveHistory(record: string) {
   if (!uuid(record)) throw new Error("A canonical leave record ID is required.");
   const opener = document.activeElement as HTMLElement | null;
   const parent = opener?.closest("dialog");
-  const dialog = workspaceDialog("Leave lifecycle history", "mw-import");
+  const dialog = workspaceDialog("Leave lifecycle history", "mw-import member-premium");
   let selected = record, category: Category = "";
   let result: History | null = null, busy = false, error = "", ticket = 0;
   let pending: {record: string; category: Category; cursor: string | null} | null = null;

@@ -28,7 +28,8 @@ export function installListPagination(root: HTMLElement = document.body): () => 
       const heading = host.getAttribute('aria-label') || host.querySelector('caption')?.textContent || host.closest('.panel, section')?.querySelector('h2, h3, h4')?.textContent || 'List';
       bar.setAttribute('aria-label', `${heading.trim()} pages`);
       bar.innerHTML = '<label>Rows per page <select aria-label="Rows per page"><option>10</option><option>20</option><option>30</option><option>50</option><option>100</option></select></label><div class="paginator-controls"><button type="button" data-list-first>First</button><button type="button" data-list-prev>Previous</button><span data-list-info aria-live="polite"></span><button type="button" data-list-next>Next</button><button type="button" data-list-last>Last</button></div><label class="paginator-jump">Go to page <input type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Go to page"></label>';
-      state = { page: 0, size: 10, bar, rows: [] };
+      state = { page: 0, size: [10, 20, 30, 50, 100].includes(Number(host.dataset.pageSize)) ? Number(host.dataset.pageSize) : 10, bar, rows: [] };
+      (bar.querySelector("select") as HTMLSelectElement).value = String(state.size);
       states.set(host, state);
       managed.add(host);
       const current = state;

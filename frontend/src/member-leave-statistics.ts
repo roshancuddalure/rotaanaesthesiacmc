@@ -47,7 +47,7 @@ const metric=(value:Measure)=>value.precise ? `${value.clock_hours} clock hours 
 
 export function openMemberLeaveStatistics(id:string) {
   const opener=document.activeElement as HTMLElement|null,parent=opener?.closest("dialog");
-  const dialog=workspaceDialog("Member leave statistics","mw-import");
+  const dialog=workspaceDialog("Member leave statistics","mw-import member-premium");
   const year=new Intl.DateTimeFormat("en",{timeZone:"Asia/Kolkata",year:"numeric"}).format(new Date());
   let ticket=0;
   const alive=()=>dialog.isConnected&&dialog.open&&(!parent||(parent.isConnected&&parent.open));

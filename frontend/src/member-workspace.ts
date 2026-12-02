@@ -47,6 +47,23 @@ const levels = [
   "NEURO_ICU",
 ];
 const callLabel = callLevelDisplayLabel;
+const TAB_ICONS: Record<string, string> = {
+  overview: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  details: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  roles: '<path d="M12 3 4 7v6c0 4.4 3.4 7.5 8 8 4.6-.5 8-3.6 8-8V7Z"/><path d="m9 12 2 2 4-4"/>',
+  postings: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  leave: '<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 7v5l3 2"/><path d="M17 3h4v4"/>',
+  duties: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  names: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+};
+function tabIcon(key: string): string {
+  return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">${TAB_ICONS[key] ?? ""}</svg>`;
+}
+export function initials(name: string): string {
+  const words = String(name || "").replace(/^(dr|prof|professor)\.?\s+/i, "").replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0] ?? "?") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+}
 // Presentation only: an explicitly unassigned effective level must not inherit the base.
 // Preserve unrecognised server values verbatim; callers escape labels when rendering.
 function memberCallPresentation(member: DepartmentMember) {
@@ -291,7 +308,7 @@ export async function openMemberWorkspace(
   parentLifecycle?: ProfileParentLifecycle,
 ) {
   const opener = document.activeElement as HTMLElement | null;
-  const dialog = workspaceDialog("Member profile");
+  const dialog = workspaceDialog("Member profile", "member-profile member-premium");
   let replacingProfile = false;
   let parentCloseNotified = false;
   const notifyParent = (change: ProfileOperationalChange) => {
@@ -696,13 +713,13 @@ export async function openMemberWorkspace(
               `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}="${CSS.escape(value || "")}"`,
           )
         : [];
-    dialog.innerHTML = `<header class="mw-header"><div><div data-member-identity-region role="region" aria-label="Member identity" tabindex="-1"><small>Department member</small><h2 data-member-identity>${esc(member.canonical_name)}</h2><p data-member-designation><strong>${esc(designation.label)}</strong></p><span data-member-status-row><span data-member-active-status>${esc(statusLabel(member.active_status))}</span> · <span data-member-call-identity aria-label="${esc(`${call.caption}: ${call.label}`)}">${call.returned ? esc(call.label) : `${esc(call.caption)}: ${esc(call.label)}`}</span></span>${call.note ? ` <span data-member-call-note>${esc(call.note)}</span>` : ""}<p data-member-designation-context>${esc(designation.note)}</p></div><small data-member-identity-cue hidden>Scroll for full identity. Use Up/Down arrows.</small></div><button type="button" data-close aria-label="Close member profile">${decorativeIcon("close")}</button></header><p class="mw-sections-cue" data-member-sections-cue id="${sectionsCueId}" hidden></p><div class="mw-layout"><nav class="mw-rail" role="tablist" aria-label="Member sections" tabindex="-1">${Object.entries(
+    dialog.innerHTML = `<header class="mw-header"><span class="mw-avatar" aria-hidden="true">${esc(initials(member.canonical_name))}</span><div><div data-member-identity-region role="region" aria-label="Member identity" tabindex="-1"><small>Department member</small><h2 data-member-identity>${esc(member.canonical_name)}</h2><p data-member-designation><strong>${esc(designation.label)}</strong></p><span data-member-status-row><span data-member-active-status>${esc(statusLabel(member.active_status))}</span> · <span data-member-call-identity aria-label="${esc(`${call.caption}: ${call.label}`)}">${call.returned ? esc(call.label) : `${esc(call.caption)}: ${esc(call.label)}`}</span></span>${call.note ? ` <span data-member-call-note>${esc(call.note)}</span>` : ""}<p data-member-designation-context>${esc(designation.note)}</p></div><small data-member-identity-cue hidden>Scroll for full identity. Use Up/Down arrows.</small></div><button type="button" data-close aria-label="Close member profile">${decorativeIcon("close")}</button></header><p class="mw-sections-cue" data-member-sections-cue id="${sectionsCueId}" hidden></p><div class="mw-layout"><nav class="mw-rail" role="tablist" aria-label="Member sections" tabindex="-1">${Object.entries(
       labels,
     )
       .map(
         ([key, label]) => {
           const metadata = sectionMetadata(key);
-          return `<button type="button" role="tab" id="mw-tab-${key}" aria-controls="mw-panel" aria-selected="${tab === key}" tabindex="${tab === key ? 0 : -1}" data-tab="${key}" ${metadata.description ? `aria-description="${esc(metadata.description)}"` : ""}>${label}${metadata.markup}</button>`;
+          return `<button type="button" role="tab" id="mw-tab-${key}" aria-controls="mw-panel" aria-selected="${tab === key}" tabindex="${tab === key ? 0 : -1}" data-tab="${key}" ${metadata.description ? `aria-description="${esc(metadata.description)}"` : ""}><span class="mw-tab-icon" aria-hidden="true">${tabIcon(key)}</span>${label}${metadata.markup}</button>`;
         },
       )
       .join(
@@ -1410,7 +1427,7 @@ export async function openMemberWorkspace(
 let csvExampleCueSequence = 0;
 
 export function openMemberCsvImport(done: () => void, resultProfileChangedCallback: () => void = done) {
-  const dialog = workspaceDialog("Import department members", "mw-import");
+  const dialog = workspaceDialog("Import department members", "mw-import member-premium");
   const exampleCueId = `mw-csv-example-cue-${++csvExampleCueSequence}`;
   dialog.innerHTML = `<header class="mw-header"><div><h2>Import department members</h2><div data-import-steps>${steps(MEMBER_IMPORT_STEPS, 0)}</div></div><button type="button" data-close aria-label="Close import">${decorativeIcon("close")}</button></header><div class="mw-content"><div class="registry-actions"><a class="primary" href="/templates/department-members.csv" download>Download blank CSV template</a><a class="icon-button" href="/templates/department-members-example.csv" download>Download example CSV (filled)</a></div><p>Only canonical_name is required. Blank cells keep the member's current value. New members default to Active and Unassigned.</p><details class="mw-csv-help" open><summary>CSV format and example</summary><p>One member per row. Open the example in Excel, replace the example rows with your members, then save as <strong>CSV UTF-8</strong>.</p><p class="mw-csv-example-cue" id="${esc(exampleCueId)}">If the example extends beyond this panel, scroll horizontally. With a keyboard, focus the example and use the Left and Right arrow keys.</p><pre class="mw-csv-example" tabindex="0" role="region" aria-label="CSV example" aria-describedby="${esc(exampleCueId)}">member_id,canonical_name,active_status,call_level,designation,designation_effective_from
 ,Dr Example Member One,active,1ST_CALL,SENIOR RESIDENT,2026-10-01

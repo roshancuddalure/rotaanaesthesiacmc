@@ -70,6 +70,7 @@ import "./styles.css";
 import "./premium-theme.css";
 import "./interface-upgrade.css";
 import "./mobile-filter-panel.css";
+import "./members-premium.css";
 import { mountMemberImport, resetMemberImport } from "./member-import";
 import { onDataChange } from "./data-sync";
 import { mountWorkflowImportHistory } from "./workflow-import-history";
@@ -3595,6 +3596,21 @@ function latestDesignation(member: DepartmentMember) {
   return member.designations.filter(d => d.effective_from <= today && (!d.effective_to || d.effective_to >= today)).slice(-1)[0] ?? null;
 }
 
+function memberSortName(member: DepartmentMember): string {
+  return member.canonical_name.replace(/^(dr|prof|professor)\.?\s+/i, "").trim();
+}
+
+/** Display only: "POSTGRADUATE TRAINEE" reads as "Postgraduate Trainee"; PG and SR stay capitals. */
+function memberPositionLabel(member: DepartmentMember): string {
+  return memberPosition(member).toLowerCase().replace(/([a-z])([a-z]*)/g, (word, first, rest) =>
+    ["pg", "sr", "icu", "ot"].includes(word) ? word.toUpperCase() : first.toUpperCase() + rest);
+}
+
+function memberInitials(member: DepartmentMember): string {
+  const words = memberSortName(member).replace(/[^\p{L}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  return ((words[0]?.[0] ?? "?") + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+}
+
 function memberPosition(member: DepartmentMember): string {
   return latestDesignation(member)?.designation ?? "Missing position";
 }
@@ -3675,7 +3691,7 @@ function filteredMembers(): DepartmentMember[] {
       } else if (memberSort === "status") {
         result = a.active_status.localeCompare(b.active_status);
       } else {
-        result = a.canonical_name.localeCompare(b.canonical_name);
+        result = memberSortName(a).localeCompare(memberSortName(b));
       }
       return (result || a.canonical_name.localeCompare(b.canonical_name)) * direction;
     });
@@ -3811,10 +3827,14 @@ function renderMemberRows(rows: DepartmentMember[]): string {
         <tr>
           ${isAdminUser() ? `<td class="admin-select-cell">${adminSelectBox("member", member.id, member.canonical_name)}</td>` : ""}
           <td class="member-name-cell">
-            <button class="member-profile-link" type="button" data-open-member="${member.id}">${escapeHtml(member.canonical_name)}</button>
-            <small>${escapeHtml(position)}</small>
+            <span class="member-avatar" data-call="${escapeHtml(normalizeCallLevel(member.effective_call_level ?? member.call_level) ?? "")}" aria-hidden="true">${escapeHtml(memberInitials(member))}</span>
+            <span class="member-name-stack">
+              <button class="member-profile-link" type="button" data-open-member="${member.id}">${escapeHtml(member.canonical_name)}</button>
+              <small>${member.aliases.length ? `${member.aliases.length} ${member.aliases.length === 1 ? "alias" : "aliases"}` : ""}</small>
+            </span>
           </td>
-          <td><span class="call-level-pill${callLevel === "Unassigned" ? " is-empty" : ""}">${escapeHtml(callLevel)}</span></td>
+          <td class="member-position-cell${position === "Missing position" ? " is-missing" : ""}">${escapeHtml(position === "Missing position" ? position : memberPositionLabel(member))}</td>
+          <td><span class="call-level-pill${callLevel === "Unassigned" ? " is-empty" : ""}" data-call="${escapeHtml(normalizeCallLevel(member.effective_call_level ?? member.call_level) ?? "")}">${escapeHtml(callLevel)}</span></td>
           <td>${memberStatusBadge(member)}${archived}</td>
           <td class="row-actions-cell">${memberRowActions(member)}</td>
         </tr>
@@ -3881,7 +3901,7 @@ function updateMemberResults() {
   if (visibleCount) visibleCount.textContent = String(rows.length);
   if (tbody) {
     pruneAdminSelection("member", rows.map((m) => m.id));
-    tbody.innerHTML = renderMemberRows(rows) || `<tr><td colspan="${isAdminUser() ? 5 : 4}">${emptyState({ title: "No members match these filters", body: "Clear the filters or search for another name." })}</td></tr>`;
+    tbody.innerHTML = renderMemberRows(rows) || `<tr><td colspan="${isAdminUser() ? 6 : 5}">${emptyState({ title: "No members match these filters", body: "Clear the filters or search for another name." })}</td></tr>`;
   }
   updateMemberCards(rows);
   syncAdminSelection("member");
@@ -3915,9 +3935,10 @@ function renderMemberCards(rows: DepartmentMember[]): string {
       return `
         <article class="member-card">
           ${adminSelectBox("member", member.id, member.canonical_name)}
+          <span class="member-avatar" data-call="${escapeHtml(normalizeCallLevel(member.effective_call_level ?? member.call_level) ?? "")}" aria-hidden="true">${escapeHtml(memberInitials(member))}</span>
           <div class="member-card__main">
             <button class="member-profile-link" type="button" data-open-member="${member.id}">${escapeHtml(member.canonical_name)}</button>
-            <small>${escapeHtml(memberPosition(member))}</small>
+            <small>${escapeHtml(memberPosition(member) === "Missing position" ? "Missing position" : memberPositionLabel(member))}</small>
             <div class="member-card__meta">
               <span class="call-level-pill${callLevel === "Unassigned" ? " is-empty" : ""}">${escapeHtml(callLevel)}</span>
               ${memberStatusBadge(member)}
@@ -5374,8 +5395,37 @@ function syncMemberCreateControls() {
   }
 }
 
+let memberPageTab: "list" | "import" | "history" = "list";
+
+let memberSearchShortcut = false;
+
 function renderMembersView() {
   if (!viewRoot) return;
+  if (!memberSearchShortcut) {
+    memberSearchShortcut = true;
+    // "/" focuses member search while the Members page is showing.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable], dialog")) return;
+      const search = document.querySelector<HTMLInputElement>(".members-page #member-search");
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+    });
+    // The filters popover closes on an outside click or Escape.
+    document.addEventListener("click", (event) => {
+      const panel = document.querySelector<HTMLDetailsElement>(".members-page #member-filter-panel");
+      if (panel?.open && !panel.contains(event.target as Node)) panel.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      const panel = document.querySelector<HTMLDetailsElement>(".members-page #member-filter-panel");
+      if (event.key === "Escape" && panel?.open && panel.contains(document.activeElement)) {
+        panel.open = false;
+        panel.querySelector("summary")?.focus();
+      }
+    });
+  }
   const existingAddPanel = viewRoot.querySelector<HTMLDetailsElement>('#member-add-panel');
   if (existingAddPanel) memberAddPanelOpen = existingAddPanel.open;
   const existingName = viewRoot.querySelector<HTMLInputElement>('#new-member-name');
@@ -5385,7 +5435,8 @@ function renderMembersView() {
   if (existingFilterPanel) memberFilterPanelOpen = existingFilterPanel.open;
   // Decide the initial presentation at first use, then respect the operator's
   // native disclosure choice across rerenders, routes and viewport changes.
-  memberFilterPanelOpen ??= !window.matchMedia('(max-width: 768px)').matches;
+  // Filters open as a popover; start closed so the roster leads the page.
+  memberFilterPanelOpen ??= false;
   const rows = filteredMembers();
   pruneAdminSelection("member", rows.map((m) => m.id));
   const statusCount = (status: string) => members.filter((member) => member.active_status === status).length;
@@ -5454,64 +5505,87 @@ function renderMembersView() {
       </div>`
     : "";
 
+  const notActive = statusCount("historical") + statusCount("archived") + statusCount("inactive");
+  const maxCall = Math.max(1, ...callLevelCounts.map(({ count }) => count), unassignedCount);
+  const pageTab = isAdminUser() ? memberPageTab : "list";
   viewRoot.innerHTML = `
+    <div class="members-page" data-member-page="${pageTab}">
+    <section class="member-summary" aria-label="Member summary">
+      <article class="member-stat member-stat--primary">
+        <span class="member-stat__label">Active members</span>
+        <strong class="member-stat__value">${statusCount("active")}</strong>
+        <span class="member-stat__note">of ${members.length} people on the roster</span>
+      </article>
+      <article class="member-stat member-stat--calls">
+        <span class="member-stat__label">Call-level mix <span class="member-stat__hint">Select a level to filter</span></span>
+        <div class="call-level-chip-row" role="group" aria-label="Call level counts; select one to filter">
+          ${callLevelCounts.map(({ key, label, count }) => `
+            <button type="button" class="call-chip ${memberCallLevelFilter === callLevelLabel(key) ? "selected" : ""}" data-call-chip="${callLevelLabel(key)}" data-call="${key}" aria-pressed="${memberCallLevelFilter === callLevelLabel(key)}" style="--share:${(count / maxCall).toFixed(3)}">
+              <span class="call-chip-label">${label}</span>
+              <strong class="call-chip-count">${count}</strong>
+            </button>`).join("")}
+          <span class="call-chip unassigned-chip" style="--share:${(unassignedCount / maxCall).toFixed(3)}">
+            <span class="call-chip-label">Unassigned</span>
+            <strong class="call-chip-count">${unassignedCount}</strong>
+          </span>
+        </div>
+      </article>
+      <article class="member-stat member-stat--quality">
+        <span class="member-stat__label">Data quality</span>
+        ${qualityStrip || `<span class="member-stat__note">Visible to administrators</span>`}
+      </article>
+      <article class="member-stat">
+        <span class="member-stat__label">Not active</span>
+        <strong class="member-stat__value">${notActive}</strong>
+        <span class="member-stat__note">${statusCount("historical")} historical · ${statusCount("archived")} archived · ${statusCount("inactive")} inactive</span>
+      </article>
+    </section>
     <section class="panel member-hub">
       <div class="member-hub__head">
         <div>
           <h3>Roster</h3>
-          <p><strong>${statusCount("active")}</strong> active of ${members.length} people. Search by name, alias, position or call level.</p>
+          <p>Search by name, alias, position or call level. Select a name to open the full profile.</p>
         </div>
         ${adminActions}
       </div>
       <div class="member-filters">
+        <div class="member-search-row">
+          <label for="member-search" class="visually-hidden">Search members</label>
+          <span class="member-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></span>
+          <input id="member-search" type="search" class="member-search-input" placeholder="Search name, alias, position or call level" value="${escapeHtml(memberSearch)}" />
+          <kbd class="member-search-key" aria-hidden="true">/</kbd>
+        </div>
         <div class="segmented-filter" role="group" aria-label="Filter by status">
           ${statusFilters.map(([value, label, count]) => `<button type="button" class="status-toggle ${memberStatusFilter === value ? "active" : ""}" data-member-status="${value}" aria-pressed="${memberStatusFilter === value}">${label} <span class="count">${count}</span></button>`).join("")}
         </div>
-        <div class="member-search-row">
-          <label for="member-search" class="visually-hidden">Search members</label>
-          <input id="member-search" type="search" class="member-search-input" placeholder="Search members or positions" value="${escapeHtml(memberSearch)}" />
-          <button type="button" class="quiet-button" id="clear-member-filters">Clear filters</button>
-        </div>
-        <label class="member-sort-control" for="member-sort">Sort members
-          <select id="member-sort">${[["name:asc", "Name: A to Z"], ["name:desc", "Name: Z to A"], ["call_level:asc", "Call level: A to Z"], ["call_level:desc", "Call level: Z to A"], ["status:asc", "Status: A to Z"], ["status:desc", "Status: Z to A"]].map(([value, label]) => `<option value="${value}" ${value === `${memberSort}:${memberSortDirection}` ? "selected" : ""}>${label}</option>`).join("")}</select>
-        </label>
         <details id="member-filter-panel" class="member-filter-panel" ${memberFilterPanelOpen ? 'open' : ''}>
-          <summary>Position and call filters <span>${Number(memberPositionFilter !== 'all') + Number(memberCallLevelFilter !== 'all')} applied</span></summary>
+          <summary>Filters &amp; sort <span>${Number(memberPositionFilter !== 'all') + Number(memberCallLevelFilter !== 'all')} applied</span></summary>
           <div class="member-filters__fields">
-          <label for="member-position-filter" class="visually-hidden">Filter by position</label>
-          <select id="member-position-filter">${renderPositionOptions()}</select>
-          <label for="member-call-filter" class="visually-hidden">Filter by call level</label>
-          <select id="member-call-filter">${renderCallLevelFilterOptions()}</select>
+          <label for="member-position-filter">Position<select id="member-position-filter">${renderPositionOptions()}</select></label>
+          <label for="member-call-filter">Call level<select id="member-call-filter">${renderCallLevelFilterOptions()}</select></label>
+          <label class="member-sort-control" for="member-sort">Sort members
+            <select id="member-sort">${[["name:asc", "Name: A to Z"], ["name:desc", "Name: Z to A"], ["call_level:asc", "Call level: A to Z"], ["call_level:desc", "Call level: Z to A"], ["status:asc", "Status: A to Z"], ["status:desc", "Status: Z to A"]].map(([value, label]) => `<option value="${value}" ${value === `${memberSort}:${memberSortDirection}` ? "selected" : ""}>${label}</option>`).join("")}</select>
+          </label>
           </div>
         </details>
-        <div id="member-active-filters" class="member-active-filters" role="group" aria-label="Applied member filters">${renderMemberFilterSummary()}</div>
+        <button type="button" class="quiet-button" id="clear-member-filters">Clear filters</button>
       </div>
-      <div class="call-level-chip-row" role="group" aria-label="Call level counts; select one to filter">
-        ${callLevelCounts.map(({ key, label, count }) => `
-          <button type="button" class="call-chip ${memberCallLevelFilter === callLevelLabel(key) ? "selected" : ""}" data-call-chip="${callLevelLabel(key)}" aria-pressed="${memberCallLevelFilter === callLevelLabel(key)}">
-            <span class="call-chip-label">${label}</span>
-            <strong class="call-chip-count">${count}</strong>
-          </button>`).join("")}
-        <span class="call-chip unassigned-chip">
-          <span class="call-chip-label">Unassigned</span>
-          <strong class="call-chip-count">${unassignedCount}</strong>
-        </span>
-      </div>
-      ${qualityStrip}
+      <div id="member-active-filters" class="member-active-filters" role="group" aria-label="Applied member filters">${renderMemberFilterSummary()}</div>
     </section>
     ${isAdminUser() ? `<nav class="member-section-nav" aria-label="Member management sections">
-      <a class="quiet-button" href="#member-list">Member list</a><a class="quiet-button" href="#member-import-host">Workbook import</a>
-      <a class="quiet-button" href="#member-history-host">Import history</a></nav>` : ""}
+      <a class="quiet-button" href="#member-list" ${pageTab === "list" ? 'aria-current="page"' : ""}>Members <span class="count">${members.length}</span></a><a class="quiet-button" href="#member-import-host" ${pageTab === "import" ? 'aria-current="page"' : ""}>Workbook import</a>
+      <a class="quiet-button" href="#member-history-host" ${pageTab === "history" ? 'aria-current="page"' : ""}>Import history</a></nav>` : ""}
     <section class="panel table-panel" id="member-list" aria-labelledby="member-list-title">
       <div class="table-caption">
         <h3 id="member-list-title">Members</h3>
         <span class="table-caption__count"><strong id="visible-member-count">${rows.length}</strong> shown</span>
         ${adminDeleteSelectedButton("member")}
       </div>
-      <table class="member-table" aria-labelledby="member-list-title">
+      <table class="member-table" aria-labelledby="member-list-title" data-page-size="20">
         <colgroup>
           ${isAdminUser() ? `<col class="admin-select-col" />` : ""}
           <col class="member-col-name" />
+          <col class="member-col-position" />
           <col class="member-col-call" />
           <col class="member-col-status" />
           <col class="member-col-action" />
@@ -5520,22 +5594,24 @@ function renderMembersView() {
           <tr>
             ${isAdminUser() ? `<th scope="col" class="admin-select-cell"><span class="visually-hidden">Select</span></th>` : ""}
             <th scope="col" ${ariaSort("name")}><button class="table-sort" id="member-sort-name" data-member-sort="name">Member${sortIndicator("name")}</button></th>
+            <th scope="col" class="member-position-head">Position</th>
             <th scope="col" ${ariaSort("call_level")}><button class="table-sort" id="member-sort-call_level" data-member-sort="call_level">Call level${sortIndicator("call_level")}</button></th>
             <th scope="col" ${ariaSort("status")}><button class="table-sort" id="member-sort-status" data-member-sort="status">Status${sortIndicator("status")}</button></th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
-        <tbody id="member-table-body">${renderMemberRows(rows) || `<tr><td colspan="${isAdminUser() ? 5 : 4}">${emptyState({ title: "No members match these filters", body: "Clear the filters or search for another name." })}</td></tr>`}</tbody>
+        <tbody id="member-table-body">${renderMemberRows(rows) || `<tr><td colspan="${isAdminUser() ? 6 : 5}">${emptyState({ title: "No members match these filters", body: "Clear the filters or search for another name." })}</td></tr>`}</tbody>
       </table>
     </section>
     <section class="member-card-list" id="member-card-list" aria-label="Members">
       ${renderMemberCards(rows) || emptyState({ title: "No members match these filters" })}
     </section>
-    <details class="panel disclosure-panel">
+    <details class="panel disclosure-panel member-position-mix">
       <summary>Position mix</summary>
       <div class="category-grid">${renderPositionBreakdown()}</div>
     </details>
     ${isAdminUser() ? '<div id="member-import-host"></div><div id="member-history-host"></div>' : ""}
+    </div>
   `;
   const filterPanel = viewRoot.querySelector<HTMLDetailsElement>('#member-filter-panel');
   filterPanel?.addEventListener('toggle', () => {
@@ -9968,10 +10044,15 @@ function bindViewEvents() {
     const memberSection = target.closest<HTMLAnchorElement>(".member-section-nav a");
     if (memberSection) {
       event.preventDefault();
-      const section = document.querySelector<HTMLElement>(memberSection.getAttribute("href")!);
+      const href = memberSection.getAttribute("href")!;
+      memberPageTab = href === "#member-import-host" ? "import" : href === "#member-history-host" ? "history" : "list";
+      document.querySelector<HTMLElement>(".members-page")?.setAttribute("data-member-page", memberPageTab);
+      document.querySelectorAll<HTMLAnchorElement>(".member-section-nav a").forEach(link => {
+        if (link === memberSection) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+      });
+      const section = document.querySelector<HTMLElement>(href);
       const disclosure = section?.querySelector<HTMLDetailsElement>("details");
       if (disclosure) disclosure.open = true;
-      section?.scrollIntoView({ block: "start" });
       return;
     }
     const reviewAction = target.closest<HTMLElement>("[data-open-review-action]");

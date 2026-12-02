@@ -18,7 +18,7 @@ import { formatAuditTimestamp } from "./audit-time";
 const when = formatAuditTimestamp;
 
 export async function openArchiveAll(onChanged: () => void | Promise<void>): Promise<void> {
-  const dialog = workspaceDialog("Clear all members", "archive-all");
+  const dialog = workspaceDialog("Clear all members", "archive-all member-premium");
   let preview: ArchiveAllPreview | undefined;
   let batches: ArchiveAllBatch[] = [];
   let typed = "";
